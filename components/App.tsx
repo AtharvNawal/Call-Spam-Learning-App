@@ -5,6 +5,7 @@ import { api } from "@/lib/api";
 import { CALL_TYPES, CALLS, DAY_NUMBER, DAYS, pickGenuine, type CallId, type CallType, type Profile } from "@/lib/calls";
 import type { VoiceIds } from "@/lib/proxy";
 import { sounds } from "@/lib/sound";
+import { depth } from "@/lib/steps";
 import { LANGS, tr, type Key, type Lang } from "@/lib/strings";
 import { useVoiceCall, type Problem } from "@/lib/useVoiceCall";
 import { LiveCall, type Taps } from "./LiveCall";
@@ -15,6 +16,7 @@ import { Icon, Screen, VoiceLine } from "./ui";
 
 const MAX_SECONDS = process.env.NODE_ENV === "production" ? 110 : 55; // billed by the whole minute
 const DAILY_LIMIT = 12;
+const LANDING_PAGE = "https://scam-call-landing.vercel.app";
 
 type View =
   | { name: "start" }
@@ -24,6 +26,7 @@ type View =
   | { name: "menu" }
   | { name: "day"; step: number }
   | { name: "ring" }
+  | { name: "declined" }
   | { name: "call" }
   | { name: "checking" }
   | { name: "result" }
@@ -60,7 +63,13 @@ export function App() {
   const taps = useRef<Taps>({ risky: false, checked: false });
   const fixedOrder = useRef(false);
   const voice = useVoiceCall(ids);
+  const checking = useRef(0);
+  const inStory = current.callId.startsWith("inv");
   const t = (key: Key) => tr(lang, key);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
 
   /** An empty code asks to start without one, which works when the demo is public. */
   async function unlock(value: string) {
@@ -114,6 +123,70 @@ export function App() {
     return () => void lock?.then((l) => l?.release());
   }, [view.name]);
 
+  // Before the first call of a chain: the day screen in the story, or the menu
+  const beforeCall = (): View => (inStory ? { name: "day", step: day } : { name: "menu" });
+
+  function hangUp() {
+    if (voice.phase === "live" && voice.lines.length) return voice.end("user");
+    voice.cancel(); // nothing was said yet, so there is nothing to check
+    setView({ name: "declined" });
+  }
+
+  function back() {
+    switch (view.name) {
+      case "profile":
+        return setView({ name: "language" });
+      case "menu":
+        return setView({ name: "profile" });
+      case "day": {
+        const earlier = story.find((c) => c.callId === DAYS[view.step - 1]);
+        if (!earlier) return setView({ name: "menu" });
+        setDay(view.step - 1);
+        setFinished(earlier);
+        setCurrent({ callId: earlier.callId, genuine: earlier.genuine });
+        return setView({ name: "result" });
+      }
+      case "call":
+        return hangUp();
+      case "replay":
+      case "timeline":
+        return setView({ name: "result" });
+      case "checking":
+        checking.current += 1; // drop the result that is on its way
+        return setView(beforeCall());
+      case "ring":
+      case "declined":
+      case "result":
+      case "problem":
+        return setView(beforeCall());
+    }
+  }
+
+  // Keep one browser history entry per step, so the browser's Back button goes back one step
+  const at = useRef<number | null>(null);
+  const storyDay = view.name === "day" ? view.step : inStory ? day : null;
+  useEffect(() => {
+    if (view.name === "start") return;
+    // A link with a language starts at the profile screen
+    const first = linked.current.lang ? 1 : 0;
+    const want = Math.max(0, depth({ screen: view.name, day: storyDay }) - first);
+    let now = at.current ?? (history.state?.step as number | undefined) ?? 0; // kept by a reload
+    if (want < now) history.go(want - now);
+    while (now < want) history.pushState({ step: ++now }, "");
+    at.current = want;
+  }, [view.name, storyDay]);
+  useEffect(() => {
+    const onPop = (event: PopStateEvent) => {
+      const to: number = event.state?.step ?? 0;
+      if (at.current === null || to === at.current) return;
+      if (to > at.current) return history.go(at.current - to); // Forward does nothing
+      at.current = to;
+      back();
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  });
+
   function ring(callId: CallId) {
     const genuine = pickGenuine(callId, singles.current, fixedOrder.current);
     setCurrent({ callId, genuine });
@@ -136,6 +209,7 @@ export function App() {
 
   async function analyse(callId: CallId, genuine: boolean, lines: Finished["lines"], userEndedCall: boolean) {
     setView({ name: "checking" });
+    const job = ++checking.current;
     const analysis = await api<Analysis>("score", code, {
       callId,
       genuine,
@@ -144,9 +218,14 @@ export function App() {
       tappedRisky: taps.current.risky,
       checkedByTap: taps.current.checked,
     }).catch((): Analysis => ({ status: "unscored", fellForIt: taps.current.risky }));
+    if (job !== checking.current) return;
     const call = { callId, genuine, lines, userEndedCall, analysis };
     setFinished(call);
-    if (callId.startsWith("inv")) setStory((old) => [...old, call]);
+    if (callId.startsWith("inv")) {
+      // Taking a day again replaces it
+      const later = (a: Finished, b: Finished) => DAYS.indexOf(a.callId) - DAYS.indexOf(b.callId);
+      setStory((old) => [...old.filter((c) => c.callId !== callId), call].sort(later));
+    }
     else singles.current += 1;
     const { status } = analysis;
     if (status === "scored" && analysis.score !== null) {
@@ -191,7 +270,7 @@ export function App() {
   }
 
   function next() {
-    if (!current.callId.startsWith("inv")) return setView({ name: "menu" });
+    if (!inStory) return setView({ name: "menu" });
     if (day < DAYS.length - 1) {
       setDay(day + 1);
       setView({ name: "day", step: day + 1 });
@@ -247,11 +326,12 @@ export function App() {
               </button>
             ))}
           </div>
+          <a className="link" href={LANDING_PAGE}>{t("about")}</a>
         </Screen>
       );
     case "profile":
       return (
-        <Screen lang={lang}>
+        <Screen lang={lang} onBack={back}>
           <h2 style={{ marginTop: 28 }}>{t("who")}</h2>
           <p className="lead" style={{ marginBottom: 14 }}>{t("whoS")}</p>
           {(["school", "shop", "chair"] as const).map((icon, i) => (
@@ -267,7 +347,7 @@ export function App() {
       );
     case "menu":
       return (
-        <Screen lang={lang}>
+        <Screen lang={lang} onBack={back}>
           <h2 style={{ margin: "28px 0 10px" }}>{t("menu")}</h2>
           {CALL_TYPES.map((type) => (
             <button key={type} className="row" onClick={() => choose(type)}>
@@ -278,11 +358,12 @@ export function App() {
           ))}
           <div className="sp" />
           <button className="link" onClick={() => setView({ name: "language" })}>{t("chl")}</button>
+          <a className="link" href={LANDING_PAGE}>{t("about")}</a>
         </Screen>
       );
     case "day":
       return (
-        <Screen lang={lang}>
+        <Screen lang={lang} onBack={back}>
           <div className="days">
             {DAYS.map((id, i) => (
               <span key={id} className={i === view.step ? "on" : i < view.step ? "dn" : ""}>{t("day")} {DAY_NUMBER[id]}</span>
@@ -306,9 +387,20 @@ export function App() {
           </div>
           <div className="sp" />
           <div className="keys ring">
-            <button className="no" onClick={() => setView({ name: "menu" })}><span><Icon name="tel" fill /></span>{t("hang")}</button>
+            <button className="no" onClick={() => setView({ name: "declined" })}><span><Icon name="tel" fill /></span>{t("hang")}</button>
             <button className="yes" onClick={answer}><span><Icon name="tel" fill /></span>{t("ans")}</button>
           </div>
+        </Screen>
+      );
+    case "declined":
+      return (
+        <Screen lang={lang}>
+          <div className="sp" />
+          <h2 role="status">{t("declined")}</h2>
+          <p className="lead">{t("declinedS")}</p>
+          <div className="sp" />
+          <button className="go" onClick={() => setView(inStory ? beforeCall() : { name: "ring" })}>{t("ringAgain")}</button>
+          <button className="link" onClick={() => setView({ name: "menu" })}>{t("otherCall")}</button>
         </Screen>
       );
     case "call":
@@ -325,11 +417,7 @@ export function App() {
           level={voice.level}
           taps={taps}
           onMute={voice.toggleMute}
-          onHangUp={() => {
-            if (voice.phase === "live" && voice.lines.length) return voice.end("user");
-            voice.cancel(); // nothing was said yet, so there is nothing to check
-            setView({ name: "menu" });
-          }}
+          onHangUp={hangUp}
           onFell={() => voice.end("tap")}
         />
       );
@@ -352,7 +440,7 @@ export function App() {
           code={code}
           call={finished!}
           firstScore={first && first.call !== finished ? first.score : null}
-          nextLabel={!current.callId.startsWith("inv") ? "again" : day < DAYS.length - 1 ? "nday" : "story"}
+          nextLabel={!inStory ? "again" : day < DAYS.length - 1 ? "nday" : "story"}
           onReplay={() => setView({ name: "replay" })}
           onNext={next}
         />

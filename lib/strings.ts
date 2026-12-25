@@ -28,6 +28,12 @@ const extra = {
   sayWait: { en: "Checking…", hi: "जाँच रहे हैं…", mr: "तपासत आहोत…" },
   failed: { en: "That did not work. Try again.", hi: "यह नहीं हो पाया। फिर कोशिश करें।", mr: "हे झाले नाही. पुन्हा प्रयत्न करा." },
   cyber: { en: "or visit cybercrime.gov.in", hi: "या cybercrime.gov.in पर जाएँ", mr: "किंवा cybercrime.gov.in ला भेट द्या" },
+  goBack: { en: "Back", hi: "वापस", mr: "मागे" },
+  about: { en: "About this app", hi: "इस ऐप के बारे में", mr: "या ॲपबद्दल" },
+  declined: { en: "You didn’t take the call", hi: "आपने कॉल नहीं ली", mr: "तुम्ही कॉल घेतला नाही" },
+  declinedS: { en: "Not answering is also a safe choice.", hi: "कॉल न उठाना भी सुरक्षित है।", mr: "कॉल न उचलणे हेही सुरक्षित आहे." },
+  ringAgain: { en: "Ring again", hi: "फिर घंटी बजाएँ", mr: "पुन्हा रिंग करा" },
+  otherCall: { en: "Choose another call", hi: "दूसरी कॉल चुनें", mr: "दुसरा कॉल निवडा" },
 } satisfies Record<string, Entry>;
 
 export const STRINGS = { ...base, ...extra };

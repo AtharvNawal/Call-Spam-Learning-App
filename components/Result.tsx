@@ -95,7 +95,7 @@ export function Result(props: {
               <circle cx="52" cy="52" r={R} />
               <circle cx="52" cy="52" r={R} strokeDasharray={C} strokeDashoffset={C * (1 - shown / 10)} />
             </svg>
-            <b>{shown}</b>
+            <b><span>{shown}<small>/10</small></span></b>
           </div>
         )}
       </div>

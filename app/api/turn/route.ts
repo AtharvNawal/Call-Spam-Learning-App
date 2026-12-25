@@ -2,10 +2,8 @@
 // Used when no Voice Agent is configured. No audio is stored and nothing is logged.
 import { CALLS, isCallId, type CallSpec } from "@/lib/calls";
 import { isUnsafe, namesRealCompany, sentences } from "@/lib/safety";
-import { bad, guard, jsonPost, keyHeader, LANG_NAME, readLines, sarvam, SARVAM_LANG } from "@/lib/server";
+import { bad, guard, jsonPost, keyHeader, LANG_NAME, readLines, sarvam, SARVAM_LANG, VOICES } from "@/lib/server";
 import { LANGS, tr, type Lang } from "@/lib/strings";
-
-const SPEAKERS = { male: "shubh_hi_customer", female: "aparna_hi_customer" };
 
 function prompt(spec: CallSpec, genuine: boolean, lang: Lang, profile: number): string {
   const version = genuine ? spec.genuine! : spec.scam!;
@@ -117,7 +115,7 @@ export async function POST(request: Request) {
       jsonPost({
         text: reply.text,
         model: "bulbul:v4-flash",
-        speaker: SPEAKERS[spec.voice],
+        speaker: VOICES[language][spec.voice],
         target_language_code: SARVAM_LANG[language],
       }),
     );
