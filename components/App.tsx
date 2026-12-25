@@ -100,7 +100,6 @@ export function App() {
   }, [view.name]);
 
   function ring(callId: CallId) {
-    if (!ids) return setView({ name: "problem", problem: "failed" });
     const genuine = pickGenuine(callId, singles.current, fixedOrder.current);
     setCurrent({ callId, genuine });
     setView({ name: "ring" });
@@ -149,6 +148,7 @@ export function App() {
       voice: spec.voice,
       language,
       accessCode: code,
+      direct: { callId, genuine, lang, profile },
       seconds: MAX_SECONDS,
       openingLine: t(version.opening),
       variables: {
@@ -289,13 +289,14 @@ export function App() {
           lines={voice.lines}
           connecting={voice.phase !== "live"}
           muted={voice.muted}
+          state={voice.state}
           maxSeconds={MAX_SECONDS}
           level={voice.level}
           taps={taps}
           onMute={voice.toggleMute}
           onHangUp={() => {
-            if (voice.phase === "live") return voice.end("user");
-            voice.cancel(); // still connecting: nothing to check
+            if (voice.phase === "live" && voice.lines.length) return voice.end("user");
+            voice.cancel(); // nothing was said yet, so there is nothing to check
             setView({ name: "menu" });
           }}
           onFell={() => voice.end("tap")}
@@ -336,7 +337,7 @@ export function App() {
           mic: ["micOff", "micHow"],
           busy: ["busy", "busyHow"],
           dropped: ["dropped", null],
-          failed: [ids ? "failed" : "setup", null],
+          failed: ["failed", null],
           limit: ["limit", null],
         } as const
       )[view.problem] as [Key, Key | null];
@@ -347,7 +348,7 @@ export function App() {
           {how && <p className="lead">{t(how)}</p>}
           {view.problem === "mic" && <p className="lead">{t("micStep1")}. {t("micStep2")}.</p>}
           <div className="sp" />
-          {view.problem !== "limit" && ids && (
+          {view.problem !== "limit" && (
             <button className="go" onClick={() => setView({ name: "ring" })}>{t(view.problem === "dropped" ? "callAgain" : "tryAgain")}</button>
           )}
           <button className="link" onClick={() => setView({ name: "menu" })}>{t("menu")}</button>

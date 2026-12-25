@@ -71,6 +71,7 @@ h1,h2,p{margin:0}h1,h2{font-weight:640;line-height:1.1;letter-spacing:-.015em;te
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
 /* Live app */
+.turn{flex:none;min-height:22px;text-align:center;font-size:15px;font-weight:600;color:#cfe2e3}
 body{min-height:100dvh;display:flex;justify-content:center}
 main.s{position:relative;inset:auto;width:100%;max-width:430px;height:100dvh;background:var(--paper);color:var(--ink)}
 main.s.call{color:#fff;background:var(--deep)}

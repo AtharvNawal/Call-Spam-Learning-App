@@ -16,7 +16,7 @@ export function guard(request: Request): Response | null {
   const who = request.headers.get("x-forwarded-for")?.split(",")[0] ?? "local";
   const now = Date.now();
   const recent = (hits.get(who) ?? []).filter((t) => now - t < 600_000);
-  if (recent.length >= 120) return Response.json({ error: "limit" }, { status: 429 });
+  if (recent.length >= 300) return Response.json({ error: "limit" }, { status: 429 });
   hits.set(who, [...recent, now]);
   return null;
 }
