@@ -11,14 +11,14 @@ type Options = {
   context: DirectContext;
   accessCode: string;
   onState: (state: CallState) => void;
-  /** The clip is the sound of that line. It stays in this browser. */
-  transcriptCallback: (line: Line, clip: Blob) => void;
+  /** The clip is the sound of that line, if it has one. It stays in this browser. */
+  transcriptCallback: (line: Line, clip: Blob | null) => void;
   audioLevelCallback: (level: { rms: number; direction: "input" | "output" }) => void;
   endCallback: () => void;
   onDropped: (problem: "dropped" | "busy") => void;
 };
 
-type Reply = { heard: string; reply?: string; audio?: string; end?: boolean };
+type Reply = { heard: string; heardEn?: string; reply?: string; replyEn?: string; audio?: string | null; end?: boolean };
 
 const RATE = 16_000;
 const QUIET_END = 0.9; // seconds of quiet that end the user's turn
@@ -140,13 +140,20 @@ export class DirectAgent {
       return;
     }
     if (this.stopped) return;
-    if (data.heard && audio) this.add({ role: "user", content: data.heard }, audio);
-    if (!data.reply || !data.audio) return this.listen();
+    if (data.heard && audio) this.add({ role: "user", content: data.heard, en: data.heardEn }, audio);
+    if (!data.reply) return this.listen();
 
     this.set("speaking");
-    const sound = Uint8Array.from(atob(data.audio), (c) => c.charCodeAt(0));
-    this.add({ role: "bot", content: data.reply }, new Blob([sound], { type: "audio/wav" }));
-    await this.play(sound.buffer).catch(() => {});
+    const line: Line = { role: "bot", content: data.reply, en: data.replyEn };
+    if (data.audio) {
+      const sound = Uint8Array.from(atob(data.audio), (c) => c.charCodeAt(0));
+      this.add(line, new Blob([sound], { type: "audio/wav" }));
+      await this.play(sound.buffer).catch(() => {});
+    } else {
+      this.add(line, null);
+      // No voice in this language: leave time to read
+      await new Promise((resolve) => setTimeout(resolve, Math.min(7000, 1200 + line.content.length * 45)));
+    }
     if (this.stopped) return;
     if (data.end) return this.options.endCallback();
     this.listen();
@@ -158,7 +165,7 @@ export class DirectAgent {
     this.set("listening");
   }
 
-  private add(line: Line, clip: Blob) {
+  private add(line: Line, clip: Blob | null) {
     this.history.push(line); // text only: this is what goes back to the server
     this.options.transcriptCallback(line, clip);
   }

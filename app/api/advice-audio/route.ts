@@ -1,6 +1,6 @@
 import { ADVICE_KEYS } from "@/lib/calls";
-import { bad, guard, jsonPost, sarvam, SARVAM_LANG, VOICES } from "@/lib/server";
-import { LANGS, tr, type Key, type Lang } from "@/lib/strings";
+import { bad, guard, speak, voicesFor } from "@/lib/server";
+import { LANGS, loadLang, tr, type Key, type Lang } from "@/lib/strings";
 
 const cache = new Map<string, string>();
 
@@ -11,22 +11,14 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const key = body?.template as Key;
   const lang = body?.lang as Lang;
-  if (!ADVICE_KEYS.includes(key) || !LANGS.includes(lang)) return bad();
+  if (!ADVICE_KEYS.includes(key) || !LANGS.includes(lang) || !voicesFor(lang)) return bad();
 
   const id = `${key}:${lang}`;
   let audio = cache.get(id);
   if (!audio) {
     try {
-      const response = await sarvam(
-        "/text-to-speech",
-        jsonPost({
-          text: tr(lang, key),
-          model: "bulbul:v4-flash",
-          speaker: VOICES[lang].advice,
-          target_language_code: SARVAM_LANG[lang],
-        }),
-      );
-      audio = (await response.json()).audios[0] as string;
+      await loadLang(lang);
+      audio = (await speak(tr(lang, key), lang, "advice"))!;
       cache.set(id, audio);
     } catch {
       return Response.json({ error: "failed" }, { status: 502 });

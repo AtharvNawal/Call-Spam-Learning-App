@@ -1,4 +1,5 @@
-export type Line = { role: "user" | "bot"; content: string };
+/** `en` is the line in English, for the languages that are checked through English. */
+export type Line = { role: "user" | "bot"; content: string; en?: string };
 
 /**
  * The SDK does not say whether a message is final. A message that repeats or

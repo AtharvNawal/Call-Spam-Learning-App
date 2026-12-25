@@ -19,12 +19,23 @@ Indians reported losing about ₹22,495 crore to cyber fraud in 2025, mainly in 
 
 ## What you can do
 
-1. Choose English, Hindi or Marathi, and practise as a student, shop owner or retired person.
+1. Choose English or any of the 22 scheduled Indian languages, and practise as a student, shop owner or retired person.
 2. Take a Bank, Payment, Refund, Delivery or Investment call. The caller may be genuine or a scammer.
 3. Talk. A pretend OTP, payment or QR card appears when the caller asks for it.
 4. Get a score, a quote of your own reply and a better reply you can say aloud.
 5. Replay the call with its clues marked, and hear any line or the whole call again. The four-call investment story ends with "Where did he get you?".
 6. Share a picture of your score, or send the link to your family.
+
+## Languages
+
+| Group | Languages | How the call works |
+|---|---|---|
+| Written by hand | English, Hindi, Marathi | Everything in that language. The safety and OTP checks have patterns for each one. |
+| Own voice | Bengali, Gujarati, Kannada, Malayalam, Odia, Punjabi, Tamil, Telugu | Sarvam 105B replies and Bulbul speaks in the language. Each reply is also translated to English and checked. If that check fails, the caller says a fixed safe line instead. |
+| Related voice | Assamese, Dogri, Kashmiri, Konkani, Maithili, Nepali, Sanskrit, Sindhi, Urdu | Bulbul has no voice for these. The reply is written and checked in English, translated, and read by a Bengali, Marathi or Hindi voice, so the accent is different. |
+| Text caller | Bodo, Manipuri, Santali | No Bulbul voice reads these clearly. You speak, and the caller's words appear on the screen. |
+
+In all but the first group, what you say is written down in your language and also in English. The score, clues and timeline are worked out from the English. The app's own words in these 20 languages are **machine translated**, and the app says so. They are in [lib/lang](lib/lang), one file each. The groups are set in [languages.ts](lib/languages.ts) and the voices in [server.ts](lib/server.ts).
 
 ## Sarvam products
 
@@ -35,7 +46,7 @@ Indians reported losing about ₹22,495 crore to cyber fraud in 2025, mainly in 
 | Bulbul v4 Flash | Speaks the caller, and the advice | [turn](app/api/turn/route.ts), [advice-audio](app/api/advice-audio/route.ts) | Yes |
 | Prism | Checks what you did, and your spoken reply | [score](app/api/score/route.ts), [say](app/api/say/route.ts) | Yes |
 | Sarvam 105B | Picks your key reply, the clues and the timeline | [score](app/api/score/route.ts), [replay](app/api/replay/route.ts), [timeline](app/api/timeline/route.ts) | Yes |
-| Sarvam Translate | "Read in English" on the replay | [translate](app/api/translate/route.ts) | Yes |
+| Sarvam Translate | The caller's words in 12 languages, the English check in 8 more, and "Read in English" on the replay | [turn](app/api/turn/route.ts), [translate](app/api/translate/route.ts) | Yes |
 | Voice Agents | Optional: runs the live call instead of the first three | [useVoiceCall.ts](lib/useVoiceCall.ts), [proxy route](app/api/sarvam/%5B...path%5D/route.ts) | Not yet |
 
 ## How the score works
@@ -79,7 +90,7 @@ One address can make 90 requests in 10 minutes without a code, or 300 with it. T
 
 | Add to the address | Effect |
 |---|---|
-| `?lang=en`, `hi` or `mr` | Skips the language screen |
+| `?lang=en`, `hi`, `ta` and so on | Skips the language screen. The codes are in [languages.ts](lib/languages.ts). |
 | `?call=bank`, `pay`, `ref`, `del` or `inv` | Rings that call once a profile is chosen. `inv` opens day 1 of the investment story. |
 | `?code=...` | Uses the access code |
 | `?order=fixed` | Sets the order of genuine and scam calls |
@@ -95,7 +106,10 @@ Make two projects from this repo. The app uses Root Directory `.` and the variab
 - Every call type was tested in English and Hindi, and Bank in Marathi, with synthetic voices. Real voices have had only a short test, and a noisy room none.
 - In 94 test turns the caller usually started about 3 seconds after the speaker stopped, and one turn in ten took more than 4.
 - The Voice Agents path is untested.
-- The Hindi and Marathi wording needs a check by native speakers.
+- Bank was tested in the 20 newer languages with synthetic voices, once handled safely and once not, and Delivery in Telugu, Nepali and Bodo. Those voices read translated lines, so real speakers may be understood less well, above all in Kashmiri. For Bodo, Manipuri and Santali the test gave the app the user's words as text, so understanding real speech in them is untested.
+- The wording in every language except English needs a check by native speakers.
+- Sarvam's pay-as-you-go plan allows 60 translations a minute. Each turn in the 20 newer languages uses one, so about 12 people can be in such calls at once.
+- Voice Agents, if set up, is used for English, Hindi and Marathi only.
 - There is no background call-centre sound.
 - The 12-calls-a-day limit is per browser and easy to bypass. The per-address limit is best effort on Vercel. With `DEMO_PUBLIC=true`, the off switch is the only firm way to stop use.
 - Progress is held in memory, so reloading the page starts again. A reload during a call offers that call again.

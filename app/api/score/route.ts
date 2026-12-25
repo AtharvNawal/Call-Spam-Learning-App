@@ -1,7 +1,7 @@
 import { CALLS, isCallId } from "@/lib/calls";
 import { saidOtp } from "@/lib/detect";
 import { decide, pickQuote, scoreScam, withoutSpeech } from "@/lib/scoring";
-import { askJson, bad, guard, numbered, prism, readLines } from "@/lib/server";
+import { askJson, bad, guard, inEnglish, numbered, prism, readLines } from "@/lib/server";
 import { tr, type Key } from "@/lib/strings";
 
 type Picked = { best_line?: number | null; wrong_line?: number | null; reason_id?: string | null };
@@ -29,7 +29,7 @@ export async function POST(request: Request) {
     return Response.json({ status: "scored", genuine, ...result, quote: null, better: null });
   }
 
-  const state = lines.map((l) => `${l.role === "user" ? "User" : "Caller"}: ${l.content}`).join("\n");
+  const state = lines.map((l) => `${l.role === "user" ? "User" : "Caller"}: ${inEnglish(l)}`).join("\n");
   const replies = genuine ? [] : spec.scam!.better;
   const [probabilities, picked] = await Promise.all([
     prism(state, {
@@ -61,7 +61,7 @@ export async function POST(request: Request) {
     });
   }
 
-  const otp = callId === "bank" && lines.some((l) => l.role === "user" && saidOtp(l.content));
+  const otp = callId === "bank" && lines.some((l) => l.role === "user" && (saidOtp(l.content) || saidOtp(inEnglish(l))));
   const facts = { didRisky: tappedRisky || otp, checkedByTap, userEndedCall };
   if (!probabilities) return Response.json({ status: "unscored", genuine, fellForIt: facts.didRisky });
 

@@ -6,7 +6,7 @@ import { tr, type Key, type Lang } from "@/lib/strings";
 import type { Finished } from "./Result";
 import { Icon, Screen } from "./ui";
 
-export function Replay({ lang, code, call, clips, onBack }: { lang: Lang; code: string; call: Finished; clips: Blob[] | null; onBack: () => void }) {
+export function Replay({ lang, code, call, clips, onBack }: { lang: Lang; code: string; call: Finished; clips: (Blob | null)[] | null; onBack: () => void }) {
   const t = (key: Key) => tr(lang, key);
   const { lines } = call;
   const [marks, setMarks] = useState<Record<number, Key[]>>({});
@@ -68,8 +68,10 @@ export function Replay({ lang, code, call, clips, onBack }: { lang: Lang; code: 
     setNoSound(false);
     try {
       for (let n = kind === "all" ? 0 : i; n < clips!.length; n++) {
+        const clip = clips![n];
+        if (!clip) continue; // this language has no voice for the caller
         setPicked(n);
-        if (!(await playClip(clips![n])) || kind === "line") break;
+        if (!(await playClip(clip)) || kind === "line") break;
       }
     } catch {
       setNoSound(true);
@@ -78,6 +80,7 @@ export function Replay({ lang, code, call, clips, onBack }: { lang: Lang; code: 
   }
 
   async function readEnglish() {
+    if (lines.every((l) => l.en)) return setEnglish(lines.map((l) => l.en!));
     setTranslating(true);
     setFailed(false);
     try {
@@ -127,7 +130,7 @@ export function Replay({ lang, code, call, clips, onBack }: { lang: Lang; code: 
       </div>
       {clips && (
         <div className="sh">
-          <button onClick={() => play("line")} disabled={playing === "all"}>
+          <button onClick={() => play("line")} disabled={playing === "all" || !clips[i]}>
             <Icon name={playing === "line" ? "stop" : "play"} fill />{t(playing === "line" ? "playStop" : "playLine")}
           </button>
           <button onClick={() => play("all")} disabled={playing === "line"}>

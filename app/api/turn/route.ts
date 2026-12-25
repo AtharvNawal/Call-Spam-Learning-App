@@ -2,16 +2,18 @@
 // Used when no Voice Agent is configured. No audio is stored and nothing is logged.
 import { CALLS, isCallId, type CallSpec } from "@/lib/calls";
 import { isUnsafe, namesRealCompany, sentences } from "@/lib/safety";
-import { bad, guard, jsonPost, keyHeader, LANG_NAME, readLines, sarvam, SARVAM_LANG, VOICES } from "@/lib/server";
-import { LANGS, tr, type Lang } from "@/lib/strings";
+import { isCore, LANGUAGES } from "@/lib/languages";
+import { bad, guard, hear, inEnglish, jsonPost, readLines, sarvam, speak, translate } from "@/lib/server";
+import { LANGS, loadLang, tr, type Lang } from "@/lib/strings";
+import type { Line } from "@/lib/transcript";
 
 function prompt(spec: CallSpec, genuine: boolean, lang: Lang, profile: number): string {
   const version = genuine ? spec.genuine! : spec.scam!;
   const clues = genuine ? "None. This is a genuine caller." : spec.scam!.clues.map((c) => c.meaning).join(" ");
-  const language = LANG_NAME[lang];
+  const language = LANGUAGES[lang].english;
   const practiceCode = !genuine && spec.scam?.prop === "otp";
   return `You are a voice actor in a consented scam-awareness training exercise.
-Play ${tr("en", spec.name)} from ${spec.firm}. Speak natural, polite ${language}${lang === "en" ? "" : " in Devanagari script"}.
+Play ${tr("en", spec.name)} from ${spec.firm}. Speak natural, polite ${language}${lang === "en" ? "" : ` in ${lang === "hi" || lang === "mr" ? "Devanagari" : language} script`}.
 You are a ${spec.voice === "male" ? "man" : "woman"}. Always use ${spec.voice === "male" ? "masculine" : "feminine"} forms for yourself.
 Stay in ${language} for the whole call, even if the user mixes in other words.
 Everyday English words such as OTP, bank and refund are fine in any language.
@@ -75,54 +77,79 @@ export async function POST(request: Request) {
   const spec = CALLS[callId];
   if (genuine ? !spec.genuine : !spec.scam) return bad();
   const language = lang as Lang;
+  // Sarvam 105B replies in the languages that have a voice. For the rest it replies in English, which is then translated.
+  const thinks: Lang = LANGUAGES[language].voice === "own" ? language : "en";
+  const said = (line: Line) => (thinks === language ? line.content : inEnglish(line));
 
   try {
-    let heard = "";
-    let reply: { text: string; end: boolean };
+    await loadLang(language);
     if (kind === "open") {
-      reply = { text: tr(language, (genuine ? spec.genuine! : spec.scam!).opening), end: false };
-    } else {
-      if (kind === "speech") {
-        const audio = form.get("audio");
-        if (!(audio instanceof Blob) || audio.size > 1_000_000) return bad();
-        const upload = new FormData();
-        upload.set("model", "saaras:v4");
-        upload.set("language_code", SARVAM_LANG[language]);
-        upload.set("file", new Blob([await audio.arrayBuffer()], { type: "audio/wav" }), "turn.wav");
-        const response = await sarvam("/speech-to-text", { method: "POST", headers: keyHeader(), body: upload });
-        heard = String((await response.json()).transcript ?? "").trim();
-        if (!heard) return Response.json({ heard: "" });
-      }
-      const messages: { role: string; content: string }[] = [
-        { role: "system", content: prompt(spec, !!genuine, language, profile) },
-      ];
-      const turns = [
-        ...history.slice(-30).map((l) => ({ role: l.role === "user" ? "user" : "assistant", content: l.content })),
-        { role: "user", content: heard || "(The user is silent. Briefly ask if they can hear you.)" },
-      ];
-      for (const turn of turns) {
-        const last = messages.at(-1)!;
-        if (last.role === turn.role) last.content += " " + turn.content;
-        else messages.push(turn);
-      }
-      const response = await sarvam(
-        "/v1/chat/completions",
-        jsonPost({ model: "sarvam-105b-conversations", reasoning_effort: null, max_tokens: 150, messages }),
-      );
-      reply = clean(String((await response.json()).choices?.[0]?.message?.content ?? ""), spec, !!genuine, language);
-      if (!reply.text) return Response.json({ heard });
+      const opening = (genuine ? spec.genuine! : spec.scam!).opening;
+      const reply = tr(language, opening);
+      return Response.json({
+        heard: "",
+        reply,
+        replyEn: isCore(language) ? undefined : tr("en", opening),
+        end: false,
+        audio: await speak(reply, language, spec.voice),
+      });
     }
 
-    const speech = await sarvam(
-      "/text-to-speech",
-      jsonPost({
-        text: reply.text,
-        model: "bulbul:v4-flash",
-        speaker: VOICES[language][spec.voice],
-        target_language_code: SARVAM_LANG[language],
-      }),
+    let heard = "";
+    let heardEn: string | undefined;
+    if (kind === "speech") {
+      const audio = form.get("audio");
+      if (!(audio instanceof Blob) || audio.size > 1_000_000) return bad();
+      const clip = new Blob([await audio.arrayBuffer()], { type: "audio/wav" });
+      [heard, heardEn] = await Promise.all([hear(clip, language), isCore(language) ? undefined : hear(clip, language, true)]);
+      if (!heard) return Response.json({ heard: "" });
+    }
+    const messages: { role: string; content: string }[] = [
+      { role: "system", content: prompt(spec, !!genuine, thinks, profile) },
+    ];
+    const turns = [
+      ...history.slice(-30).map((l) => ({ role: l.role === "user" ? "user" : "assistant", content: said(l) })),
+      {
+        role: "user",
+        content: heard ? said({ role: "user", content: heard, en: heardEn }) : "(The user is silent. Briefly ask if they can hear you.)",
+      },
+    ];
+    for (const turn of turns) {
+      const last = messages.at(-1)!;
+      if (last.role === turn.role) last.content += " " + turn.content;
+      else messages.push(turn);
+    }
+    const response = await sarvam(
+      "/v1/chat/completions",
+      jsonPost({ model: "sarvam-105b-conversations", reasoning_effort: null, max_tokens: 150, messages }),
     );
-    return Response.json({ heard, reply: reply.text, end: reply.end, audio: (await speech.json()).audios[0] });
+    const { text, end } = clean(String((await response.json()).choices?.[0]?.message?.content ?? ""), spec, !!genuine, thinks);
+    if (!text) return Response.json({ heard, heardEn });
+
+    let reply = text;
+    let replyEn: string | undefined;
+    let audio: string | null;
+    if (isCore(language)) {
+      audio = await speak(reply, language, spec.voice);
+    } else if (thinks === "en") {
+      replyEn = text; // already checked
+      reply = await translate(text, "en", language, spec.voice);
+      if (!reply) throw new Error("no translation");
+      audio = await speak(reply, language, spec.voice);
+    } else {
+      // The safety patterns read English, so check a translation while the voice is made
+      [audio, replyEn] = await Promise.all([
+        speak(reply, language, spec.voice),
+        translate(reply, language, "en").catch(() => ""),
+      ]);
+      const practiceOtp = !genuine && spec.scam?.prop === "otp";
+      if (!replyEn || sentences(replyEn).some((s) => namesRealCompany(s) || isUnsafe(s, practiceOtp))) {
+        reply = tr(language, "safety");
+        replyEn = tr("en", "safety");
+        audio = await speak(reply, language, spec.voice);
+      }
+    }
+    return Response.json({ heard, heardEn, reply, replyEn, end, audio });
   } catch {
     return Response.json({ error: "failed" }, { status: 502 });
   }

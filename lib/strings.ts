@@ -1,8 +1,8 @@
 import base from "./strings.json" with { type: "json" };
+import type { Lang } from "./languages.ts";
 
-export type Lang = "en" | "hi" | "mr";
-export const LANGS: Lang[] = ["en", "hi", "mr"];
-type Entry = Record<Lang, string>;
+export { LANGS, type Lang } from "./languages.ts";
+type Entry = Record<"en" | "hi" | "mr", string>;
 
 // Lines the live app needs that docs/strings.json does not have.
 // Have a native speaker check the Hindi and Marathi.
@@ -43,8 +43,21 @@ const extra = {
   family: { en: "Send to family", hi: "परिवार को भेजें", mr: "कुटुंबाला पाठवा" },
   familyMsg: { en: "Practise spotting a scam call before a real one comes:", hi: "असली ठग की कॉल आने से पहले पहचानने का अभ्यास कीजिए:", mr: "खरा फसवणुकीचा कॉल येण्याआधी तो ओळखायचा सराव करा:" },
   familyCopied: { en: "Message copied. Paste it in a chat.", hi: "मैसेज कॉपी हो गया। इसे चैट में पेस्ट कीजिए।", mr: "मेसेज कॉपी झाला. तो चॅटमध्ये पेस्ट करा." },
+  mtNote: { en: "A computer translated the words in this language, so some may sound odd.", hi: "इस भाषा के शब्दों का अनुवाद कंप्यूटर ने किया है, इसलिए कुछ शब्द अटपटे लग सकते हैं।", mr: "या भाषेतील शब्दांचे भाषांतर संगणकाने केले आहे, त्यामुळे काही शब्द विचित्र वाटू शकतात." },
+  nearNote: { en: "The caller’s accent may sound different.", hi: "कॉलर का उच्चारण अलग लग सकता है।", mr: "कॉलरचे उच्चार वेगळे वाटू शकतात." },
+  textNote: { en: "You speak aloud. The caller’s words appear as text.", hi: "आप बोलकर जवाब दीजिए। कॉलर की बात स्क्रीन पर लिखी दिखेगी।", mr: "तुम्ही बोलून उत्तर द्या. कॉलरचे बोलणे स्क्रीनवर मजकूर म्हणून दिसेल." },
 } satisfies Record<string, Entry>;
 
 export const STRINGS = { ...base, ...extra };
 export type Key = keyof typeof STRINGS;
-export const tr = (lang: Lang, key: Key): string => STRINGS[key][lang];
+
+// The other 20 languages. Each one is a file in lib/lang, loaded only when it is used.
+const packs: Partial<Record<Lang, Partial<Record<Key, string>>>> = {};
+export async function loadLang(lang: Lang): Promise<void> {
+  if (lang === "en" || lang === "hi" || lang === "mr" || packs[lang]) return;
+  packs[lang] = (await import(`./lang/${lang}.json`)).default;
+}
+export const tr = (lang: Lang, key: Key): string => {
+  const entry: Partial<Record<Lang, string>> = STRINGS[key];
+  return entry[lang] ?? packs[lang]?.[key] ?? STRINGS[key].en;
+};

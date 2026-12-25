@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { CALLS, type CallId, type CallType } from "@/lib/calls";
 import { drawCard, shareCard, shareLink } from "@/lib/share";
+import { LANGUAGES } from "@/lib/languages";
 import type { Check } from "@/lib/scoring";
 import { tr, type Key, type Lang } from "@/lib/strings";
 import type { Line } from "@/lib/transcript";
@@ -125,9 +126,9 @@ export function Result(props: {
         <div className="mo"><b>{t("kh")}</b></div>
       )}
       {a.status !== "silent" && (
-        <button className="adv" onClick={hear}>
-          <i><Icon name="vol" /></i>
-          <span><b>{t("adv")}</b><br />{t(advice)}{adviceFailed && <><br />{t("failed")}</>}</span>
+        <button className="adv" onClick={hear} disabled={LANGUAGES[lang].voice === "text"}>
+          {LANGUAGES[lang].voice !== "text" && <i><Icon name="vol" /></i>}
+          <span>{LANGUAGES[lang].voice !== "text" && <><b>{t("adv")}</b><br /></>}{t(advice)}{adviceFailed && <><br />{t("failed")}</>}</span>
         </button>
       )}
       {(score !== null || a.status === "genuine") && (
