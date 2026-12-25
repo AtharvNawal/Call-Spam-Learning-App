@@ -11,7 +11,8 @@ type Options = {
   context: DirectContext;
   accessCode: string;
   onState: (state: CallState) => void;
-  transcriptCallback: (line: Line) => void;
+  /** The clip is the sound of that line. It stays in this browser. */
+  transcriptCallback: (line: Line, clip: Blob) => void;
   audioLevelCallback: (level: { rms: number; direction: "input" | "output" }) => void;
   endCallback: () => void;
   onDropped: (problem: "dropped" | "busy") => void;
@@ -139,12 +140,13 @@ export class DirectAgent {
       return;
     }
     if (this.stopped) return;
-    if (data.heard) this.add({ role: "user", content: data.heard });
+    if (data.heard && audio) this.add({ role: "user", content: data.heard }, audio);
     if (!data.reply || !data.audio) return this.listen();
 
     this.set("speaking");
-    this.add({ role: "bot", content: data.reply });
-    await this.play(data.audio).catch(() => {});
+    const sound = Uint8Array.from(atob(data.audio), (c) => c.charCodeAt(0));
+    this.add({ role: "bot", content: data.reply }, new Blob([sound], { type: "audio/wav" }));
+    await this.play(sound.buffer).catch(() => {});
     if (this.stopped) return;
     if (data.end) return this.options.endCallback();
     this.listen();
@@ -156,15 +158,14 @@ export class DirectAgent {
     this.set("listening");
   }
 
-  private add(line: Line) {
-    this.history.push(line);
-    this.options.transcriptCallback(line);
+  private add(line: Line, clip: Blob) {
+    this.history.push(line); // text only: this is what goes back to the server
+    this.options.transcriptCallback(line, clip);
   }
 
-  private async play(base64: string) {
+  private async play(sound: ArrayBuffer) {
     const context = this.context!;
-    const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
-    const buffer = await context.decodeAudioData(bytes.buffer);
+    const buffer = await context.decodeAudioData(sound);
     const node = context.createBufferSource();
     node.buffer = buffer;
     const analyser = context.createAnalyser();

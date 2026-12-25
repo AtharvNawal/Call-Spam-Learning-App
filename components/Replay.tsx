@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { tr, type Key, type Lang } from "@/lib/strings";
 import type { Finished } from "./Result";
-import { Screen } from "./ui";
+import { Icon, Screen } from "./ui";
 
-export function Replay({ lang, code, call, onBack }: { lang: Lang; code: string; call: Finished; onBack: () => void }) {
+export function Replay({ lang, code, call, clips, onBack }: { lang: Lang; code: string; call: Finished; clips: Blob[] | null; onBack: () => void }) {
   const t = (key: Key) => tr(lang, key);
   const { lines } = call;
   const [marks, setMarks] = useState<Record<number, Key[]>>({});
@@ -24,7 +24,58 @@ export function Replay({ lang, code, call, onBack }: { lang: Lang; code: string;
 
   const firstClue = Object.keys(marks).map(Number)[0];
   const i = picked ?? firstClue ?? 0;
-  const select = (n: number) => setPicked((n + lines.length) % lines.length);
+  const select = (n: number) => {
+    stop();
+    setPicked((n + lines.length) % lines.length);
+  };
+
+  const [playing, setPlaying] = useState<"line" | "all" | null>(null);
+  const [noSound, setNoSound] = useState(false);
+  const audio = useRef<HTMLAudioElement | null>(null);
+  const finish = useRef<((played: boolean) => void) | null>(null);
+
+  function stop() {
+    audio.current?.pause();
+    finish.current?.(false);
+  }
+  useEffect(
+    () => () => {
+      audio.current?.pause();
+      finish.current?.(false);
+    },
+    [],
+  );
+
+  /** Plays one clip from memory. Gives false if it was stopped. */
+  function playClip(clip: Blob): Promise<boolean> {
+    const player = (audio.current ??= new Audio()); // one player, so Safari keeps allowing it
+    const url = URL.createObjectURL(clip);
+    return new Promise<boolean>((resolve, reject) => {
+      finish.current = resolve;
+      player.onended = () => resolve(true);
+      player.onerror = reject;
+      player.src = url;
+      player.play().catch(reject);
+    }).finally(() => {
+      URL.revokeObjectURL(url);
+      finish.current = null;
+    });
+  }
+
+  async function play(kind: "line" | "all") {
+    if (playing) return stop();
+    setPlaying(kind);
+    setNoSound(false);
+    try {
+      for (let n = kind === "all" ? 0 : i; n < clips!.length; n++) {
+        setPicked(n);
+        if (!(await playClip(clips![n])) || kind === "line") break;
+      }
+    } catch {
+      setNoSound(true);
+    }
+    setPlaying(null);
+  }
 
   async function readEnglish() {
     setTranslating(true);
@@ -61,7 +112,7 @@ export function Replay({ lang, code, call, onBack }: { lang: Lang; code: string;
           </button>
         ))}
       </div>
-      <div className="q" aria-live="polite">
+      <div className="q" aria-live={playing ? "off" : "polite"}>
         <small>{t(lines[i].role === "user" ? "you" : "caller")}</small>
         <p>{lines[i].content}</p>
         {english && (
@@ -74,6 +125,17 @@ export function Replay({ lang, code, call, onBack }: { lang: Lang; code: string;
           <p key={key} className="cl">{t("clue")}: {t(key)}</p>
         ))}
       </div>
+      {clips && (
+        <div className="sh">
+          <button onClick={() => play("line")} disabled={playing === "all"}>
+            <Icon name={playing === "line" ? "stop" : "play"} fill />{t(playing === "line" ? "playStop" : "playLine")}
+          </button>
+          <button onClick={() => play("all")} disabled={playing === "line"}>
+            <Icon name={playing === "all" ? "stop" : "play"} fill />{t(playing === "all" ? "playStop" : "playAll")}
+          </button>
+          <small role="status">{t(noSound ? "failed" : "playNote")}</small>
+        </div>
+      )}
       {lang !== "en" && !english && (
         <button className="link" onClick={readEnglish} disabled={translating}>
           {translating ? t("sayWait") : failed ? t("failed") : t("readEnglish")}

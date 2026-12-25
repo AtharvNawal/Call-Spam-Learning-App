@@ -23,7 +23,8 @@ Indians reported losing about ₹22,495 crore to cyber fraud in 2025, mainly in 
 2. Take a Bank, Payment, Refund, Delivery or Investment call. The caller may be genuine or a scammer.
 3. Talk. A pretend OTP, payment or QR card appears when the caller asks for it.
 4. Get a score, a quote of your own reply and a better reply you can say aloud.
-5. Replay the call with its clues marked. The four-call investment story ends with "Where did he get you?".
+5. Replay the call with its clues marked, and hear any line or the whole call again. The four-call investment story ends with "Where did he get you?".
+6. Share a picture of your score, or send the link to your family.
 
 ## Sarvam products
 
@@ -104,7 +105,10 @@ Make two projects from this repo. The app uses Root Directory `.` and the variab
 - A "Practice" label stays on every screen and card.
 - No real bank, app or company names. The QR card is a drawing that does not scan.
 - There is no box for typing a PIN or OTP.
-- Audio is not saved, and the server does not log transcripts.
+- Audio is never written to disk or a database. Each thing you say in a call or when you practise a reply is sent to Sarvam to be written down.
+- The clips of the last call stay in the browser's memory so you can hear it again. They are not uploaded again, and they go when the next call starts or the page closes.
+- The server does not log transcripts.
+- The shared picture has only the call type, score and one tip. It never has your words.
 - Users cannot edit the story, prompt or firm names in the app.
 
 If you have lost money to a scam in India, call 1930 or visit https://cybercrime.gov.in.

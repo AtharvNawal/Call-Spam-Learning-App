@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { CALL_TYPES, CALLS, DAY_NUMBER, DAYS, pickGenuine, type CallId, type CallType, type Profile } from "@/lib/calls";
 import type { VoiceIds } from "@/lib/proxy";
+import { LANDING_PAGE } from "@/lib/share";
 import { sounds } from "@/lib/sound";
 import { depth } from "@/lib/steps";
 import { LANGS, tr, type Key, type Lang } from "@/lib/strings";
@@ -16,7 +17,6 @@ import { Icon, Screen, VoiceLine } from "./ui";
 
 const MAX_SECONDS = process.env.NODE_ENV === "production" ? 110 : 55; // billed by the whole minute
 const DAILY_LIMIT = 12;
-const LANDING_PAGE = "https://scam-call-landing.vercel.app";
 
 type View =
   | { name: "start" }
@@ -446,7 +446,13 @@ export function App() {
         />
       );
     case "replay":
-      return <Replay lang={lang} code={code} call={finished!} onBack={() => setView({ name: "result" })} />;
+      return <Replay
+          lang={lang}
+          code={code}
+          call={finished!}
+          // Only the last call's sound is kept, so an earlier day in the story has none
+          clips={voice.recording?.lines === finished!.lines ? voice.recording.clips : null}
+          onBack={() => setView({ name: "result" })} />;
     case "timeline":
       // Day 2 is the genuine caller, so it is not one of the tricks
       return <Timeline lang={lang} code={code} calls={story.filter((c) => c.callId !== "inv2")} onDone={leaveTimeline} />;

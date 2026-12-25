@@ -10,6 +10,9 @@ export type Phase = "idle" | "connecting" | "live";
 export type EndedBy = "user" | "caller" | "timeout" | "tap";
 export type Problem = "mic" | "busy" | "dropped" | "failed";
 
+/** One clip per transcript line, held in memory only. */
+export type Recording = { lines: Line[]; clips: Blob[] };
+
 export type CallRequest = {
   voice: "male" | "female";
   language: "English" | "Hindi" | "Marathi";
@@ -44,8 +47,9 @@ export function useVoiceCall(ids: VoiceIds | null) {
   const [lines, setLines] = useState<Line[]>([]);
   const [muted, setMuted] = useState(false);
   const [state, setState] = useState<CallState | null>(null);
+  const [recording, setRecording] = useState<Recording | null>(null);
   const level = useRef({ value: 0, user: false });
-  const current = useRef<{ agent: Agent; request: CallRequest; lines: Line[]; timer?: ReturnType<typeof setTimeout> } | null>(null);
+  const current = useRef<{ agent: Agent; request: CallRequest; lines: Line[]; clips: Blob[]; timer?: ReturnType<typeof setTimeout> } | null>(null);
 
   // Loaded early so that the Answer tap can start audio without waiting
   useEffect(() => void loadSdk(), []);
@@ -64,6 +68,7 @@ export function useVoiceCall(ids: VoiceIds | null) {
   const end = useCallback(
     (by: EndedBy) => {
       const call = close();
+      if (call?.clips.length) setRecording({ lines: call.lines, clips: call.clips });
       call?.request.onEnd({ lines: call.lines, by });
     },
     [close],
@@ -79,6 +84,7 @@ export function useVoiceCall(ids: VoiceIds | null) {
       if (current.current) return;
       setPhase("connecting");
       setLines([]);
+      setRecording(null); // the last call's sound goes when a new call starts
       setMuted(false);
       setState(null);
       try {
@@ -87,10 +93,14 @@ export function useVoiceCall(ids: VoiceIds | null) {
         const onLevel = (l: { rms: number; direction: string }) => {
           if (live()) level.current = { value: Math.min(1, l.rms * 5), user: l.direction === "input" };
         };
-        const onLine = (line: Line) => {
+        const onLine = (line: Line, clip?: Blob) => {
           if (!live()) return;
           const call = current.current!;
-          call.lines = addLine(call.lines, line);
+          if (clip) {
+            // A line with its own clip is final, so it is never merged
+            call.lines = [...call.lines, line];
+            call.clips.push(clip);
+          } else call.lines = addLine(call.lines, line);
           setLines(call.lines);
         };
         // The caller ended the call: let the goodbye finish playing
@@ -138,7 +148,7 @@ export function useVoiceCall(ids: VoiceIds | null) {
                 endCallback: onCallerEnd,
                 onDropped: (problem) => live() && fail(problem),
               });
-        current.current = { agent, request, lines: [] };
+        current.current = { agent, request, lines: [], clips: [] };
         await agent.start();
         if (!live()) return void agent.stop(); // hung up while connecting
         if (!(await agent.waitForConnect(10))) throw new Error("timeout");
@@ -165,7 +175,10 @@ export function useVoiceCall(ids: VoiceIds | null) {
   }, []);
 
   useEffect(() => {
-    const leave = () => void close();
+    const leave = () => {
+      close();
+      setRecording(null);
+    };
     window.addEventListener("pagehide", leave);
     return () => {
       window.removeEventListener("pagehide", leave);
@@ -173,5 +186,5 @@ export function useVoiceCall(ids: VoiceIds | null) {
     };
   }, [close]);
 
-  return { phase, state, lines, muted, level, answer, end, cancel: close, toggleMute };
+  return { phase, state, lines, recording, muted, level, answer, end, cancel: close, toggleMute };
 }

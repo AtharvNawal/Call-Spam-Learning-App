@@ -11,7 +11,7 @@
   "p2": {"en":"Retired","hi":"रिटायर्ड","mr":"निवृत्त"},
   "p2s": {"en":"Pension, medicine, family","hi":"पेंशन, दवा, परिवार","mr":"पेन्शन, औषधे, कुटुंब"},
   "warn": {"en":"Never share your real OTP, PIN or account number.","hi":"असली OTP, PIN या खाता नंबर कभी मत बताइए।","mr":"तुमचा खरा OTP, PIN किंवा खाते क्रमांक कधीही सांगू नका."},
-  "nosave": {"en":"We don’t save your voice.","hi":"हम आपकी आवाज़ सेव नहीं करते।","mr":"आम्ही तुमचा आवाज साठवत नाही."},
+  "nosave": {"en":"We don’t save your voice. You can hear the call again until the next one starts.","hi":"हम आपकी आवाज़ सेव नहीं करते। अगली कॉल शुरू होने तक आप कॉल फिर सुन सकते हैं।","mr":"आम्ही तुमचा आवाज साठवत नाही. पुढचा कॉल सुरू होईपर्यंत तुम्ही कॉल पुन्हा ऐकू शकता."},
   "menu": {"en":"Choose a call","hi":"कौन सी कॉल लेंगे?","mr":"कोणता कॉल घ्यायचा?"},
   "chl": {"en":"Change language","hi":"भाषा बदलें","mr":"भाषा बदला"},
   "bank": {"en":"Bank","hi":"बैंक","mr":"बँक"},
