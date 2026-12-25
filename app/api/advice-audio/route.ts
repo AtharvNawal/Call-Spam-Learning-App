@@ -1,5 +1,5 @@
 import { ADVICE_KEYS } from "@/lib/calls";
-import { bad, guard, jsonPost, sarvam, SARVAM_LANG } from "@/lib/server";
+import { bad, guard, jsonPost, sarvam, SARVAM_LANG, VOICES } from "@/lib/server";
 import { LANGS, tr, type Key, type Lang } from "@/lib/strings";
 
 const cache = new Map<string, string>();
@@ -22,7 +22,7 @@ export async function POST(request: Request) {
         jsonPost({
           text: tr(lang, key),
           model: "bulbul:v4-flash",
-          speaker: "aarti_hi_customer",
+          speaker: VOICES[lang].advice,
           target_language_code: SARVAM_LANG[lang],
         }),
       );

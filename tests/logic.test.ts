@@ -4,7 +4,8 @@ import { CALLS, pickGenuine } from "../lib/calls.ts";
 import { mentions, saidOtp } from "../lib/detect.ts";
 import { isUnsafe, namesRealCompany } from "../lib/safety.ts";
 import { authorize, checkAccess } from "../lib/proxy.ts";
-import { pickQuote, scoreScam } from "../lib/scoring.ts";
+import { pickQuote, scoreScam, withoutSpeech } from "../lib/scoring.ts";
+import { depth } from "../lib/steps.ts";
 import { STRINGS } from "../lib/strings.ts";
 import { addLine } from "../lib/transcript.ts";
 
@@ -31,6 +32,44 @@ test("unclear checks are left out and the rest rescaled", () => {
 test("ending the call counts as not being rushed", () => {
   const result = scoreScam({ ...safe, resisted_pressure: 0.1 }, { ...facts, userEndedCall: true });
   assert.equal(result.checks[2].status, "passed");
+});
+
+const hungUp = { ...facts, userEndedCall: true };
+
+test("hanging up on a scammer without questions gets 10", () => {
+  const result = scoreScam({ ...safe, verified: 0.02 }, hungUp);
+  assert.equal(result.score, 10);
+  assert.ok(!result.checks.some((c) => c.key === "verified"));
+  // Staying on the line without questions still costs its points
+  assert.equal(scoreScam({ ...safe, verified: 0.02 }, facts).score, 7);
+});
+
+test("hanging up after sharing details is below 10", () => {
+  const result = scoreScam({ ...safe, verified: 0.02, shared_details: 0.95 }, hungUp);
+  assert.ok(result.score! < 10);
+  assert.equal(result.checks.find((c) => c.key === "details")?.status, "missed");
+});
+
+test("the risky thing still caps the score after hanging up", () => {
+  for (const verified of [0.02, 0.95]) {
+    assert.ok(scoreScam({ ...safe, verified }, { ...hungUp, didRisky: true }).score! <= 4);
+    assert.ok(scoreScam({ ...safe, verified, did_risky_action: 0.95 }, hungUp).score! <= 4);
+  }
+});
+
+test("hanging up without a word is safe; not being heard is silent", () => {
+  const caller = { role: "bot" as const };
+  assert.equal(withoutSpeech([caller], true), "safe");
+  assert.equal(withoutSpeech([caller], false), "silent");
+  assert.equal(withoutSpeech([], true), "silent");
+  assert.equal(withoutSpeech([caller, { role: "user" }], true), null);
+});
+
+test("every step forward is one step deeper", () => {
+  const single = ["language", "profile", "menu", "ring", "call"].map((screen) => depth({ screen, day: null }));
+  assert.deepEqual(single, [0, 1, 2, 3, 4]);
+  assert.equal(depth({ screen: "day", day: 0 }), 3);
+  for (const day of [0, 1, 2]) assert.equal(depth({ screen: "day", day: day + 1 }), depth({ screen: "result", day }) + 1);
 });
 
 test("quotes only the user's own line, and only when the models agree", () => {

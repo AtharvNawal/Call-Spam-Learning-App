@@ -8,6 +8,7 @@ const PATHS = {
   school: "M22 9l-10 -4l-10 4l10 4l10 -4v6 M6 10.6v5.4a6 3 0 0 0 12 0v-5.4",
   shop: "M3 21h18 M3 7v1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1h-18l2 -4h14l2 4 M5 21v-10 M19 21v-10 M9 21v-4a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v4",
   chair: "M5 11a2 2 0 0 1 2 2v2h10v-2a2 2 0 1 1 4 0v4a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-4a2 2 0 0 1 2 -2 M5 11v-5a3 3 0 0 1 3 -3h8a3 3 0 0 1 3 3v5 M6 19v2 M18 19v2",
+  back: "M15 6l-6 6l6 6",
   bank: "M3 21h18 M3 10h18 M5 6l7 -3l7 3 M4 10v11 M20 10v11 M8 14v3 M12 14v3 M16 14v3",
   pay: "M7 15h-3a1 1 0 0 1 -1 -1v-8a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v3 M7 10a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v8a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1z M12 14a2 2 0 1 0 4 0a2 2 0 0 0 -4 0",
   ref: "M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16l-3 -2l-2 2l-2 -2l-2 2l-2 -2l-3 2 M15 14v-2a2 2 0 0 0 -2 -2h-4l2 -2m0 4l-2 -2",
@@ -35,7 +36,7 @@ export function Practice({ lang }: { lang: Lang }) {
   return <div className="pr">{tr(lang, "practice")}</div>;
 }
 
-export function Screen({ lang, call, children, hidden }: { lang: Lang; call?: boolean; hidden?: boolean; children: ReactNode }) {
+export function Screen({ lang, call, children, hidden, onBack }: { lang: Lang; call?: boolean; hidden?: boolean; onBack?: () => void; children: ReactNode }) {
   return (
     <main className={`s${call ? " call" : ""}${hidden ? " hide" : ""}`} lang={lang}>
       {call && (
@@ -45,6 +46,7 @@ export function Screen({ lang, call, children, hidden }: { lang: Lang; call?: bo
         </div>
       )}
       <Practice lang={lang} />
+      {onBack && <button className="bk" onClick={onBack}><Icon name="back" />{tr(lang, "goBack")}</button>}
       {children}
     </main>
   );

@@ -7,6 +7,13 @@ const BASE = "https://api.sarvam.ai";
 export const SARVAM_LANG: Record<Lang, string> = { en: "en-IN", hi: "hi-IN", mr: "mr-IN" };
 export const LANG_NAME: Record<Lang, string> = { en: "English", hi: "Hindi", mr: "Marathi" };
 
+/** Bulbul v4 Flash voices made for each language: https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/voices */
+export const VOICES: Record<Lang, { male: string; female: string; advice: string }> = {
+  en: { male: "shubh_en_recovery", female: "aparna_en_companion", advice: "sanchita_en_companion" },
+  hi: { male: "shubh_hi_customer", female: "aparna_hi_customer", advice: "aarti_hi_customer" },
+  mr: { male: "nilesh_mr_conversation", female: "ishita_mr_conversational", advice: "ritu_mr_insurance" },
+};
+
 const hits = new Map<string, number[]>();
 
 /**

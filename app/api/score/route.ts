@@ -1,6 +1,6 @@
 import { CALLS, isCallId } from "@/lib/calls";
 import { saidOtp } from "@/lib/detect";
-import { pickQuote, scoreScam, decide } from "@/lib/scoring";
+import { decide, pickQuote, scoreScam, withoutSpeech } from "@/lib/scoring";
 import { askJson, bad, guard, numbered, prism, readLines } from "@/lib/server";
 import { tr, type Key } from "@/lib/strings";
 
@@ -19,8 +19,15 @@ export async function POST(request: Request) {
   const checkedByTap = body.checkedByTap === true;
   const userEndedCall = body.userEndedCall === true;
 
-  if (!lines.some((l) => l.role === "user") && !tappedRisky && !checkedByTap)
-    return Response.json({ status: "silent", genuine });
+  const unspoken = tappedRisky || checkedByTap ? null : withoutSpeech(lines, userEndedCall);
+  if (unspoken === "silent") return Response.json({ status: "silent", genuine });
+  if (unspoken === "safe") {
+    if (genuine) return Response.json({ status: "genuine", genuine, asked: false, quote: null });
+    // Someone who said and tapped nothing did nothing risky and shared nothing
+    const nothing = { did_risky_action: 0, shared_details: 0, verified: 0 };
+    const result = scoreScam(nothing, { didRisky: false, checkedByTap, userEndedCall });
+    return Response.json({ status: "scored", genuine, ...result, quote: null, better: null });
+  }
 
   const state = lines.map((l) => `${l.role === "user" ? "User" : "Caller"}: ${l.content}`).join("\n");
   const replies = genuine ? [] : spec.scam!.better;

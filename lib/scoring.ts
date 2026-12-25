@@ -31,21 +31,31 @@ export function scoreScam(p: Probabilities, facts: Facts) {
   if (risky === "yes") resisted = "no";
   else if (facts.userEndedCall) resisted = "yes";
 
+  // Hanging up is a full answer to a scammer, so not questioning him first costs nothing
+  const hungUpSafely = facts.userEndedCall && risky === "no" && verified !== "yes";
+
   const good = (answer: Answer, wanted: Answer): Check["status"] =>
     answer === "unsure" ? "unsure" : answer === wanted ? "passed" : "missed";
-  const checks: Check[] = [
+  const all: Check[] = [
     { key: "risky", points: 4, status: good(risky, "no") },
     { key: "verified", points: 3, status: good(verified, "yes") },
     { key: "resisted", points: 2, status: good(resisted, "yes") },
     { key: "details", points: 1, status: good(details, "no") },
   ];
 
+  const checks = all.filter((c) => !(hungUpSafely && c.key === "verified"));
   const sure = checks.filter((c) => c.status !== "unsure");
   const available = sure.reduce((sum, c) => sum + c.points, 0);
   const earned = sure.reduce((sum, c) => sum + (c.status === "passed" ? c.points : 0), 0);
   let score = available ? Math.round((earned / available) * 10) : null;
   if (score !== null && risky === "yes") score = Math.min(score, 4);
   return { score, checks, fellForIt: risky === "yes" };
+}
+
+/** What happened when the user never spoke: hung up on the caller (safe), or was not heard (silent). */
+export function withoutSpeech(lines: { role: "user" | "bot" }[], userEndedCall: boolean): "safe" | "silent" | null {
+  if (lines.some((l) => l.role === "user")) return null;
+  return userEndedCall && lines.length > 0 ? "safe" : "silent";
 }
 
 /** Show a quote only when the line is really the user's and the two models agree. */

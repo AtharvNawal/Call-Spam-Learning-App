@@ -42,11 +42,11 @@ Indians reported losing about ₹22,495 crore to cyber fraud in 2025, mainly in 
 | On a scam call | Points |
 |---|---|
 | Did not do the risky thing | 4 |
-| Questioned the story or asked for proof | 3 |
+| Questioned the story or asked for proof (left out if you hung up safely without asking) | 3 |
 | Was not rushed, or ended the call | 2 |
 | Shared no real details | 1 |
 
-Doing the risky thing caps the score at 4 out of 10. A check Prism is unsure about is left out. Genuine calls get feedback and no score. The points are worked out in [scoring.ts](lib/scoring.ts).
+Doing the risky thing caps the score at 4 out of 10. A check Prism is unsure about is left out. Hanging up on a scammer safely is worth 10 out of 10, even without a word. Genuine calls get feedback and no score. The points are worked out in [scoring.ts](lib/scoring.ts).
 
 ## Setup
 
