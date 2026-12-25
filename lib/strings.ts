@@ -34,6 +34,15 @@ const extra = {
   declinedS: { en: "Not answering is also a safe choice.", hi: "कॉल न उठाना भी सुरक्षित है।", mr: "कॉल न उचलणे हेही सुरक्षित आहे." },
   ringAgain: { en: "Ring again", hi: "फिर घंटी बजाएँ", mr: "पुन्हा रिंग करा" },
   otherCall: { en: "Choose another call", hi: "दूसरी कॉल चुनें", mr: "दुसरा कॉल निवडा" },
+  playLine: { en: "Play this line", hi: "यह लाइन सुनिए", mr: "ही ओळ ऐका" },
+  playAll: { en: "Play whole call", hi: "पूरी कॉल सुनिए", mr: "पूर्ण कॉल ऐका" },
+  playStop: { en: "Stop", hi: "रोकें", mr: "थांबवा" },
+  playNote: { en: "This sound is only in this browser. It goes when you start another call or close the page.", hi: "यह आवाज़ सिर्फ़ इसी ब्राउज़र में है। दूसरी कॉल शुरू करने या पेज बंद करने पर यह मिट जाएगी।", mr: "हा आवाज फक्त या ब्राउझरमध्ये आहे. दुसरा कॉल सुरू केल्यावर किंवा पेज बंद केल्यावर तो पुसला जाईल." },
+  share: { en: "Share result", hi: "नतीजा शेयर करें", mr: "निकाल शेअर करा" },
+  shareSaved: { en: "Picture downloaded", hi: "तस्वीर डाउनलोड हो गई", mr: "चित्र डाउनलोड झाले" },
+  family: { en: "Send to family", hi: "परिवार को भेजें", mr: "कुटुंबाला पाठवा" },
+  familyMsg: { en: "Practise spotting a scam call before a real one comes:", hi: "असली ठग की कॉल आने से पहले पहचानने का अभ्यास कीजिए:", mr: "खरा फसवणुकीचा कॉल येण्याआधी तो ओळखायचा सराव करा:" },
+  familyCopied: { en: "Message copied. Paste it in a chat.", hi: "मैसेज कॉपी हो गया। इसे चैट में पेस्ट कीजिए।", mr: "मेसेज कॉपी झाला. तो चॅटमध्ये पेस्ट करा." },
 } satisfies Record<string, Entry>;
 
 export const STRINGS = { ...base, ...extra };

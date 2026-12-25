@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
-import { CALLS, type CallId } from "@/lib/calls";
+import { CALLS, type CallId, type CallType } from "@/lib/calls";
+import { drawCard, shareCard, shareLink } from "@/lib/share";
 import type { Check } from "@/lib/scoring";
 import { tr, type Key, type Lang } from "@/lib/strings";
 import type { Line } from "@/lib/transcript";
@@ -129,6 +130,9 @@ export function Result(props: {
           <span><b>{t("adv")}</b><br />{t(advice)}{adviceFailed && <><br />{t("failed")}</>}</span>
         </button>
       )}
+      {(score !== null || a.status === "genuine") && (
+        <Share lang={lang} type={call.callId.startsWith("inv") ? "inv" : (call.callId as CallType)} genuine={call.genuine} score={score} tip={advice} />
+      )}
       <div className="sp" />
       <p className="help">{t("help")} <b><a href="tel:1930">1930</a></b> <a href="https://cybercrime.gov.in" target="_blank" rel="noreferrer">{t("cyber")}</a></p>
       <div className="nav">
@@ -136,6 +140,33 @@ export function Result(props: {
         <button className="go" onClick={props.onNext}>{t(props.nextLabel)}</button>
       </div>
     </Screen>
+  );
+}
+
+function Share({ lang, type, genuine, score, tip }: { lang: Lang; type: CallType; genuine: boolean; score: number | null; tip: Key }) {
+  const t = (key: Key) => tr(lang, key);
+  const [file, setFile] = useState<File | null>(null);
+  const [said, setSaid] = useState<Key | null>(null);
+
+  // Drawn early: Safari opens the share menu only straight after the tap
+  useEffect(() => {
+    let live = true;
+    void drawCard({ lang, type, genuine, score, tip }).then((drawn) => live && setFile(drawn)).catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [lang, type, genuine, score, tip]);
+
+  return (
+    <div className="sh">
+      <button disabled={!file} onClick={async () => setSaid((await shareCard(file!)) === "saved" ? "shareSaved" : null)}>
+        <Icon name="share" />{t("share")}
+      </button>
+      <button onClick={async () => setSaid(({ shared: null, copied: "familyCopied", failed: "failed" } as const)[await shareLink(lang)])}>
+        <Icon name="heart" />{t("family")}
+      </button>
+      <small role="status">{said ? t(said) : ""}</small>
+    </div>
   );
 }
 
