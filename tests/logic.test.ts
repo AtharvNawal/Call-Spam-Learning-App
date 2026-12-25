@@ -94,6 +94,29 @@ test("the proxy allows only our apps and the one path", () => {
   assert.equal(checkAccess("c", { ...env, DEMO_ENABLED: "false" }).ok, false);
 });
 
+test("a public demo opens without a code, but not with a wrong one", () => {
+  const open = { ...env, DEMO_PUBLIC: "true" };
+  assert.deepEqual(checkAccess(null, open), { ok: true, limit: 90 });
+  assert.deepEqual(checkAccess("", open), { ok: true, limit: 90 });
+  assert.deepEqual(checkAccess("c", open), { ok: true, limit: 300 });
+  assert.deepEqual(checkAccess("wrong", open), { ok: false, status: 403, error: "code" });
+  assert.equal(checkAccess("wrong", { ...open, DEMO_ACCESS_CODE: "" }).ok, false);
+});
+
+test("a private demo needs the code", () => {
+  for (const DEMO_PUBLIC of [undefined, "false", ""]) {
+    assert.deepEqual(checkAccess(null, { ...env, DEMO_PUBLIC }), { ok: false, status: 403, error: "code" });
+    assert.equal(checkAccess("", { ...env, DEMO_PUBLIC, DEMO_ACCESS_CODE: "" }).ok, false);
+    assert.equal(checkAccess("c", { ...env, DEMO_PUBLIC }).ok, true);
+  }
+});
+
+test("the off switch beats public access and the right code", () => {
+  const off = { ...env, DEMO_PUBLIC: "true", DEMO_ENABLED: "false" };
+  for (const code of [null, "c"])
+    assert.deepEqual(checkAccess(code, off), { ok: false, status: 503, error: "off" });
+});
+
 test("repeated transcript messages merge", () => {
   const lines = addLine(addLine([], { role: "bot", content: "Hel" }), { role: "bot", content: "Hello" });
   assert.deepEqual(lines, [{ role: "bot", content: "Hello" }]);

@@ -14,7 +14,7 @@ type Options = {
   transcriptCallback: (line: Line) => void;
   audioLevelCallback: (level: { rms: number; direction: "input" | "output" }) => void;
   endCallback: () => void;
-  onDropped: () => void;
+  onDropped: (problem: "dropped" | "busy") => void;
 };
 
 type Reply = { heard: string; reply?: string; audio?: string; end?: boolean };
@@ -133,8 +133,9 @@ export class DirectAgent {
       data = await api<Reply>("turn", this.options.accessCode, form).catch(() =>
         api<Reply>("turn", this.options.accessCode, form),
       );
-    } catch {
-      if (!this.stopped) this.options.onDropped();
+    } catch (error) {
+      const limited = error instanceof Error && error.message === "limit";
+      if (!this.stopped) this.options.onDropped(limited ? "busy" : "dropped");
       return;
     }
     if (this.stopped) return;

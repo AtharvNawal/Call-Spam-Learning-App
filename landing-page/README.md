@@ -1,6 +1,6 @@
 # Landing page
 
-The website for Scam Call Practice, our Sarvam Year-End Hackathon 2026 project. It explains the app in English and 10 Indian languages. The app itself is on the `app-v1` branch.
+The website for Scam Call Practice, our Sarvam Year-End Hackathon 2026 project. It explains the app in English and 10 Indian languages. The app itself is in the root of this repository.
 
 - `/` is the landing page. The phone on it plays a fixed sample call. It does not call Sarvam and needs no API key.
 - `/demo.html` is a scripted demo of all five call types in English, Hindi and Marathi.

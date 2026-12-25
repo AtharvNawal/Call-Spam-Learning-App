@@ -60,9 +60,34 @@ npm test
 npm run dev
 ```
 
-Only `SARVAM_API_KEY` and `DEMO_ACCESS_CODE` are needed. To use Voice Agents for the calls, also follow [docs/voice-agents-setup.md](docs/voice-agents-setup.md). Then open `http://localhost:3000/?code=YOUR_DEMO_ACCESS_CODE`. Add `&order=fixed` for a set order of genuine and scam calls.
+Only `SARVAM_API_KEY` and `DEMO_ACCESS_CODE` are needed. To use Voice Agents for the calls, also follow [docs/voice-agents-setup.md](docs/voice-agents-setup.md). Then open `http://localhost:3000/?code=YOUR_DEMO_ACCESS_CODE`.
 
-To host on Vercel, import the repo and add the same variables under Environment Variables. `DEMO_ENABLED=false` stops the demo.
+The landing page is a separate project in [landing-page/](landing-page/README.md), with its own install, lint and build.
+
+### Who can use it
+
+| Variable | Effect |
+|---|---|
+| `DEMO_PUBLIC=true` | Anyone can start without a code. A wrong code is still refused. The default is `false`. |
+| `DEMO_ACCESS_CODE` | People with this code get a higher request limit. |
+| `DEMO_ENABLED=false` | Stops the demo for everyone. |
+
+One address can make 90 requests in 10 minutes without a code, or 300 with it. The count is kept in each server's memory. Vercel can run several servers and restart them, so there the limit is best effort only. It slows casual overuse but is not real protection for the credits.
+
+### Links into the app
+
+| Add to the address | Effect |
+|---|---|
+| `?lang=en`, `hi` or `mr` | Skips the language screen |
+| `?call=bank`, `pay`, `ref`, `del` or `inv` | Rings that call once a profile is chosen. `inv` opens day 1 of the investment story. |
+| `?code=...` | Uses the access code |
+| `?order=fixed` | Sets the order of genuine and scam calls |
+
+Join them with `&`, for example `/?lang=hi&call=bank`. Any other value is ignored.
+
+### Host it on Vercel
+
+Make two projects from this repo. The app uses Root Directory `.` and the variables in [.env.example](.env.example). The landing page uses Root Directory `landing-page`. Leave the four Voice Agents IDs empty, because that path is untested.
 
 ## Known limits
 
@@ -70,7 +95,7 @@ To host on Vercel, import the repo and add the same variables under Environment 
 - The Voice Agents path is untested.
 - The Hindi and Marathi wording needs a check by native speakers.
 - There is no background call-centre sound.
-- The 12-calls-a-day limit is per browser and easy to bypass. The access code and off switch are the real protection.
+- The 12-calls-a-day limit is per browser and easy to bypass. The per-address limit is best effort on Vercel. With `DEMO_PUBLIC=true`, the off switch is the only firm way to stop use.
 - Progress is held in memory, so reloading the page starts again.
 - Not yet tested on a physical phone.
 

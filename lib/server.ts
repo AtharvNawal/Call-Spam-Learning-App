@@ -9,14 +9,17 @@ export const LANG_NAME: Record<Lang, string> = { en: "English", hi: "Hindi", mr:
 
 const hits = new Map<string, number[]>();
 
-/** Access code, off switch and a simple per-address limit to protect the credits. */
+/**
+ * Off switch, access code and a simple per-address limit. The count lives in memory,
+ * so on a host with several servers, such as Vercel, it is best effort only.
+ */
 export function guard(request: Request): Response | null {
   const access = checkAccess(request.headers.get("x-access-code"), process.env);
   if (!access.ok) return Response.json({ error: access.error }, { status: access.status });
   const who = request.headers.get("x-forwarded-for")?.split(",")[0] ?? "local";
   const now = Date.now();
   const recent = (hits.get(who) ?? []).filter((t) => now - t < 600_000);
-  if (recent.length >= 300) return Response.json({ error: "limit" }, { status: 429 });
+  if (recent.length >= access.limit) return Response.json({ error: "limit" }, { status: 429 });
   hits.set(who, [...recent, now]);
   return null;
 }

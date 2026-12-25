@@ -1,8 +1,11 @@
 import { authorize } from "@/lib/proxy";
+import { guard } from "@/lib/server";
 
 const UPSTREAM = "https://apps.sarvam.ai/api/app-runtime/";
 
 export async function GET(request: Request, { params }: { params: Promise<{ path: string[] }> }) {
+  const refused = guard(request);
+  if (refused) return refused;
   const { path } = await params;
   const decision = authorize(path, request.headers.get("x-access-code"), process.env);
   if (!decision.ok) return Response.json({ error: decision.error }, { status: decision.status });
