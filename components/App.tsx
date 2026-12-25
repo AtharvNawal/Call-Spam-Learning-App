@@ -326,7 +326,7 @@ export function App() {
               </button>
             ))}
           </div>
-          <a className="link" href={LANDING_PAGE}>{t("about")}</a>
+          <a className="link" href={`${LANDING_PAGE}/#${lang}`}>{t("about")}</a>
         </Screen>
       );
     case "profile":
@@ -358,7 +358,7 @@ export function App() {
           ))}
           <div className="sp" />
           <button className="link" onClick={() => setView({ name: "language" })}>{t("chl")}</button>
-          <a className="link" href={LANDING_PAGE}>{t("about")}</a>
+          <a className="link" href={`${LANDING_PAGE}/#${lang}`}>{t("about")}</a>
         </Screen>
       );
     case "day":
