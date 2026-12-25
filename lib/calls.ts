@@ -37,7 +37,7 @@ export const CALLS: Record<CallId, CallSpec> = {
     name: "nbank",
     firm: "your bank",
     voice: "male",
-    detail: ["Fees are due", "Suppliers must be paid", "Pension arrives this week"],
+    detail: ["The user has college fees to pay", "The user has suppliers to pay", "The user's pension arrives this week"],
     scam: {
       opening: "b1",
       scene: "The account will be paused today because KYC is incomplete. A practice OTP message is on the user's screen. Never name the bank; if asked, say 'the bank where you have your account'.",

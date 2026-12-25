@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
-import { CALL_TYPES, CALLS, DAY_NUMBER, DAYS, pickGenuine, type CallId, type CallType, type Profile } from "@/lib/calls";
+import { CALL_TYPES, CALLS, DAY_NUMBER, DAYS, isCallId, pickGenuine, type CallId, type CallType, type Profile } from "@/lib/calls";
 import type { VoiceIds } from "@/lib/proxy";
 import { LANDING_PAGE } from "@/lib/share";
 import { sounds } from "@/lib/sound";
@@ -46,6 +46,24 @@ function takeCall(): boolean {
   return true;
 }
 
+type Ongoing = { callId: CallId; genuine: boolean; lang: Lang; profile: Profile; day: number };
+
+/** Notes that a call is running, so a reload can say what happened. This tab only, and never what was said. */
+function noteCall(call: Ongoing | null) {
+  try {
+    if (call) sessionStorage.setItem("call", JSON.stringify(call));
+    else sessionStorage.removeItem("call");
+  } catch {}
+}
+function interruptedCall(): Ongoing | null {
+  try {
+    const call = JSON.parse(sessionStorage.getItem("call") ?? "null");
+    return call && isCallId(call.callId) && LANGS.includes(call.lang) ? call : null;
+  } catch {
+    return null;
+  }
+}
+
 export function App() {
   const [view, setView] = useState<View>({ name: "start" });
   const [lang, setLang] = useState<Lang>("en");
@@ -78,7 +96,15 @@ export function App() {
       const data = await api<{ ids: VoiceIds | null }>("config", value);
       setCode(value);
       setIds(data.ids);
-      setView(linked.current.lang ? { name: "profile" } : { name: "language" });
+      const cut = interruptedCall();
+      if (!cut) return setView(linked.current.lang ? { name: "profile" } : { name: "language" });
+      // The page was reloaded during a call
+      setLang(cut.lang);
+      setProfile(cut.profile);
+      setDay(cut.day);
+      setCurrent({ callId: cut.callId, genuine: cut.genuine });
+      setLinkedCall(null);
+      setView({ name: "problem", problem: "dropped" });
     } catch (error) {
       const reason = (error as Error).message;
       if (reason === "off" || reason === "setup") setCodeError(reason);
@@ -107,6 +133,10 @@ export function App() {
       return unlock(given);
     });
   });
+
+  useEffect(() => {
+    if (!["call", "start", "code"].includes(view.name)) noteCall(null);
+  }, [view.name]);
 
   // Ring until answered
   useEffect(() => {
@@ -244,6 +274,7 @@ export function App() {
     taps.current = { risky: false, checked: false };
     sounds.connect();
     void document.documentElement.requestFullscreen?.().catch(() => {});
+    noteCall({ callId, genuine, lang, profile, day });
     setView({ name: "call" });
     void voice.answer({
       voice: spec.voice,

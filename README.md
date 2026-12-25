@@ -2,7 +2,7 @@
 
 Practise a suspicious call safely, before a real scammer rings. An AI plays an invented caller, you talk back, and the app shows what you did well, which clues you missed and what to say next time.
 
-**Live link:** not deployed yet. **Video:** not recorded yet.
+**Try it:** https://scam-call-landing.vercel.app. **Video:** not recorded yet.
 
 Built for the Sarvam Year-End Hackathon 2026. Track: Learn a New Skill.
 
@@ -30,13 +30,13 @@ Indians reported losing about ₹22,495 crore to cyber fraud in 2025, mainly in 
 
 | Product | Job | Code | Tested against the API |
 |---|---|---|---|
-| Voice Agents | Runs the live call | [useVoiceCall.ts](lib/useVoiceCall.ts), [proxy route](app/api/sarvam/%5B...path%5D/route.ts) | Not yet |
-| Sarvam 105B Conversations | Plays the caller when no agent is set | [turn](app/api/turn/route.ts) | Yes |
+| Saaras v4 | Writes down everything you say in the call, and the better reply you practise | [turn](app/api/turn/route.ts), [say](app/api/say/route.ts) | Yes |
+| Sarvam 105B Conversations | Plays the caller | [turn](app/api/turn/route.ts) | Yes |
+| Bulbul v4 Flash | Speaks the caller, and the advice | [turn](app/api/turn/route.ts), [advice-audio](app/api/advice-audio/route.ts) | Yes |
 | Prism | Checks what you did, and your spoken reply | [score](app/api/score/route.ts), [say](app/api/say/route.ts) | Yes |
 | Sarvam 105B | Picks your key reply, the clues and the timeline | [score](app/api/score/route.ts), [replay](app/api/replay/route.ts), [timeline](app/api/timeline/route.ts) | Yes |
-| Bulbul v4 Flash | Speaks the advice | [advice-audio](app/api/advice-audio/route.ts) | Yes |
-| Saaras v4 | Writes down the reply you say aloud | [say](app/api/say/route.ts) | Yes |
 | Sarvam Translate | "Read in English" on the replay | [translate](app/api/translate/route.ts) | Yes |
+| Voice Agents | Optional: runs the live call instead of the first three | [useVoiceCall.ts](lib/useVoiceCall.ts), [proxy route](app/api/sarvam/%5B...path%5D/route.ts) | Not yet |
 
 ## How the score works
 
@@ -92,13 +92,14 @@ Make two projects from this repo. The app uses Root Directory `.` and the variab
 
 ## Known limits
 
-- Calls were tested with synthetic voices, not yet with a person in a noisy room. In those tests replies started about 2 to 3 seconds after the speaker stopped.
+- Every call type was tested in English and Hindi, and Bank in Marathi, with synthetic voices. Real voices have had only a short test, and a noisy room none.
+- In 94 test turns the caller usually started about 3 seconds after the speaker stopped, and one turn in ten took more than 4.
 - The Voice Agents path is untested.
 - The Hindi and Marathi wording needs a check by native speakers.
 - There is no background call-centre sound.
 - The 12-calls-a-day limit is per browser and easy to bypass. The per-address limit is best effort on Vercel. With `DEMO_PUBLIC=true`, the off switch is the only firm way to stop use.
-- Progress is held in memory, so reloading the page starts again.
-- Not yet tested on a physical phone.
+- Progress is held in memory, so reloading the page starts again. A reload during a call offers that call again.
+- Not yet tested on a physical phone or in Safari.
 
 ## Safety
 
