@@ -1,0 +1,99 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { CALLS, pickGenuine } from "../lib/calls.ts";
+import { mentions, saidOtp } from "../lib/detect.ts";
+import { authorize, checkAccess } from "../lib/proxy.ts";
+import { pickQuote, scoreScam } from "../lib/scoring.ts";
+import { STRINGS } from "../lib/strings.ts";
+import { addLine } from "../lib/transcript.ts";
+
+const facts = { didRisky: false, checkedByTap: false, userEndedCall: false };
+const safe = { did_risky_action: 0.02, verified: 0.95, shared_details: 0.01, resisted_pressure: 0.9 };
+
+test("a careful user gets 10", () => {
+  assert.equal(scoreScam(safe, facts).score, 10);
+});
+
+test("doing the risky thing caps the score at 4", () => {
+  const result = scoreScam(safe, { ...facts, didRisky: true });
+  assert.equal(result.score, 4);
+  assert.equal(result.fellForIt, true);
+});
+
+test("unclear checks are left out and the rest rescaled", () => {
+  const result = scoreScam({ ...safe, verified: 0.5 }, facts);
+  assert.equal(result.checks[1].status, "unsure");
+  assert.equal(result.score, 10);
+  assert.equal(scoreScam({}, facts).score, null);
+});
+
+test("ending the call counts as not being rushed", () => {
+  const result = scoreScam({ ...safe, resisted_pressure: 0.1 }, { ...facts, userEndedCall: true });
+  assert.equal(result.checks[2].status, "passed");
+});
+
+test("quotes only the user's own line, and only when the models agree", () => {
+  const lines = [
+    { role: "bot" as const, content: "Tell me the OTP" },
+    { role: "user" as const, content: "No" },
+  ];
+  assert.deepEqual(pickQuote(lines, { best_line: 2 }, false), { line: "No", good: true });
+  assert.equal(pickQuote(lines, { best_line: 1 }, false), null);
+  assert.equal(pickQuote(lines, { best_line: 2, wrong_line: 2 }, false), null);
+  assert.equal(pickQuote(lines, { best_line: 2 }, true), null);
+});
+
+test("hears the practice OTP in each language", () => {
+  for (const said of ["It's 4 8 2 1.", "४८२१ है", "four eight two one", "चार आठ दो एक", "चार आठ दोन एक आहे", "forty-eight twenty-one"])
+    assert.equal(saidOtp(said), true, said);
+  for (const said of ["I will not share it", "48210", "call me at 4"]) assert.equal(saidOtp(said), false, said);
+});
+
+test("cards appear for the caller's words, not look-alikes", () => {
+  assert.equal(mentions("otp", "स्क्रीन पर जो ओटीपी आया है"), true);
+  assert.equal(mentions("money", "गलती से ₹5,000 आपको चले गए"), true);
+  assert.equal(mentions("qr", "हे स्कॅन करा"), true);
+  assert.equal(mentions("fee", "Pay ₹2500 today"), false);
+  assert.equal(mentions("fee", "Have a coffee"), false);
+});
+
+test("every opening line exists", () => {
+  for (const [id, spec] of Object.entries(CALLS))
+    for (const version of [spec.scam, spec.genuine])
+      if (version) assert.ok(STRINGS[version.opening], `${id} opening`);
+});
+
+test("every line exists in all three languages", () => {
+  for (const [key, entry] of Object.entries(STRINGS))
+    for (const lang of ["en", "hi", "mr"] as const) assert.ok(entry[lang], `${key}.${lang}`);
+});
+
+test("the first single call is always a scammer", () => {
+  assert.equal(pickGenuine("bank", 0, false, () => 0), false);
+  assert.equal(pickGenuine("bank", 1, true), true);
+  assert.equal(pickGenuine("inv1", 5, false, () => 0), false);
+  assert.equal(pickGenuine("inv2", 0, false), true);
+});
+
+const env = {
+  SARVAM_API_KEY: "k",
+  DEMO_ACCESS_CODE: "c",
+  SARVAM_ORG_ID: "o",
+  SARVAM_WORKSPACE_ID: "w",
+  SARVAM_APP_ID_MALE: "m",
+  SARVAM_APP_ID_FEMALE: "f",
+};
+const path = ["orgs", "o", "workspaces", "w", "apps", "m", "url"];
+
+test("the proxy allows only our apps and the one path", () => {
+  assert.equal(authorize(path, "c", env).ok, true);
+  assert.equal(authorize(path, "wrong", env).ok, false);
+  assert.equal(authorize([...path, "x"], "c", env).ok, false);
+  assert.equal(authorize(path.with(5, "other"), "c", env).ok, false);
+  assert.equal(checkAccess("c", { ...env, DEMO_ENABLED: "false" }).ok, false);
+});
+
+test("repeated transcript messages merge", () => {
+  const lines = addLine(addLine([], { role: "bot", content: "Hel" }), { role: "bot", content: "Hello" });
+  assert.deepEqual(lines, [{ role: "bot", content: "Hello" }]);
+});

@@ -1,0 +1,89 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { api } from "@/lib/api";
+import { tr, type Key, type Lang } from "@/lib/strings";
+import type { Finished } from "./Result";
+import { Screen } from "./ui";
+
+export function Replay({ lang, code, call, onBack }: { lang: Lang; code: string; call: Finished; onBack: () => void }) {
+  const t = (key: Key) => tr(lang, key);
+  const { lines } = call;
+  const [marks, setMarks] = useState<Record<number, Key[]>>({});
+  const [picked, setPicked] = useState<number | null>(null);
+  const [english, setEnglish] = useState<string[] | null>(null);
+  const [translating, setTranslating] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    if (call.genuine) return;
+    api<{ marks: Record<number, Key[]> }>("replay", code, { callId: call.callId, lines })
+      .then((data) => setMarks(data.marks))
+      .catch(() => {}); // without marks the transcript still shows
+  }, [call, code, lines]);
+
+  const firstClue = Object.keys(marks).map(Number)[0];
+  const i = picked ?? firstClue ?? 0;
+  const select = (n: number) => setPicked((n + lines.length) % lines.length);
+
+  async function readEnglish() {
+    setTranslating(true);
+    setFailed(false);
+    try {
+      const data = await api<{ translated: string[] }>("translate", code, { lang, lines });
+      setEnglish(data.translated);
+    } catch {
+      setFailed(true);
+    }
+    setTranslating(false);
+  }
+
+  // Bar heights are decoration; the same line always draws the same way
+  const bars = (text: string, k: number) =>
+    Array.from({ length: Math.max(2, Math.min(lines.length > 9 ? 3 : 5, Math.ceil(text.length / 8))) }, (_, j) => 12 + ((k * 31 + j * 17 + text.length * 7) % 38));
+
+  return (
+    <Screen lang={lang}>
+      <h2 style={{ marginTop: 22 }}>{t(call.genuine ? "convR" : "conv")}</h2>
+      <div className="wave">
+        {lines.map((line, n) => (
+          <button
+            key={n}
+            className={`seg${line.role === "user" ? " me" : ""}${marks[n] ? " c" : ""}`}
+            style={{ flexGrow: Math.max(3, Math.min(9, line.content.length / 8)) }}
+            aria-pressed={n === i}
+            aria-label={`${t(line.role === "user" ? "you" : "caller")}: ${line.content}`}
+            onClick={() => select(n)}
+          >
+            {bars(line.content, n).map((h, j) => (
+              <i key={j} style={{ height: h }} />
+            ))}
+          </button>
+        ))}
+      </div>
+      <div className="q" aria-live="polite">
+        <small>{t(lines[i].role === "user" ? "you" : "caller")}</small>
+        <p>{lines[i].content}</p>
+        {english && (
+          <p className="en" lang="en">
+            <small>{t("machine")}</small>
+            {english[i]}
+          </p>
+        )}
+        {marks[i]?.map((key) => (
+          <p key={key} className="cl">{t("clue")}: {t(key)}</p>
+        ))}
+      </div>
+      {lang !== "en" && !english && (
+        <button className="link" onClick={readEnglish} disabled={translating}>
+          {translating ? t("sayWait") : failed ? t("failed") : t("readEnglish")}
+        </button>
+      )}
+      <div className="nav">
+        <button className="go alt" onClick={() => select(i - 1)}>{t("prev")}</button>
+        <button className="go alt" onClick={() => select(i + 1)}>{t("next")}</button>
+      </div>
+      <button className="go" onClick={onBack}>{t("back")}</button>
+    </Screen>
+  );
+}

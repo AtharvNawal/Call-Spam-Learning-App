@@ -1,0 +1,358 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { api } from "@/lib/api";
+import { CALLS, DAY_NUMBER, DAYS, pickGenuine, type CallId, type CallType, type Profile } from "@/lib/calls";
+import type { VoiceIds } from "@/lib/proxy";
+import { sounds } from "@/lib/sound";
+import { tr, type Key, type Lang } from "@/lib/strings";
+import { useVoiceCall, type Problem } from "@/lib/useVoiceCall";
+import { LiveCall, type Taps } from "./LiveCall";
+import { Replay } from "./Replay";
+import { Result, type Analysis, type Finished } from "./Result";
+import { Timeline } from "./Timeline";
+import { Icon, Screen, VoiceLine } from "./ui";
+
+const MAX_SECONDS = process.env.NODE_ENV === "production" ? 110 : 55; // billed by the whole minute
+const DAILY_LIMIT = 12;
+
+type View =
+  | { name: "code" }
+  | { name: "language" }
+  | { name: "profile" }
+  | { name: "menu" }
+  | { name: "day"; step: number }
+  | { name: "ring" }
+  | { name: "call" }
+  | { name: "checking" }
+  | { name: "result" }
+  | { name: "replay" }
+  | { name: "timeline" }
+  | { name: "problem"; problem: Problem | "limit" };
+
+/** Counts today's calls in this browser. A courtesy limit: the access code is the real protection. */
+function takeCall(): boolean {
+  try {
+    const today = new Date().toDateString();
+    const saved = JSON.parse(localStorage.getItem("calls") ?? "{}");
+    const count = saved.day === today ? saved.count : 0;
+    if (count >= DAILY_LIMIT) return false;
+    localStorage.setItem("calls", JSON.stringify({ day: today, count: count + 1 }));
+  } catch {}
+  return true;
+}
+
+export function App() {
+  const [view, setView] = useState<View>({ name: "code" });
+  const [lang, setLang] = useState<Lang>("en");
+  const [profile, setProfile] = useState<Profile>(0);
+  const [code, setCode] = useState("");
+  const [codeError, setCodeError] = useState<Key | null>(null);
+  const [ids, setIds] = useState<VoiceIds | null>(null);
+  const [current, setCurrent] = useState<{ callId: CallId; genuine: boolean }>({ callId: "bank", genuine: false });
+  const [finished, setFinished] = useState<Finished | null>(null);
+  const [story, setStory] = useState<Finished[]>([]);
+  const [day, setDay] = useState(0);
+  const [first, setFirst] = useState<{ score: number; call: Finished } | null>(null);
+  const singles = useRef(0);
+  const taps = useRef<Taps>({ risky: false, checked: false });
+  const fixedOrder = useRef(false);
+  const voice = useVoiceCall(ids);
+  const t = (key: Key) => tr(lang, key);
+
+  async function unlock(value: string) {
+    setCodeError(null);
+    try {
+      const data = await api<{ ids: VoiceIds | null }>("config", value);
+      setCode(value);
+      setIds(data.ids);
+      setView({ name: "language" });
+    } catch (error) {
+      const reason = (error as Error).message;
+      setCodeError(reason === "off" ? "off" : reason === "setup" ? "setup" : "codeBad");
+    }
+  }
+
+  // The link given to judges carries the code: ?code=...  Add &order=fixed for a set order.
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    const query = new URLSearchParams(location.search);
+    fixedOrder.current = query.get("order") === "fixed";
+    const given = query.get("code");
+    if (given) void Promise.resolve().then(() => unlock(given));
+  });
+
+  // Ring until answered
+  useEffect(() => {
+    if (view.name !== "ring") return;
+    sounds.ring();
+    const timer = setInterval(sounds.ring, 2300);
+    return () => clearInterval(timer);
+  }, [view.name]);
+
+  // Keep the screen awake during a call
+  useEffect(() => {
+    if (view.name !== "call") return;
+    const lock = navigator.wakeLock?.request("screen").catch(() => null);
+    return () => void lock?.then((l) => l?.release());
+  }, [view.name]);
+
+  function ring(callId: CallId) {
+    if (!ids) return setView({ name: "problem", problem: "failed" });
+    const genuine = pickGenuine(callId, singles.current, fixedOrder.current);
+    setCurrent({ callId, genuine });
+    setView({ name: "ring" });
+  }
+
+  function choose(type: CallType) {
+    if (type !== "inv") return ring(type);
+    setStory([]);
+    setDay(0);
+    setView({ name: "day", step: 0 });
+  }
+
+  async function analyse(callId: CallId, genuine: boolean, lines: Finished["lines"], userEndedCall: boolean) {
+    setView({ name: "checking" });
+    const analysis = await api<Analysis>("score", code, {
+      callId,
+      genuine,
+      lines,
+      userEndedCall,
+      tappedRisky: taps.current.risky,
+      checkedByTap: taps.current.checked,
+    }).catch((): Analysis => ({ status: "unscored", fellForIt: taps.current.risky }));
+    const call = { callId, genuine, lines, userEndedCall, analysis };
+    setFinished(call);
+    if (callId.startsWith("inv")) setStory((old) => [...old, call]);
+    else singles.current += 1;
+    const { status } = analysis;
+    if (status === "scored" && analysis.score !== null) {
+      const score = analysis.score;
+      setFirst((old) => old ?? { score, call });
+    }
+    setView({ name: "result" });
+  }
+
+  function answer() {
+    if (!takeCall()) return setView({ name: "problem", problem: "limit" });
+    const { callId, genuine } = current;
+    const spec = CALLS[callId];
+    const version = genuine ? spec.genuine! : spec.scam!;
+    const language = ({ en: "English", hi: "Hindi", mr: "Marathi" } as const)[lang];
+    taps.current = { risky: false, checked: false };
+    sounds.connect();
+    void document.documentElement.requestFullscreen?.().catch(() => {});
+    setView({ name: "call" });
+    void voice.answer({
+      voice: spec.voice,
+      language,
+      accessCode: code,
+      seconds: MAX_SECONDS,
+      openingLine: t(version.opening),
+      variables: {
+        language,
+        caller_name: tr("en", spec.name),
+        firm: spec.firm,
+        scene: version.scene,
+        goal: version.goal,
+        clues: genuine ? "None. This is a genuine caller." : spec.scam!.clues.map((c) => c.meaning).join(" "),
+        profile_detail: spec.detail[profile],
+      },
+      onEnd: ({ lines, by }) => {
+        sounds.hangUp();
+        void analyse(callId, genuine, lines, by === "user");
+      },
+      onProblem: (problem) => setView({ name: "problem", problem }),
+    });
+  }
+
+  function next() {
+    if (!current.callId.startsWith("inv")) return setView({ name: "menu" });
+    if (day < DAYS.length - 1) {
+      setDay(day + 1);
+      setView({ name: "day", step: day + 1 });
+    } else setView({ name: "timeline" });
+  }
+
+  function leaveTimeline() {
+    setStory([]); // transcripts are cleared once the timeline has been shown
+    setFinished(null);
+    setView({ name: "menu" });
+  }
+
+  switch (view.name) {
+    case "code":
+      return (
+        <Screen lang={lang}>
+          <div className="sp" />
+          <h2>{t("codeAsk")}</h2>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void unlock(String(new FormData(e.currentTarget).get("code")));
+            }}
+          >
+            <input name="code" aria-label={t("codeAsk")} autoComplete="off" required />
+            <button className="go">{t("codeGo")}</button>
+          </form>
+          <p role="alert" className="warn">{codeError ? t(codeError) : ""}</p>
+          <div className="sp" />
+        </Screen>
+      );
+    case "language":
+      return (
+        <Screen lang={lang}>
+          <div className="hero"><VoiceLine className="fill" lines={16} get={() => ({ a: 0.95, c: "#1f7680" })} /></div>
+          <h2>{t("title")}</h2>
+          <p className="lead">{t("lead")}</p>
+          <p className="warn" style={{ marginTop: 14 }}><b>{t("warn")}</b> {t("nosave")}</p>
+          <div className="sp" />
+          <div className="langs">
+            {(["en", "hi", "mr"] as Lang[]).map((l, i) => (
+              <button key={l} className="go alt" lang={l} onClick={() => { setLang(l); sounds.connect(); setView({ name: "profile" }); }}>
+                {["English", "हिंदी", "मराठी"][i]}
+              </button>
+            ))}
+          </div>
+        </Screen>
+      );
+    case "profile":
+      return (
+        <Screen lang={lang}>
+          <h2 style={{ marginTop: 28 }}>{t("who")}</h2>
+          <p className="lead" style={{ marginBottom: 14 }}>{t("whoS")}</p>
+          {(["school", "shop", "chair"] as const).map((icon, i) => (
+            <button key={icon} className="row" onClick={() => { setProfile(i as Profile); setView({ name: "menu" }); }}>
+              <Icon name={icon} />
+              <span><b>{t(`p${i}` as Key)}</b><small>{t(`p${i}s` as Key)}</small></span>
+              <Icon name="chev" />
+            </button>
+          ))}
+          <div className="sp" />
+          <p className="warn"><b>{t("warn")}</b></p>
+        </Screen>
+      );
+    case "menu":
+      return (
+        <Screen lang={lang}>
+          <h2 style={{ margin: "28px 0 10px" }}>{t("menu")}</h2>
+          {(["bank", "pay", "ref", "del", "inv"] as CallType[]).map((type) => (
+            <button key={type} className="row" onClick={() => choose(type)}>
+              <Icon name={type} />
+              <span><b>{t(type)}</b><small>{t(`${type}S` as Key)}</small></span>
+              <Icon name="chev" />
+            </button>
+          ))}
+          <div className="sp" />
+          <button className="link" onClick={() => setView({ name: "language" })}>{t("chl")}</button>
+        </Screen>
+      );
+    case "day":
+      return (
+        <Screen lang={lang}>
+          <div className="days">
+            {DAYS.map((id, i) => (
+              <span key={id} className={i === view.step ? "on" : i < view.step ? "dn" : ""}>{t("day")} {DAY_NUMBER[id]}</span>
+            ))}
+          </div>
+          <div className="sp" />
+          <h2 className="big">{t("day")} {DAY_NUMBER[DAYS[view.step]]}</h2>
+          <p className="lead">{t((["d1t", "laterM", "later", "later"] as const)[view.step])}</p>
+          <div className="sp" />
+          <button className="go" onClick={() => ring(DAYS[view.step])}>{t("take")}</button>
+        </Screen>
+      );
+    case "ring":
+      return (
+        <Screen lang={lang} call>
+          <div className="who">
+            <div className="face"><Icon name="user" /></div>
+            <h2>{t(CALLS[current.callId].name)}</h2>
+            <p>+91 00000 00000</p>
+            <p>{t("inc")}</p>
+          </div>
+          <div className="sp" />
+          <div className="keys ring">
+            <button className="no" onClick={() => setView({ name: "menu" })}><span><Icon name="tel" fill /></span>{t("hang")}</button>
+            <button className="yes" onClick={answer}><span><Icon name="tel" fill /></span>{t("ans")}</button>
+          </div>
+        </Screen>
+      );
+    case "call":
+      return (
+        <LiveCall
+          lang={lang}
+          callId={current.callId}
+          genuine={current.genuine}
+          lines={voice.lines}
+          connecting={voice.phase !== "live"}
+          muted={voice.muted}
+          maxSeconds={MAX_SECONDS}
+          level={voice.level}
+          taps={taps}
+          onMute={voice.toggleMute}
+          onHangUp={() => {
+            if (voice.phase === "live") return voice.end("user");
+            voice.cancel(); // still connecting: nothing to check
+            setView({ name: "menu" });
+          }}
+          onFell={() => voice.end("tap")}
+        />
+      );
+    case "checking":
+      return (
+        <Screen lang={lang} call>
+          <div className="sp" />
+          <VoiceLine className="voice tall" lines={14} get={() => ({ a: 0.7, c: "#bfeef0" })} />
+          <h2 role="status" style={{ textAlign: "center", marginTop: 26 }}>{t("chk1")}</h2>
+          <ul className="an">
+            {(["chk2", "chk3", "chk4"] as const).map((k) => (<li key={k}><Icon name="ok" />{t(k)}</li>))}
+          </ul>
+          <div className="sp" />
+        </Screen>
+      );
+    case "result":
+      return (
+        <Result
+          lang={lang}
+          code={code}
+          call={finished!}
+          firstScore={first && first.call !== finished ? first.score : null}
+          nextLabel={!current.callId.startsWith("inv") ? "again" : day < DAYS.length - 1 ? "nday" : "story"}
+          onReplay={() => setView({ name: "replay" })}
+          onNext={next}
+        />
+      );
+    case "replay":
+      return <Replay lang={lang} code={code} call={finished!} onBack={() => setView({ name: "result" })} />;
+    case "timeline":
+      // Day 2 is the genuine caller, so it is not one of the tricks
+      return <Timeline lang={lang} code={code} calls={story.filter((c) => c.callId !== "inv2")} onDone={leaveTimeline} />;
+    case "problem": {
+      const [title, how]: [Key, Key | null] = (
+        {
+          mic: ["micOff", "micHow"],
+          busy: ["busy", "busyHow"],
+          dropped: ["dropped", null],
+          failed: [ids ? "failed" : "setup", null],
+          limit: ["limit", null],
+        } as const
+      )[view.problem] as [Key, Key | null];
+      return (
+        <Screen lang={lang}>
+          <div className="sp" />
+          <h2 role="alert">{t(title)}</h2>
+          {how && <p className="lead">{t(how)}</p>}
+          {view.problem === "mic" && <p className="lead">{t("micStep1")}. {t("micStep2")}.</p>}
+          <div className="sp" />
+          {view.problem !== "limit" && ids && (
+            <button className="go" onClick={() => setView({ name: "ring" })}>{t(view.problem === "dropped" ? "callAgain" : "tryAgain")}</button>
+          )}
+          <button className="link" onClick={() => setView({ name: "menu" })}>{t("menu")}</button>
+        </Screen>
+      );
+    }
+  }
+}

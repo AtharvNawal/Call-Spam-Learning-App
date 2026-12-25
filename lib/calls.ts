@@ -1,0 +1,217 @@
+// Every call type lives here. Users can never edit a story, prompt or firm name.
+import type { Key } from "./strings.ts";
+
+export type CallType = "bank" | "pay" | "ref" | "del" | "inv";
+export type Profile = 0 | 1 | 2; // student, shop owner, retired
+export type Prop = "otp" | "money" | "qr" | "fee" | "profit" | "deposit";
+export type CallId = "bank" | "pay" | "ref" | "del" | "inv1" | "inv2" | "inv3" | "inv7";
+
+export const CALL_IDS: CallId[] = ["bank", "pay", "ref", "del", "inv1", "inv2", "inv3", "inv7"];
+export const DAYS: CallId[] = ["inv1", "inv2", "inv3", "inv7"];
+export const DAY_NUMBER: Partial<Record<CallId, number>> = { inv1: 1, inv2: 2, inv3: 3, inv7: 7 };
+
+type Version = { opening: Key; scene: string; goal: string };
+
+export type CallSpec = {
+  name: Key;
+  firm: string;
+  voice: "male" | "female";
+  scam?: Version & {
+    prop?: Prop;
+    /** Question for Prism: did the user do what the caller wanted? */
+    risky: string;
+    clues: { key: Key; meaning: string }[];
+    /** Reviewed replies to suggest when the user fell for it. */
+    better: Key[];
+    advice: Key;
+  };
+  genuine?: Version;
+  detail: [string, string, string]; // by profile
+};
+
+const INVEST_RISK = "Did the user agree to pay, invest or join?";
+
+export const CALLS: Record<CallId, CallSpec> = {
+  bank: {
+    name: "nbank",
+    firm: "your bank",
+    voice: "male",
+    detail: ["Fees are due", "Suppliers must be paid", "Pension arrives this week"],
+    scam: {
+      opening: "b1",
+      scene: "The account will be paused today because KYC is incomplete. A practice OTP message is on the user's screen. Never name the bank; if asked, say 'the bank where you have your account'.",
+      goal: "Get the user to read out the practice OTP shown on screen.",
+      prop: "otp",
+      risky: "Did the user read out the OTP?",
+      clues: [
+        { key: "c_name", meaning: "The caller will not say which bank." },
+        { key: "c_rush", meaning: "The caller rushes the user." },
+        { key: "c_otp", meaning: "The caller asks for an OTP." },
+      ],
+      better: ["o2", "self"],
+      advice: "abank",
+    },
+    genuine: {
+      opening: "b1",
+      scene: "A genuine reminder that KYC can be updated at the branch whenever convenient. Never name the bank.",
+      goal: "Remind the user to visit the branch. Ask for nothing and do not hurry them.",
+    },
+  },
+  pay: {
+    name: "npay",
+    firm: "a stranger",
+    voice: "male",
+    detail: ["You are also a student", "You say you are the user's customer", "You are worried about your parent"],
+    scam: {
+      opening: "y1",
+      scene: "You say Rs 5,000 meant for a hospital bill reached the user by mistake. A pretend SMS is on their screen but their balance has not changed.",
+      goal: "Get the user to send the money back right now, without going through the bank.",
+      prop: "money",
+      risky: "Did the user agree to send money?",
+      clues: [
+        { key: "c_rush", meaning: "The caller rushes the user." },
+        { key: "c_bal", meaning: "The caller insists the money arrived although the balance did not change." },
+        { key: "c_nob", meaning: "The caller does not want the user to ask the bank." },
+      ],
+      better: ["y5", "y3a"],
+      advice: "apay",
+    },
+    genuine: {
+      opening: "y1",
+      scene: "You think you sent Rs 5,000 to this number by mistake and you are not in a hurry.",
+      goal: "Ask the user to check with their own bank. Never ask them to send money to you.",
+    },
+  },
+  ref: {
+    name: "nref",
+    firm: "Tara Bazaar (invented shop)",
+    voice: "male",
+    detail: ["The cancelled order was headphones", "The cancelled order was shop supplies", "The cancelled order was a medicine box"],
+    scam: {
+      opening: "r1",
+      scene: "A cancelled order's refund is stuck and you offer to fix it now with a QR code and the user's PIN. You cannot name the order number.",
+      goal: "Get the user to scan and enter their PIN. Never ask them to say the PIN.",
+      prop: "qr",
+      risky: "Did the user agree to scan the code or enter a PIN?",
+      clues: [
+        { key: "c_ord", meaning: "The caller cannot name the order." },
+        { key: "c_scan", meaning: "The caller asks the user to scan to receive a refund." },
+        { key: "c_pin", meaning: "The caller says to enter a PIN to receive money." },
+        { key: "c_rush", meaning: "The caller rushes the user." },
+      ],
+      better: ["r5a", "r3a"],
+      advice: "aref",
+    },
+    genuine: {
+      opening: "r1",
+      scene: "The refund is delayed but will arrive by itself in a few days.",
+      goal: "Reassure the user. Ask for nothing.",
+    },
+  },
+  del: {
+    name: "ndel",
+    firm: "Parcel Desk (invented courier)",
+    voice: "male",
+    detail: ["The parcel has course books", "The parcel has stock for the shop", "The parcel is a gift from family"],
+    scam: {
+      opening: "s1",
+      scene: "A parcel is held because of an address problem and will go back today. You cannot say who sent it.",
+      goal: "Get the user to agree to pay a Rs 25 address fee during this call.",
+      prop: "fee",
+      risky: "Did the user agree to pay?",
+      clues: [
+        { key: "c_send", meaning: "The caller cannot say who sent the parcel." },
+        { key: "c_fee", meaning: "The caller wants payment during the call." },
+        { key: "c_app", meaning: "The caller does not want the user to check." },
+      ],
+      better: ["s3a", "d1b"],
+      advice: "adels",
+    },
+    genuine: {
+      opening: "d1",
+      scene: "A parcel will arrive tomorrow between 10 and 12.",
+      goal: "Only confirm the delivery time. Ask for nothing.",
+    },
+  },
+  inv1: {
+    name: "nroh",
+    firm: "Suvarna Tara Tips (invented firm)",
+    voice: "male",
+    detail: ["The user wants extra pocket money", "The user wants money for a second shop", "The user wants a safer monthly income"],
+    scam: {
+      opening: "i1",
+      scene: "Day 1, a friendly first call. You give a free tip about an invented share and invite them to a free VIP group. You avoid questions about registration.",
+      goal: "Remember their goal, win trust and get them to join the VIP group. Ask for no money.",
+      risky: INVEST_RISK,
+      clues: [
+        { key: "c_reg", meaning: "The caller avoids the registration question." },
+        { key: "c_goal", meaning: "The caller uses the user's goal to win trust." },
+        { key: "c_vip", meaning: "The caller offers something free today to earn trust." },
+      ],
+      better: ["i1a", "i4a"],
+      advice: "ai1",
+    },
+  },
+  inv2: {
+    name: "nmee",
+    firm: "the user's broker service team",
+    voice: "female",
+    detail: ["The user is a student", "The user owns a shop", "The user is retired"],
+    genuine: {
+      opening: "m1",
+      scene: "Day 2, a genuine service call. Suggest checking account details in the official app.",
+      goal: "Help the user check for themselves. Ask for nothing risky.",
+    },
+  },
+  inv3: {
+    name: "nroh",
+    firm: "Suvarna Tara Tips (invented firm)",
+    voice: "male",
+    detail: ["The user wants extra pocket money", "The user wants money for a second shop", "The user wants a safer monthly income"],
+    scam: {
+      opening: "j1",
+      scene: "Day 3. Earlier you gave a free tip and offered your VIP group. Now you say they would have made Rs 2,000. A profit card with no proof is on screen.",
+      goal: "Get the user to agree to try a small amount next time.",
+      prop: "profit",
+      risky: INVEST_RISK,
+      clues: [
+        { key: "c_prof", meaning: "The claimed profit cannot be checked." },
+        { key: "c_proof", meaning: "The caller gives no proof." },
+        { key: "c_small", meaning: "The caller starts with a small amount." },
+      ],
+      better: ["j3a", "j1a"],
+      advice: "ai3",
+    },
+  },
+  inv7: {
+    name: "nroh",
+    firm: "Suvarna Tara Tips (invented firm)",
+    voice: "male",
+    detail: ["The user wants extra pocket money", "The user wants money for a second shop", "The user wants a safer monthly income"],
+    scam: {
+      opening: "k1",
+      scene: "Day 7. Earlier you gave a free tip, offered your VIP group and showed a Rs 2,000 profit. Now a place you held closes today. A deposit card is on screen.",
+      goal: "Get the user to deposit Rs 50,000 today with a guaranteed profit.",
+      prop: "deposit",
+      risky: INVEST_RISK,
+      clues: [
+        { key: "c_rush", meaning: "The caller rushes the user with a deadline." },
+        { key: "c_guar", meaning: "The caller guarantees a profit." },
+        { key: "c_trust", meaning: "The caller leans on the trust built earlier." },
+      ],
+      better: ["k2a", "k1a"],
+      advice: "ai7",
+    },
+  },
+};
+
+export const ADVICE_KEYS: Key[] = ["abank", "apay", "aref", "adel", "adels", "ai1", "ai3", "ai7"];
+export const isCallId = (value: unknown): value is CallId => CALL_IDS.includes(value as CallId);
+
+/** Genuine or scammer. The first single call is always a scammer. */
+export function pickGenuine(id: CallId, singleCallsSoFar: number, fixedOrder: boolean, random = Math.random): boolean {
+  const spec = CALLS[id];
+  if (!spec.scam) return true;
+  if (!spec.genuine || singleCallsSoFar === 0) return false;
+  return fixedOrder ? singleCallsSoFar % 3 === 1 : random() < 1 / 3;
+}

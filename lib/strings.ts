@@ -1,0 +1,30 @@
+import base from "./strings.json" with { type: "json" };
+
+export type Lang = "en" | "hi" | "mr";
+export const LANGS: Lang[] = ["en", "hi", "mr"];
+type Entry = Record<Lang, string>;
+
+// Lines the live app needs that docs/strings.json does not have.
+// Have a native speaker check the Hindi and Marathi.
+const extra = {
+  codeAsk: { en: "Enter the access code", hi: "एक्सेस कोड डालिए", mr: "ॲक्सेस कोड टाका" },
+  codeGo: { en: "Continue", hi: "आगे बढ़ें", mr: "पुढे जा" },
+  codeBad: { en: "That code did not work.", hi: "यह कोड सही नहीं है।", mr: "हा कोड चुकीचा आहे." },
+  off: { en: "The demo is switched off.", hi: "डेमो अभी बंद है।", mr: "डेमो सध्या बंद आहे." },
+  setup: { en: "Calls are not set up on this server yet.", hi: "इस सर्वर पर कॉल अभी चालू नहीं हैं।", mr: "या सर्व्हरवर कॉल अजून सुरू नाहीत." },
+  limit: { en: "You have used today's practice calls.", hi: "आज की अभ्यास कॉल पूरी हो गईं।", mr: "आजचे सराव कॉल संपले." },
+  connecting: { en: "Connecting…", hi: "जोड़ रहे हैं…", mr: "जोडत आहोत…" },
+  kyc: { en: "Reminder: update your KYC at your branch.", hi: "याद रखें: अपनी शाखा में KYC अपडेट करें।", mr: "आठवण: तुमच्या शाखेत KYC अपडेट करा." },
+  close: { en: "Close", hi: "बंद करें", mr: "बंद करा" },
+  noScore: { en: "We could not check this call. Here is the advice.", hi: "इस कॉल की जाँच नहीं हो पाई। सलाह यह है।", mr: "हा कॉल तपासता आला नाही. सल्ला हा आहे." },
+  okD: { en: "You shared no real details", hi: "आपने कोई असली जानकारी नहीं दी", mr: "तुम्ही कोणतीही खरी माहिती दिली नाही" },
+  noD: { en: "You shared real details. In a real call, don't.", hi: "आपने असली जानकारी दी। असली कॉल में ऐसा मत कीजिए।", mr: "तुम्ही खरी माहिती दिली. खऱ्या कॉलमध्ये असे करू नका." },
+  sayNow: { en: "Listening… tap to stop", hi: "सुन रहे हैं… रोकने के लिए टैप करें", mr: "ऐकत आहोत… थांबवण्यासाठी टॅप करा" },
+  sayWait: { en: "Checking…", hi: "जाँच रहे हैं…", mr: "तपासत आहोत…" },
+  failed: { en: "That did not work. Try again.", hi: "यह नहीं हो पाया। फिर कोशिश करें।", mr: "हे झाले नाही. पुन्हा प्रयत्न करा." },
+  cyber: { en: "or visit cybercrime.gov.in", hi: "या cybercrime.gov.in पर जाएँ", mr: "किंवा cybercrime.gov.in ला भेट द्या" },
+} satisfies Record<string, Entry>;
+
+export const STRINGS = { ...base, ...extra };
+export type Key = keyof typeof STRINGS;
+export const tr = (lang: Lang, key: Key): string => STRINGS[key][lang];
