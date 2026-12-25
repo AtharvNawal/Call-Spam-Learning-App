@@ -195,7 +195,7 @@ export class DirectAgent {
 }
 
 /** 16 kHz mono WAV, which Saaras accepts from any browser. */
-function toWav(frames: Float32Array[], from: number): Blob {
+export function toWav(frames: Float32Array[], from: number): Blob {
   const input = new Float32Array(frames.reduce((n, f) => n + f.length, 0));
   frames.reduce((at, f) => (input.set(f, at), at + f.length), 0);
   const step = from / RATE;

@@ -92,10 +92,13 @@ export async function shareCard(file: File): Promise<"shared" | "saved"> {
   return "saved";
 }
 
-/** Sends the landing page link. Copies it where there is no share menu. */
+/** Sends the landing page link. */
 export async function shareLink(lang: Lang): Promise<"shared" | "copied" | "failed"> {
-  const text = tr(lang, "familyMsg");
-  const url = `${LANDING_PAGE}/#${lang}`;
+  return shareText(tr(lang, "familyMsg"), `${LANDING_PAGE}/#${lang}`);
+}
+
+/** Sends a message, and a link if there is one. Copies it where there is no share menu. */
+export async function shareText(text: string, url?: string): Promise<"shared" | "copied" | "failed"> {
   try {
     if (navigator.share) {
       await navigator.share({ text, url });
@@ -104,7 +107,7 @@ export async function shareLink(lang: Lang): Promise<"shared" | "copied" | "fail
   } catch (error) {
     if (cancelled(error)) return "shared";
   }
-  return navigator.clipboard.writeText(`${text} ${url}`).then(
+  return navigator.clipboard.writeText(url ? `${text} ${url}` : text).then(
     () => "copied" as const,
     () => "failed" as const,
   );

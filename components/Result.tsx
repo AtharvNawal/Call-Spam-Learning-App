@@ -8,6 +8,7 @@ import { LANGUAGES } from "@/lib/languages";
 import type { Check } from "@/lib/scoring";
 import { tr, type Key, type Lang } from "@/lib/strings";
 import type { Line } from "@/lib/transcript";
+import { TellFamily } from "./Tools";
 import { Icon, Screen } from "./ui";
 
 export type Analysis =
@@ -134,6 +135,7 @@ export function Result(props: {
       {(score !== null || a.status === "genuine") && (
         <Share lang={lang} type={call.callId.startsWith("inv") ? "inv" : (call.callId as CallType)} genuine={call.genuine} score={score} tip={advice} />
       )}
+      {a.status !== "silent" && <TellFamily lang={lang} code={code} />}
       <div className="sp" />
       <p className="help">{t("help")} <b><a href="tel:1930">1930</a></b> <a href="https://cybercrime.gov.in" target="_blank" rel="noreferrer">{t("cyber")}</a></p>
       <div className="nav">
