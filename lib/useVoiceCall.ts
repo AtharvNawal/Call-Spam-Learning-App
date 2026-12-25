@@ -11,11 +11,12 @@ export type EndedBy = "user" | "caller" | "timeout" | "tap";
 export type Problem = "mic" | "busy" | "dropped" | "failed";
 
 /** One clip per transcript line, held in memory only. */
-export type Recording = { lines: Line[]; clips: Blob[] };
+export type Recording = { lines: Line[]; clips: (Blob | null)[] };
 
 export type CallRequest = {
   voice: "male" | "female";
-  language: "English" | "Hindi" | "Marathi";
+  /** In English, for example "Hindi". */
+  language: string;
   variables: Record<string, string>;
   openingLine: string;
   seconds: number;
@@ -49,7 +50,7 @@ export function useVoiceCall(ids: VoiceIds | null) {
   const [state, setState] = useState<CallState | null>(null);
   const [recording, setRecording] = useState<Recording | null>(null);
   const level = useRef({ value: 0, user: false });
-  const current = useRef<{ agent: Agent; request: CallRequest; lines: Line[]; clips: Blob[]; timer?: ReturnType<typeof setTimeout> } | null>(null);
+  const current = useRef<{ agent: Agent; request: CallRequest; lines: Line[]; clips: (Blob | null)[]; timer?: ReturnType<typeof setTimeout> } | null>(null);
 
   // Loaded early so that the Answer tap can start audio without waiting
   useEffect(() => void loadSdk(), []);
@@ -68,7 +69,7 @@ export function useVoiceCall(ids: VoiceIds | null) {
   const end = useCallback(
     (by: EndedBy) => {
       const call = close();
-      if (call?.clips.length) setRecording({ lines: call.lines, clips: call.clips });
+      if (call?.clips.some(Boolean)) setRecording({ lines: call.lines, clips: call.clips });
       call?.request.onEnd({ lines: call.lines, by });
     },
     [close],
@@ -88,15 +89,16 @@ export function useVoiceCall(ids: VoiceIds | null) {
       setMuted(false);
       setState(null);
       try {
-        const sdk = ids ? await loadSdk() : null;
+        // The agents are set up for these three languages only
+        const sdk = ids && ["English", "Hindi", "Marathi"].includes(request.language) ? await loadSdk() : null;
         const live = () => current.current?.agent === agent;
         const onLevel = (l: { rms: number; direction: string }) => {
           if (live()) level.current = { value: Math.min(1, l.rms * 5), user: l.direction === "input" };
         };
-        const onLine = (line: Line, clip?: Blob) => {
+        const onLine = (line: Line, clip?: Blob | null) => {
           if (!live()) return;
           const call = current.current!;
-          if (clip) {
+          if (clip !== undefined) {
             // A line with its own clip is final, so it is never merged
             call.lines = [...call.lines, line];
             call.clips.push(clip);

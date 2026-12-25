@@ -7,7 +7,8 @@ import type { VoiceIds } from "@/lib/proxy";
 import { LANDING_PAGE } from "@/lib/share";
 import { sounds } from "@/lib/sound";
 import { depth } from "@/lib/steps";
-import { LANGS, tr, type Key, type Lang } from "@/lib/strings";
+import { isCore, LANGUAGES } from "@/lib/languages";
+import { LANGS, loadLang, tr, type Key, type Lang } from "@/lib/strings";
 import { useVoiceCall, type Problem } from "@/lib/useVoiceCall";
 import { LiveCall, type Taps } from "./LiveCall";
 import { Replay } from "./Replay";
@@ -89,6 +90,12 @@ export function App() {
     document.documentElement.lang = lang;
   }, [lang]);
 
+  /** Shows the app in a language once its words have loaded. */
+  async function speakIn(value: Lang) {
+    await loadLang(value).catch(() => {});
+    setLang(value);
+  }
+
   /** An empty code asks to start without one, which works when the demo is public. */
   async function unlock(value: string) {
     setCodeError(null);
@@ -99,7 +106,7 @@ export function App() {
       const cut = interruptedCall();
       if (!cut) return setView(linked.current.lang ? { name: "profile" } : { name: "language" });
       // The page was reloaded during a call
-      setLang(cut.lang);
+      await speakIn(cut.lang);
       setProfile(cut.profile);
       setDay(cut.day);
       setCurrent({ callId: cut.callId, genuine: cut.genuine });
@@ -127,8 +134,8 @@ export function App() {
       lang: LANGS.find((l) => l === query.get("lang")),
     };
     const { code: given, lang: language } = linked.current;
-    void Promise.resolve().then(() => {
-      if (language) setLang(language);
+    void Promise.resolve().then(async () => {
+      if (language) await speakIn(language);
       setLinkedCall(CALL_TYPES.find((c) => c === query.get("call")) ?? null);
       return unlock(given);
     });
@@ -270,7 +277,7 @@ export function App() {
     const { callId, genuine } = current;
     const spec = CALLS[callId];
     const version = genuine ? spec.genuine! : spec.scam!;
-    const language = ({ en: "English", hi: "Hindi", mr: "Marathi" } as const)[lang];
+    const language = LANGUAGES[lang].english;
     taps.current = { risky: false, checked: false };
     sounds.connect();
     void document.documentElement.requestFullscreen?.().catch(() => {});
@@ -351,9 +358,9 @@ export function App() {
           <p className="warn" style={{ marginTop: 14 }}><b>{t("warn")}</b> {t("nosave")}</p>
           <div className="sp" />
           <div className="langs">
-            {(["en", "hi", "mr"] as Lang[]).map((l, i) => (
-              <button key={l} className="go alt" lang={l} onClick={() => { setLang(l); sounds.connect(); setView({ name: "profile" }); }}>
-                {["English", "हिंदी", "मराठी"][i]}
+            {LANGS.map((l) => (
+              <button key={l} className="go alt" lang={l} onClick={async () => { sounds.connect(); await speakIn(l); setView({ name: "profile" }); }}>
+                {LANGUAGES[l].name}
               </button>
             ))}
           </div>
@@ -369,10 +376,12 @@ export function App() {
             <button key={icon} className="row" onClick={() => chooseProfile(i as Profile)}>
               <Icon name={icon} />
               <span><b>{t(`p${i}` as Key)}</b><small>{t(`p${i}s` as Key)}</small></span>
-              <Icon name="chev" />
+              <span className="flip"><Icon name="chev" /></span>
             </button>
           ))}
           <div className="sp" />
+          {LANGUAGES[lang].voice !== "own" && <p className="warn">{t(LANGUAGES[lang].voice === "near" ? "nearNote" : "textNote")}</p>}
+          {!isCore(lang) && <p className="warn">{t("mtNote")}</p>}
           <p className="warn"><b>{t("warn")}</b></p>
         </Screen>
       );
@@ -384,7 +393,7 @@ export function App() {
             <button key={type} className="row" onClick={() => choose(type)}>
               <Icon name={type} />
               <span><b>{t(type)}</b><small>{t(`${type}S` as Key)}</small></span>
-              <Icon name="chev" />
+              <span className="flip"><Icon name="chev" /></span>
             </button>
           ))}
           <div className="sp" />
@@ -413,7 +422,7 @@ export function App() {
           <div className="who">
             <div className="face"><Icon name="user" /></div>
             <h2>{t(CALLS[current.callId].name)}</h2>
-            <p>+91 00000 00000</p>
+            <p><bdi dir="ltr">+91 00000 00000</bdi></p>
             <p>{t("inc")}</p>
           </div>
           <div className="sp" />

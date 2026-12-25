@@ -1,18 +1,32 @@
 // Server only: every call that needs the Sarvam key. Nothing about a call is logged.
 import { checkAccess } from "./proxy";
 import type { Line } from "./transcript";
-import type { Lang } from "./strings";
+import { LANGUAGES, type Lang } from "./languages";
 
 const BASE = "https://api.sarvam.ai";
-export const SARVAM_LANG: Record<Lang, string> = { en: "en-IN", hi: "hi-IN", mr: "mr-IN" };
-export const LANG_NAME: Record<Lang, string> = { en: "English", hi: "Hindi", mr: "Marathi" };
 
+type Voices = { male: string; female: string; advice: string; code: string };
 /** Bulbul v4 Flash voices made for each language: https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/voices */
-export const VOICES: Record<Lang, { male: string; female: string; advice: string }> = {
-  en: { male: "shubh_en_recovery", female: "aparna_en_companion", advice: "sanchita_en_companion" },
-  hi: { male: "shubh_hi_customer", female: "aparna_hi_customer", advice: "aarti_hi_customer" },
-  mr: { male: "nilesh_mr_conversation", female: "ishita_mr_conversational", advice: "ritu_mr_insurance" },
+const VOICES = {
+  en: { male: "shubh_en_recovery", female: "aparna_en_companion", advice: "sanchita_en_companion", code: "en-IN" },
+  hi: { male: "shubh_hi_customer", female: "aparna_hi_customer", advice: "aarti_hi_customer", code: "hi-IN" },
+  mr: { male: "nilesh_mr_conversation", female: "ishita_mr_conversational", advice: "ritu_mr_insurance", code: "mr-IN" },
+  bn: { male: "arnab_bn_conversation", female: "roopa_bn_conversational", advice: "roopa_bn_conversational", code: "bn-IN" },
+  gu: { male: "bhavik_gu_conversation", female: "pooja_gu_customer", advice: "pooja_gu_customer", code: "gu-IN" },
+  pa: { male: "anand_pa_conversation", female: "aparna_hi_customer", advice: "aparna_hi_customer", code: "pa-IN" },
+  ta: { male: "arun_ta_customer", female: "nila_ta_customer", advice: "nila_ta_customer", code: "ta-IN" },
+  te: { male: "srinath_te_customer", female: "bindu_te_customer", advice: "bindu_te_customer", code: "te-IN" },
+  kn: { male: "darshan_kn_customer", female: "sahana_kn_customer", advice: "sahana_kn_customer", code: "kn-IN" },
+  ml: { male: "sreejith_ml_customer", female: "anagha_ml_companion", advice: "anagha_ml_companion", code: "ml-IN" },
+  or: { male: "manas_or_customer", female: "ipsita_or_customer", advice: "ipsita_or_customer", code: "od-IN" },
+} satisfies Partial<Record<Lang, Voices>>;
+
+/** A related voice for languages Bulbul has none for. Saaras could understand each of these. */
+const NEAR: Partial<Record<Lang, Voices>> = {
+  as: VOICES.bn, kok: VOICES.mr,
+  ur: VOICES.hi, ne: VOICES.hi, mai: VOICES.hi, doi: VOICES.hi, sd: VOICES.hi, sa: VOICES.hi, ks: VOICES.hi,
 };
+export const voicesFor = (lang: Lang): Voices | null => (VOICES as Partial<Record<Lang, Voices>>)[lang] ?? NEAR[lang] ?? null;
 
 const hits = new Map<string, number[]>();
 
@@ -39,13 +53,17 @@ export function readLines(value: unknown): Line[] | null {
   let length = 0;
   for (const line of value) {
     if ((line?.role !== "user" && line?.role !== "bot") || typeof line.content !== "string") return null;
-    length += line.content.length;
+    if (line.en !== undefined && typeof line.en !== "string") return null;
+    length += Math.max(line.content.length, line.en?.length ?? 0);
   }
-  return length <= 8000 ? (value as Line[]) : null;
+  return length <= 12_000 ? (value as Line[]) : null;
 }
 
+/** The words the checks read: English where the line has it. */
+export const inEnglish = (line: Line) => line.en || line.content;
+
 export const numbered = (lines: Line[]) =>
-  lines.map((l, i) => `${i + 1}. ${l.role === "user" ? "User" : "Caller"}: ${l.content}`).join("\n");
+  lines.map((l, i) => `${i + 1}. ${l.role === "user" ? "User" : "Caller"}: ${inEnglish(l)}`).join("\n");
 
 export async function sarvam(path: string, init: RequestInit, timeoutMs = 15_000): Promise<Response> {
   const signal = AbortSignal.timeout(timeoutMs);
@@ -110,3 +128,39 @@ export async function askJson<T>(prompt: string, timeoutMs = 6000): Promise<T | 
 }
 
 export const jsonPost = (body: unknown) => json(keyHeader(), body);
+
+export async function translate(text: string, from: Lang, to: Lang, gender?: "male" | "female"): Promise<string> {
+  const response = await sarvam(
+    "/translate",
+    jsonPost({
+      input: text.slice(0, 1900),
+      source_language_code: LANGUAGES[from].code,
+      target_language_code: LANGUAGES[to].code,
+      model: "sarvam-translate:v1",
+      ...(gender ? { speaker_gender: gender === "male" ? "Male" : "Female" } : {}),
+    }),
+  );
+  return String((await response.json()).translated_text ?? "").trim();
+}
+
+/** What was said, in its own language or, with `english`, translated by Saaras. */
+export async function hear(audio: Blob, lang: Lang, english = false): Promise<string> {
+  const upload = new FormData();
+  upload.set("model", "saaras:v4");
+  upload.set("language_code", LANGUAGES[lang].code);
+  if (english) upload.set("mode", "translate");
+  upload.set("file", audio, "turn.wav");
+  const response = await sarvam("/speech-to-text", { method: "POST", headers: keyHeader(), body: upload });
+  return String((await response.json()).transcript ?? "").trim();
+}
+
+/** Base64 WAV, or null for a language with no voice. */
+export async function speak(text: string, lang: Lang, who: "male" | "female" | "advice"): Promise<string | null> {
+  const voices = voicesFor(lang);
+  if (!voices) return null;
+  const response = await sarvam(
+    "/text-to-speech",
+    jsonPost({ text, model: "bulbul:v4-flash", speaker: voices[who], target_language_code: voices.code }),
+  );
+  return (await response.json()).audios[0];
+}

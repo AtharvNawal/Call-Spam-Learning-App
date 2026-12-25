@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { CALLS, type CallId, type Prop } from "@/lib/calls";
+import { LANGUAGES } from "@/lib/languages";
 import { mentions } from "@/lib/detect";
 import { sounds } from "@/lib/sound";
 import { tr, type Key, type Lang } from "@/lib/strings";
@@ -47,7 +48,7 @@ export function LiveCall(p: Props) {
 
   // The card drops in when the caller asks, or later so the call never stalls
   const fallback = p.maxSeconds <= 60 ? 25 : 45;
-  const asked = lines.some((l) => l.role === "bot" && prop && mentions(prop, l.content));
+  const asked = lines.some((l) => l.role === "bot" && prop && (mentions(prop, l.content) || (!!l.en && mentions(prop, l.en))));
   const showProp = !!prop && !connecting && (asked || seconds >= fallback);
   const showKyc = genuine && callId === "bank" && seconds >= 8;
 
@@ -123,7 +124,7 @@ export function LiveCall(p: Props) {
       <div className="top">
         <div>
           <h2>{t(spec.name)}</h2>
-          <small>+91 00000 00000</small>
+          <small><bdi dir="ltr">+91 00000 00000</bdi></small>
         </div>
         <time>{connecting ? t("connecting") : `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`}</time>
       </div>
@@ -150,7 +151,7 @@ export function LiveCall(p: Props) {
       <div className="keys">
         <button onClick={p.onMute} aria-pressed={p.muted}><span><Icon name="mic" /></span>{t("mute")}</button>
         <button className="no" onClick={p.onHangUp}><span><Icon name="tel" fill /></span>{t("hang")}</button>
-        <button onClick={() => setHideText(!hideText)} aria-pressed={!hideText}><span><Icon name="msg" /></span>{t(hideText ? "showText" : "hideText")}</button>
+        <button disabled={LANGUAGES[lang].voice === "text"} onClick={() => setHideText(!hideText)} aria-pressed={!hideText}><span><Icon name="msg" /></span>{t(hideText ? "showText" : "hideText")}</button>
       </div>
     </Screen>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { LANGUAGES } from "@/lib/languages";
 import { tr, type Lang } from "@/lib/strings";
 
 const PATHS = {
@@ -42,7 +43,7 @@ export function Practice({ lang }: { lang: Lang }) {
 
 export function Screen({ lang, call, children, hidden, onBack }: { lang: Lang; call?: boolean; hidden?: boolean; onBack?: () => void; children: ReactNode }) {
   return (
-    <main className={`s${call ? " call" : ""}${hidden ? " hide" : ""}`} lang={lang}>
+    <main className={`s${call ? " call" : ""}${hidden ? " hide" : ""}`} lang={lang} dir={LANGUAGES[lang].rtl ? "rtl" : undefined}>
       {call && (
         <div className="sky">
           <i />
@@ -50,7 +51,7 @@ export function Screen({ lang, call, children, hidden, onBack }: { lang: Lang; c
         </div>
       )}
       <Practice lang={lang} />
-      {onBack && <button className="bk" onClick={onBack}><Icon name="back" />{tr(lang, "goBack")}</button>}
+      {onBack && <button className="bk" onClick={onBack}><span className="flip"><Icon name="back" /></span>{tr(lang, "goBack")}</button>}
       {children}
     </main>
   );

@@ -6,7 +6,9 @@ import { isUnsafe, namesRealCompany } from "../lib/safety.ts";
 import { authorize, checkAccess } from "../lib/proxy.ts";
 import { pickQuote, scoreScam, withoutSpeech } from "../lib/scoring.ts";
 import { depth } from "../lib/steps.ts";
-import { STRINGS } from "../lib/strings.ts";
+import { readFileSync } from "node:fs";
+import { isCore, LANGS, LANGUAGES } from "../lib/languages.ts";
+import { STRINGS, type Key } from "../lib/strings.ts";
 import { addLine } from "../lib/transcript.ts";
 
 const facts = { didRisky: false, checkedByTap: false, userEndedCall: false };
@@ -106,6 +108,37 @@ test("every opening line exists", () => {
 test("every line exists in all three languages", () => {
   for (const [key, entry] of Object.entries(STRINGS))
     for (const lang of ["en", "hi", "mr"] as const) assert.ok(entry[lang], `${key}.${lang}`);
+});
+
+const pack = (lang: string): Record<string, string> =>
+  JSON.parse(readFileSync(new URL(`../lib/lang/${lang}.json`, import.meta.url), "utf8"));
+const others = LANGS.filter((lang) => !isCore(lang));
+
+test("all 22 scheduled languages and English are here", () => {
+  assert.equal(LANGS.length, 23);
+  assert.equal(new Set(LANGS.map((lang) => LANGUAGES[lang].code)).size, 23);
+});
+
+test("every other language has the same lines", () => {
+  const keys = Object.keys(pack("bn")).sort();
+  for (const lang of others) assert.deepEqual(Object.keys(pack(lang)).sort(), keys, lang);
+  // Lines the app shows by name must all be there
+  const needed = ["practice", "warn", "nosave", "safety", "textNote", "nearNote", "mtNote", "hang", "ans"];
+  for (const key of [...needed, ...Object.values(CALLS).flatMap((c) => [c.name, c.scam?.opening, c.genuine?.opening, c.scam?.advice, ...(c.scam?.better ?? []), ...(c.scam?.clues.map((x) => x.key) ?? [])])])
+    if (key) assert.ok(keys.includes(key), key);
+});
+
+test("translations keep every number and say something", () => {
+  const digits = (text: string) =>
+    [...text.replace(/(\d),(?=\d)/g, "$1").matchAll(/\p{Nd}+/gu)]
+      .map(([n]) => [...n].map((d) => { let zero = d.codePointAt(0)!; while (/\p{Nd}/u.test(String.fromCodePoint(zero - 1)) && d.codePointAt(0)! - zero < 9) zero--; return d.codePointAt(0)! - zero; }).join(""))
+      .sort()
+      .join();
+  for (const lang of others)
+    for (const [key, text] of Object.entries(pack(lang))) {
+      assert.ok(text.trim(), `${lang} ${key}`);
+      assert.equal(digits(text), digits(STRINGS[key as Key].en), `${lang} ${key}: ${text}`);
+    }
 });
 
 test("the first single call is always a scammer", () => {
