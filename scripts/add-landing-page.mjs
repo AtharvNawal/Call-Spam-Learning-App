@@ -13,7 +13,8 @@ const swap = (find, put) => {
   if (!html.includes(find)) throw new Error(`home.html no longer has: ${find}`);
   html = html.replace(find, put);
 };
-swap("const APP=''", "const APP='/app'");
+// On Vercel without a Sarvam key the app cannot make calls, so the buttons keep opening the demo.
+if (!process.env.VERCEL || process.env.SARVAM_API_KEY) swap("const APP=''", "const APP='/app'");
 // The picture shown when the link is shared needs the full site address. Vercel provides it.
 const address = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 if (address) swap('content="/share.png"', `content="https://${address}/share.png"`);
