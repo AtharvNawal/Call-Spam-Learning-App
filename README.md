@@ -111,7 +111,7 @@ Join them with `&`, for example `/app?lang=hi&call=bank`. Any other value is ign
 
 ### Host it on Vercel
 
-One project hosts both. Leave Root Directory empty, set the Production Branch to `prod-lpg`, and add the variables in [.env.example](.env.example). Leave the four Voice Agents IDs empty, because that path is untested.
+One project hosts both. Leave Root Directory empty, set the Production Branch to `prod-lpg`, and add the variables in [.env.example](.env.example). Leave the four Voice Agents IDs empty, because that path is untested. [vercel.json](vercel.json) runs the server in Mumbai (`bom1`).
 
 ## Known limits
 
