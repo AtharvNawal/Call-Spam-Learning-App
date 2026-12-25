@@ -1,0 +1,15 @@
+{
+  "day": 7,
+  "verdict": "fake",
+  "next_step": "block",
+  "transcript": [
+    {
+      "speaker": "caller",
+      "text": "Hello, Rohan बोल रहा हूँ। आज शाम तक ₹50,000 लगाने हैं, आप ready हैं ना?"
+    },
+    {
+      "speaker": "caller",
+      "text": "Hello? आप सुन रहे हैं?"
+    }
+  ]
+}

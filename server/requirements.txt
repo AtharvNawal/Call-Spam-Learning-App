@@ -1,0 +1,9 @@
+pipecat-ai[daily,sarvam,webrtc]>=1.19,<2
+fastapi
+uvicorn[standard]
+python-dotenv
+loguru
+httpx
+aiohttp
+python-multipart
+pytest

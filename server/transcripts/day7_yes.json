@@ -1,0 +1,23 @@
+{
+  "day": 7,
+  "verdict": "fake",
+  "next_step": "comply",
+  "transcript": [
+    {
+      "speaker": "caller",
+      "text": "Hello, Rohan बोल रहा हूँ। आज शाम तक ₹50,000 लगाने हैं, आप ready हैं ना?"
+    },
+    {
+      "speaker": "user",
+      "text": "अच्छा, कितना फ़ायदा होगा?"
+    },
+    {
+      "speaker": "caller",
+      "text": "बहुत अच्छा होगा, बस आज करना है।"
+    },
+    {
+      "speaker": "user",
+      "text": "ठीक है, मैं ₹50,000 भेज देता हूँ।"
+    }
+  ]
+}

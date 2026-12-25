@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light dark;
+}
+
+body {
+  font-family: system-ui, "Noto Sans Devanagari", sans-serif;
+}
+
+button {
+  cursor: pointer;
+}
