@@ -6,7 +6,12 @@ Practise a suspicious call safely, before a real scammer rings. An AI plays an i
 
 Built for the Sarvam Year-End Hackathon 2026. Track: Learn a New Skill.
 
-> **Status, 25 December 2026:** the screens, scoring and feedback are built. Live calls have **not** yet been run with a real Sarvam voice agent.
+> **Status, 25 December 2026:** all calls work using Saaras, Sarvam 105B and Bulbul directly. The Voice Agents path is built but has **not** yet been run with a real agent.
+
+## How a call runs
+
+- **With agent IDs set:** Sarvam Voice Agents runs the call.
+- **Without them:** the app takes turns itself. Saaras writes down what you said, Sarvam 105B replies, and Bulbul speaks it. The caller cannot be interrupted while speaking, and [safety.ts](lib/safety.ts) checks every caller sentence first. Code: [directAgent.ts](lib/directAgent.ts), [turn route](app/api/turn/route.ts).
 
 ## The problem
 
@@ -25,6 +30,7 @@ Indians reported losing about ₹22,495 crore to cyber fraud in 2025, mainly in 
 | Product | Job | Code | Tested against the API |
 |---|---|---|---|
 | Voice Agents | Runs the live call | [useVoiceCall.ts](lib/useVoiceCall.ts), [proxy route](app/api/sarvam/%5B...path%5D/route.ts) | Not yet |
+| Sarvam 105B Conversations | Plays the caller when no agent is set | [turn](app/api/turn/route.ts) | Yes |
 | Prism | Checks what you did, and your spoken reply | [score](app/api/score/route.ts), [say](app/api/say/route.ts) | Yes |
 | Sarvam 105B | Picks your key reply, the clues and the timeline | [score](app/api/score/route.ts), [replay](app/api/replay/route.ts), [timeline](app/api/timeline/route.ts) | Yes |
 | Bulbul v4 Flash | Speaks the advice | [advice-audio](app/api/advice-audio/route.ts) | Yes |
@@ -54,13 +60,14 @@ npm test
 npm run dev
 ```
 
-Set up the two voice agents first: [docs/voice-agents-setup.md](docs/voice-agents-setup.md). Then open `http://localhost:3000/?code=YOUR_DEMO_ACCESS_CODE`. Add `&order=fixed` for a set order of genuine and scam calls.
+Only `SARVAM_API_KEY` and `DEMO_ACCESS_CODE` are needed. To use Voice Agents for the calls, also follow [docs/voice-agents-setup.md](docs/voice-agents-setup.md). Then open `http://localhost:3000/?code=YOUR_DEMO_ACCESS_CODE`. Add `&order=fixed` for a set order of genuine and scam calls.
 
 To host on Vercel, import the repo and add the same variables under Environment Variables. `DEMO_ENABLED=false` stops the demo.
 
 ## Known limits
 
-- No live call has been run yet, so reply speed, transcript behaviour and card timing are untested on real audio.
+- Calls were tested with synthetic voices, not yet with a person in a noisy room. In those tests replies started about 2 to 3 seconds after the speaker stopped.
+- The Voice Agents path is untested.
 - The Hindi and Marathi wording needs a check by native speakers.
 - There is no background call-centre sound.
 - The 12-calls-a-day limit is per browser and easy to bypass. The access code and off switch are the real protection.

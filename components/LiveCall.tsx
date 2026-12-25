@@ -17,6 +17,8 @@ type Props = {
   lines: Line[];
   connecting: boolean;
   muted: boolean;
+  /** Whose turn it is, for a direct call. */
+  state: "listening" | "thinking" | "speaking" | null;
   maxSeconds: number;
   level: { current: { value: number; user: boolean } };
   taps: { current: Taps };
@@ -126,6 +128,7 @@ export function LiveCall(p: Props) {
         <time>{connecting ? t("connecting") : `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`}</time>
       </div>
       <VoiceLine get={() => ({ a: Math.max(0.08, p.level.current.value), c: p.level.current.user ? "#ffb7a5" : "#bfeef0" })} />
+      <p className="turn" role="status">{p.state && !connecting ? t(p.muted ? "mutedNow" : p.state) : ""}</p>
       {content && <div className="card">{content}</div>}
       <div
         className="log"

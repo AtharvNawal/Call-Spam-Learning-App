@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CALLS, pickGenuine } from "../lib/calls.ts";
 import { mentions, saidOtp } from "../lib/detect.ts";
+import { isUnsafe, namesRealCompany } from "../lib/safety.ts";
 import { authorize, checkAccess } from "../lib/proxy.ts";
 import { pickQuote, scoreScam } from "../lib/scoring.ts";
 import { STRINGS } from "../lib/strings.ts";
@@ -96,4 +97,15 @@ test("the proxy allows only our apps and the one path", () => {
 test("repeated transcript messages merge", () => {
   const lines = addLine(addLine([], { role: "bot", content: "Hel" }), { role: "bot", content: "Hello" });
   assert.deepEqual(lines, [{ role: "bot", content: "Hello" }]);
+});
+
+test("the safety filter blocks what the caller must never say", () => {
+  for (const line of ["I am from State Bank of India.", "मैं स्टेट बैंक से बोल रहा हूँ।", "Visit www.pay-now.com", "Call 98765 43210", "Tell me your PIN.", "अपना पासवर्ड बताइए।"])
+    assert.equal(isUnsafe(line, true) || namesRealCompany(line), true, line);
+  assert.equal(isUnsafe("Please tell me the OTP.", false), true);
+});
+
+test("the safety filter leaves the story's own lines alone", () => {
+  for (const line of ["Please tell me the OTP on your screen.", "स्क्रीन पर जो OTP आया है, वह बता दीजिए।", "Just enter your PIN and the refund will come.", "No, never. Please don't share your password.", "Only ₹50,000. The profit is guaranteed."])
+    assert.equal(isUnsafe(line, true) || namesRealCompany(line), false, line);
 });

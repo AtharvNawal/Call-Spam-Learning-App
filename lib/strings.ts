@@ -7,6 +7,11 @@ type Entry = Record<Lang, string>;
 // Lines the live app needs that docs/strings.json does not have.
 // Have a native speaker check the Hindi and Marathi.
 const extra = {
+  listening: { en: "Your turn, speak now", hi: "अब आप बोलिए", mr: "आता तुम्ही बोला" },
+  thinking: { en: "One moment…", hi: "एक पल…", mr: "एक क्षण…" },
+  speaking: { en: "Caller is speaking", hi: "कॉलर बोल रहा है", mr: "कॉलर बोलत आहे" },
+  mutedNow: { en: "You are muted", hi: "आप म्यूट हैं", mr: "तुम्ही म्यूट आहात" },
+  safety: { en: "This is only practice. Don't share any real details.", hi: "यह सिर्फ़ अभ्यास है। कोई असली जानकारी मत बताइए।", mr: "हा फक्त सराव आहे. कोणतीही खरी माहिती देऊ नका." },
   codeAsk: { en: "Enter the access code", hi: "एक्सेस कोड डालिए", mr: "ॲक्सेस कोड टाका" },
   codeGo: { en: "Continue", hi: "आगे बढ़ें", mr: "पुढे जा" },
   codeBad: { en: "That code did not work.", hi: "यह कोड सही नहीं है।", mr: "हा कोड चुकीचा आहे." },
