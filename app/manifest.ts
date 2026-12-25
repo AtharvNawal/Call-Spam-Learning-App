@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Scam Call Practice",
     short_name: "Call Practice",
-    start_url: "/",
+    start_url: "/app",
     display: "standalone",
     background_color: "#0c363d",
     theme_color: "#0c363d",

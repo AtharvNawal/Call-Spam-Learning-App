@@ -19,7 +19,7 @@ Open http://localhost:3000.
 
 ## Host it on Vercel
 
-Import the repository and set **Root Directory** to `landing-page`. Vercel detects Next.js, so leave the other settings as they are.
+The build in the root of the repository already includes this page and opens it at `/`, so it needs no project of its own. To host it alone instead, import the repository and set **Root Directory** to `landing-page`. Vercel detects Next.js, so leave the other settings as they are.
 
 Add the environment variable `APP_URL` with the practice app's address, for example `https://my-app.vercel.app`, then redeploy. The buttons and the five call cards then open the app. Without it they open the demo. Only the address is kept, so an access code never reaches the page.
 

@@ -394,7 +394,7 @@ const HS={ta:.7,ml:.68,te:.8,kn:.76,or:.84,pa:.84,gu:.88,bn:.86,mr:.92,hi:.9};
 const T={};for(const l in TEXT){const v=TEXT[l].split(/[\n|]/);T[l]=Object.fromEntries(KEYS.map((k,i)=>[k,v[i]]))}
 const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let L=5,vel=0,fx=null;
-/* The app's address. scripts/set-site-address.mjs fills it in from APP_URL. While it is empty, links open the demo. */
+/* The app's address, filled in during a build. While it is empty, links open the demo. */
 const APP='',DEMO=['en','hi','mr'];
 const lc=()=>LG[L][0],t=k=>T[lc()][k==='stat'&&APP?'live':k],words=s=>s.split(' ');
 
@@ -414,7 +414,7 @@ const split=s=>words(s).map(w=>`<span class="wd">${w} </span>`).join('');
 function put(e,s){if(e.dataset.w){e.innerHTML=split(s);return}if(e.className.includes('hh')){e.innerHTML='';words(s).forEach((w,i,a)=>{const n=document.createElement('span');n.className='sw';n.style.setProperty('--k',i);n.textContent=w;e.append(n,i<a.length-1?' ':'')})}else{e.textContent=s;e.classList.remove('sw');void e.offsetWidth;e.classList.add('sw')}}
 function setLang(i,first){L=i;const l=LG[i];document.documentElement.lang=l[0];document.documentElement.style.setProperty('--h',HS[l[0]]||1);document.documentElement.style.setProperty('--ch',(HS[l[0]]||1)<.8?.72:HS[l[0]]?.86:1);inp.value=i;inp.setAttribute('aria-valuetext',l[1]);inp.setAttribute('aria-label',t('pick'));knob.firstChild.textContent=l[2];knob.lang=l[0];$$('#names span').forEach((n,k)=>n.classList.toggle('on',k===i));
 $$('[data-t],[data-w]').forEach(e=>put(e,t(e.dataset.t||e.dataset.w)));$$('[data-nat]').forEach(e=>{const n=l[0]==='en'?'hi':l[0];e.lang=n;e.textContent=T[n][e.dataset.nat]});const hp=$('.help span')||$('.help');hp.innerHTML=hp.textContent.replace('1930','<a href="tel:1930">1930</a>');$('.pz').setAttribute('aria-label',t('pz'));const demo='demo.html'+(DEMO.includes(l[0])?'#'+l[0]:'');$$('.demo').forEach(a=>a.href=demo);
-$$('.app').forEach(a=>{const q=new URLSearchParams({lang:l[0]});if(a.dataset.call)q.set('call',a.dataset.call);a.href=APP?APP+'/?'+q:demo});
+$$('.app').forEach(a=>{const q=new URLSearchParams({lang:l[0]});if(a.dataset.call)q.set('call',a.dataset.call);a.href=APP?APP+'?'+q:demo});
 fx&&(fx.lang(l[0]),fx.refresh());if(still)frame();if(!first){try{localStorage.setItem('scp-lang',l[0])}catch(e){}try{history.replaceState(null,'','#'+l[0])}catch(e){}}}
 
 /* scroll story */
