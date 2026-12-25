@@ -2,7 +2,7 @@
 
 Practise a suspicious call safely, before a real scammer rings. An AI plays an invented caller, you talk back, and the app shows what you did well, which clues you missed and what to say next time.
 
-**Try it:** https://scam-call-landing.vercel.app. **Video:** not recorded yet.
+**Try it:** https://scam-call-landing.vercel.app. The practice app is at [/app](https://scam-call-landing.vercel.app/app). **Video:** not recorded yet.
 
 Built for the Sarvam Year-End Hackathon 2026. Track: Learn a New Skill.
 
@@ -72,9 +72,9 @@ npm test
 npm run dev
 ```
 
-Only `SARVAM_API_KEY` and `DEMO_ACCESS_CODE` are needed. To use Voice Agents for the calls, also follow [docs/voice-agents-setup.md](docs/voice-agents-setup.md). Then open `http://localhost:3000/?code=YOUR_DEMO_ACCESS_CODE`.
+Only `SARVAM_API_KEY` and `DEMO_ACCESS_CODE` are needed. To use Voice Agents for the calls, also follow [docs/voice-agents-setup.md](docs/voice-agents-setup.md). Then open `http://localhost:3000/app?code=YOUR_DEMO_ACCESS_CODE`.
 
-The landing page is a separate project in [landing-page/](landing-page/README.md), with its own install, lint and build.
+The landing page is in [landing-page/](landing-page/README.md). [A script](scripts/add-landing-page.mjs) copies it in before each build, and it opens at `/`. It can also run by itself, with its own install, lint and build.
 
 ### Who can use it
 
@@ -95,11 +95,11 @@ One address can make 90 requests in 10 minutes without a code, or 300 with it. T
 | `?code=...` | Uses the access code |
 | `?order=fixed` | Sets the order of genuine and scam calls |
 
-Join them with `&`, for example `/?lang=hi&call=bank`. Any other value is ignored.
+Join them with `&`, for example `/app?lang=hi&call=bank`. Any other value is ignored.
 
 ### Host it on Vercel
 
-Make two projects from this repo. The app uses Root Directory `.` and the variables in [.env.example](.env.example). The landing page uses Root Directory `landing-page`. Leave the four Voice Agents IDs empty, because that path is untested.
+One project hosts both. Leave Root Directory empty, set the Production Branch to `prod-lpg`, and add the variables in [.env.example](.env.example). Leave the four Voice Agents IDs empty, because that path is untested.
 
 ## Known limits
 
