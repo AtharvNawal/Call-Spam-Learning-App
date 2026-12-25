@@ -127,7 +127,7 @@ One project hosts both. Leave Root Directory empty, set the Production Branch to
 - There is no background call-centre sound.
 - The 12-calls-a-day limit is per browser and easy to bypass. The per-address limit is best effort on Vercel. With `DEMO_PUBLIC=true`, the off switch is the only firm way to stop use.
 - Progress is held in memory, so reloading the page starts again. A reload during a call offers that call again.
-- Not yet tested on a physical phone or in Safari.
+- On a physical phone, one call has been tested, on Android with Chrome. Not yet tested on an iPhone or in Safari.
 
 ## Safety
 
