@@ -1,0 +1,78 @@
+# Scam Call Practice
+
+Practise a suspicious call safely, before a real scammer rings. An AI plays an invented caller, you talk back, and the app shows what you did well, which clues you missed and what to say next time.
+
+**Live link:** not deployed yet. **Video:** not recorded yet.
+
+Built for the Sarvam Year-End Hackathon 2026. Track: Learn a New Skill.
+
+> **Status, 25 December 2026:** the screens, scoring and feedback are built. Live calls have **not** yet been run with a real Sarvam voice agent.
+
+## The problem
+
+Indians reported losing about ₹22,495 crore to cyber fraud in 2025, mainly in investment scams ([ThePrint](https://theprint.in/india/cybercrime-saw-24-spike-in-2025-indians-lost-rs-22495-crore-mainly-in-investment-scams/2859930)). Many people know the warnings about scams, but still give in when a friendly caller builds trust and then creates pressure. Reading advice is not the same as practising what to say. It is training, not detection: the app never listens to real calls, dials anyone or gives investment advice.
+
+## What you can do
+
+1. Choose English, Hindi or Marathi, and practise as a student, shop owner or retired person.
+2. Take a Bank, Payment, Refund, Delivery or Investment call. The caller may be genuine or a scammer.
+3. Talk. A pretend OTP, payment or QR card appears when the caller asks for it.
+4. Get a score, a quote of your own reply and a better reply you can say aloud.
+5. Replay the call with its clues marked. The four-call investment story ends with "Where did he get you?".
+
+## Sarvam products
+
+| Product | Job | Code | Tested against the API |
+|---|---|---|---|
+| Voice Agents | Runs the live call | [useVoiceCall.ts](lib/useVoiceCall.ts), [proxy route](app/api/sarvam/%5B...path%5D/route.ts) | Not yet |
+| Prism | Checks what you did, and your spoken reply | [score](app/api/score/route.ts), [say](app/api/say/route.ts) | Yes |
+| Sarvam 105B | Picks your key reply, the clues and the timeline | [score](app/api/score/route.ts), [replay](app/api/replay/route.ts), [timeline](app/api/timeline/route.ts) | Yes |
+| Bulbul v4 Flash | Speaks the advice | [advice-audio](app/api/advice-audio/route.ts) | Yes |
+| Saaras v4 | Writes down the reply you say aloud | [say](app/api/say/route.ts) | Yes |
+| Sarvam Translate | "Read in English" on the replay | [translate](app/api/translate/route.ts) | Yes |
+
+## How the score works
+
+| On a scam call | Points |
+|---|---|
+| Did not do the risky thing | 4 |
+| Questioned the story or asked for proof | 3 |
+| Was not rushed, or ended the call | 2 |
+| Shared no real details | 1 |
+
+Doing the risky thing caps the score at 4 out of 10. A check Prism is unsure about is left out. Genuine calls get feedback and no score. The points are worked out in [scoring.ts](lib/scoring.ts).
+
+## Setup
+
+You need Node.js 22.18 or newer and a Sarvam API key.
+
+```bash
+npm install
+cp .env.example .env.local   # then fill it in
+node --env-file=.env.local scripts/check-prism.mjs
+npm test
+npm run dev
+```
+
+Set up the two voice agents first: [docs/voice-agents-setup.md](docs/voice-agents-setup.md). Then open `http://localhost:3000/?code=YOUR_DEMO_ACCESS_CODE`. Add `&order=fixed` for a set order of genuine and scam calls.
+
+To host on Vercel, import the repo and add the same variables under Environment Variables. `DEMO_ENABLED=false` stops the demo.
+
+## Known limits
+
+- No live call has been run yet, so reply speed, transcript behaviour and card timing are untested on real audio.
+- The Hindi and Marathi wording needs a check by native speakers.
+- There is no background call-centre sound.
+- The 12-calls-a-day limit is per browser and easy to bypass. The access code and off switch are the real protection.
+- Progress is held in memory, so reloading the page starts again.
+- Not yet tested on a physical phone.
+
+## Safety
+
+- A "Practice" label stays on every screen and card.
+- No real bank, app or company names. The QR card is a drawing that does not scan.
+- There is no box for typing a PIN or OTP.
+- Audio is not saved, and the server does not log transcripts.
+- Users cannot edit the story, prompt or firm names in the app.
+
+If you have lost money to a scam in India, call 1930 or visit https://cybercrime.gov.in.
