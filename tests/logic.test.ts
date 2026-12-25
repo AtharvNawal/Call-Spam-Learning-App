@@ -5,6 +5,7 @@ import { mentions, saidOtp } from "../lib/detect.ts";
 import { isUnsafe, namesRealCompany } from "../lib/safety.ts";
 import { authorize, checkAccess } from "../lib/proxy.ts";
 import { pickQuote, scoreScam, withoutSpeech } from "../lib/scoring.ts";
+import { readSigns, SIGNS } from "../lib/signs.ts";
 import { depth } from "../lib/steps.ts";
 import { readFileSync } from "node:fs";
 import { isCore, LANGS, LANGUAGES } from "../lib/languages.ts";
@@ -203,4 +204,24 @@ test("the safety filter blocks what the caller must never say", () => {
 test("the safety filter leaves the story's own lines alone", () => {
   for (const line of ["Please tell me the OTP on your screen.", "स्क्रीन पर जो OTP आया है, वह बता दीजिए।", "Just enter your PIN and the refund will come.", "No, never. Please don't share your password.", "Only ₹50,000. The profit is guaranteed."])
     assert.equal(isUnsafe(line, true) || namesRealCompany(line), false, line);
+});
+
+test("a message check shows only known signs, and only words that are in the message", () => {
+  const message = "Your account will be blocked\nTODAY. Share the OTP.";
+  const signs = [
+    { sign: "rush", quote: "account will be blocked TODAY" },
+    { sign: "code", quote: "Send your PIN" },
+    { sign: "rush", quote: "TODAY" },
+    { sign: "safe", quote: "Trust this message" },
+    { sign: "toString", quote: "" },
+  ];
+  assert.deepEqual(readSigns({ signs }, message), [{ sign: "rush", quote: "account will be blocked TODAY" }, { sign: "code", quote: null }]);
+  assert.deepEqual(readSigns({ signs: [] }, message), []);
+  for (const broken of [null, {}, { signs: "none" }]) assert.equal(readSigns(broken, message), null);
+  for (const lang of others) for (const { key } of Object.values(SIGNS)) assert.ok(pack(lang)[key], `${lang} ${key}`);
+});
+
+test("the copied voice always says it is a copy and warns about money", () => {
+  assert.match(STRINGS.vcCopy.en, /practice.*computer copied.*never send money/i);
+  for (const line of Object.values(STRINGS.vcCopy)) assert.equal(isUnsafe(line, false) || namesRealCompany(line), false, line);
 });

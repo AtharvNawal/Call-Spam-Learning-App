@@ -47,7 +47,19 @@ In all but the first group, what you say is written down in your language and al
 | Prism | Checks what you did, and your spoken reply | [score](app/api/score/route.ts), [say](app/api/say/route.ts) | Yes |
 | Sarvam 105B | Picks your key reply, the clues and the timeline | [score](app/api/score/route.ts), [replay](app/api/replay/route.ts), [timeline](app/api/timeline/route.ts) | Yes |
 | Sarvam Translate | The caller's words in 12 languages, the English check in 8 more, and "Read in English" on the replay | [turn](app/api/turn/route.ts), [translate](app/api/translate/route.ts) | Yes |
+| Document AI | Reads the picture you add to "Check a message" | [message](app/api/message/route.ts) | Yes |
+| Token Factory (Gemma 4) | Picks the warning signs in that message from a fixed list of six | [message](app/api/message/route.ts), [signs.ts](lib/signs.ts) | Yes |
+| Dictate | Turns what you say after a call into a tidy message for your family | [tell](app/api/tell/route.ts) | Yes |
+| Voice cloning (part of Content Studio) | Copies your own voice once, to show how easy it is | [copy-voice](app/api/copy-voice/route.ts) | Yes |
 | Voice Agents | Optional: runs the live call instead of the first three | [useVoiceCall.ts](lib/useVoiceCall.ts), [proxy route](app/api/sarvam/%5B...path%5D/route.ts) | Not yet |
+
+Cowork is not used. We found no public API for it in [Sarvam's docs](https://docs.sarvam.ai).
+
+## Beyond the call
+
+- **Check a message.** Add a picture of a message or letter. The app lists the warning signs it finds and quotes the words that show them. It never says a message is safe.
+- **Hear your voice copied.** Read one line, and a computer says a fixed warning in your voice. You cannot choose the words. You must first confirm that the voice is yours.
+- **Warn your family.** After a call, say what happened. The app writes it as a message you can send.
 
 ## How the score works
 
@@ -110,6 +122,8 @@ One project hosts both. Leave Root Directory empty, set the Production Branch to
 - The wording in every language except English needs a check by native speakers.
 - Sarvam's pay-as-you-go plan allows 60 translations a minute. Each turn in the 20 newer languages uses one, so about 12 people can be in such calls at once.
 - Voice Agents, if set up, is used for English, Hindi and Marathi only.
+- "Check a message" can miss a sign or show one that is not there. It was tested with made-up messages only.
+- Voice copies are made in 12 languages. The others hear the warning in Hindi, Marathi or English.
 - There is no background call-centre sound.
 - The 12-calls-a-day limit is per browser and easy to bypass. The per-address limit is best effort on Vercel. With `DEMO_PUBLIC=true`, the off switch is the only firm way to stop use.
 - Progress is held in memory, so reloading the page starts again. A reload during a call offers that call again.
@@ -122,7 +136,9 @@ One project hosts both. Leave Root Directory empty, set the Production Branch to
 - There is no box for typing a PIN or OTP.
 - Audio is never written to disk or a database. Each thing you say in a call or when you practise a reply is sent to Sarvam to be written down.
 - The clips of the last call stay in the browser's memory so you can hear it again. They are not uploaded again, and they go when the next call starts or the page closes.
-- The server does not log transcripts.
+- A picture for "Check a message" is made smaller in the browser, which also drops its stored place and time, and is then sent to Sarvam to be read. The app tells you first to cover names, account numbers and OTPs. It cannot check that you did.
+- A voice recording for "Hear your voice copied" goes to Sarvam in one request. The app never asks Sarvam to save the voice, and never keeps it. The app cannot check that the voice is yours.
+- The server does not log transcripts, messages or pictures.
 - The shared picture has only the call type, score and one tip. It never has your words.
 - Users cannot edit the story, prompt or firm names in the app.
 

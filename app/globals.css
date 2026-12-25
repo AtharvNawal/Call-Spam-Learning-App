@@ -114,3 +114,14 @@ a:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
 [dir=rtl] .row,[dir=rtl] .adv{text-align:right}
 [dir=rtl] .l.me{text-align:left}
 [dir=rtl] .bk{margin:4px -8px 0 0;padding:0 0 0 12px}
+
+/* Check a message, copy a voice, tell the family */
+.sh+.mo{margin-top:20px}
+.ckh{display:block;margin-top:20px;font-size:19px}
+.ckd{margin-top:14px;font-weight:600}
+.pt li small{display:block;color:var(--soft);font-size:16px;overflow-wrap:anywhere}
+.agree{display:flex;gap:12px;align-items:flex-start;min-height:48px;padding:8px 0;font-weight:600}
+.agree input{width:24px;height:24px;flex:none;accent-color:#146069}
+.go:disabled{opacity:.55}
+.s>.agree,.s>.ckh,.s>.row{flex-shrink:0}
+.s h2{overflow-wrap:break-word}

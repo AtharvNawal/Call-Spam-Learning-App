@@ -14,6 +14,7 @@ import { LiveCall, type Taps } from "./LiveCall";
 import { Replay } from "./Replay";
 import { Result, type Analysis, type Finished } from "./Result";
 import { Timeline } from "./Timeline";
+import { CheckMessage, CopyVoice } from "./Tools";
 import { Icon, Screen, VoiceLine } from "./ui";
 
 const MAX_SECONDS = process.env.NODE_ENV === "production" ? 110 : 55; // billed by the whole minute
@@ -25,6 +26,8 @@ type View =
   | { name: "language" }
   | { name: "profile" }
   | { name: "menu" }
+  | { name: "message" }
+  | { name: "voice" }
   | { name: "day"; step: number }
   | { name: "ring" }
   | { name: "declined" }
@@ -175,6 +178,9 @@ export function App() {
         return setView({ name: "language" });
       case "menu":
         return setView({ name: "profile" });
+      case "message":
+      case "voice":
+        return setView({ name: "menu" });
       case "day": {
         const earlier = story.find((c) => c.callId === DAYS[view.step - 1]);
         if (!earlier) return setView({ name: "menu" });
@@ -396,11 +402,26 @@ export function App() {
               <span className="flip"><Icon name="chev" /></span>
             </button>
           ))}
+          <b className="ckh">{t("toolsT")}</b>
+          <button className="row" onClick={() => setView({ name: "message" })}>
+            <Icon name="msg" />
+            <span><b>{t("ckT")}</b><small>{t("ckS")}</small></span>
+            <span className="flip"><Icon name="chev" /></span>
+          </button>
+          <button className="row" onClick={() => setView({ name: "voice" })}>
+            <Icon name="mic" />
+            <span><b>{t("vcT")}</b><small>{t("vcS")}</small></span>
+            <span className="flip"><Icon name="chev" /></span>
+          </button>
           <div className="sp" />
           <button className="link" onClick={() => setView({ name: "language" })}>{t("chl")}</button>
           <a className="link" href={`${LANDING_PAGE}/#${lang}`}>{t("about")}</a>
         </Screen>
       );
+    case "message":
+      return <CheckMessage lang={lang} code={code} onBack={back} />;
+    case "voice":
+      return <CopyVoice lang={lang} code={code} onBack={back} />;
     case "day":
       return (
         <Screen lang={lang} onBack={back}>
