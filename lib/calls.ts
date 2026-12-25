@@ -2,6 +2,7 @@
 import type { Key } from "./strings.ts";
 
 export type CallType = "bank" | "pay" | "ref" | "del" | "inv";
+export const CALL_TYPES: CallType[] = ["bank", "pay", "ref", "del", "inv"];
 export type Profile = 0 | 1 | 2; // student, shop owner, retired
 export type Prop = "otp" | "money" | "qr" | "fee" | "profit" | "deposit";
 export type CallId = "bank" | "pay" | "ref" | "del" | "inv1" | "inv2" | "inv3" | "inv7";

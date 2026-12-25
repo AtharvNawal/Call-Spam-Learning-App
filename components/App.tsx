@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
-import { CALLS, DAY_NUMBER, DAYS, pickGenuine, type CallId, type CallType, type Profile } from "@/lib/calls";
+import { CALL_TYPES, CALLS, DAY_NUMBER, DAYS, pickGenuine, type CallId, type CallType, type Profile } from "@/lib/calls";
 import type { VoiceIds } from "@/lib/proxy";
 import { sounds } from "@/lib/sound";
-import { tr, type Key, type Lang } from "@/lib/strings";
+import { LANGS, tr, type Key, type Lang } from "@/lib/strings";
 import { useVoiceCall, type Problem } from "@/lib/useVoiceCall";
 import { LiveCall, type Taps } from "./LiveCall";
 import { Replay } from "./Replay";
@@ -17,6 +17,7 @@ const MAX_SECONDS = process.env.NODE_ENV === "production" ? 110 : 55; // billed 
 const DAILY_LIMIT = 12;
 
 type View =
+  | { name: "start" }
   | { name: "code" }
   | { name: "language" }
   | { name: "profile" }
@@ -30,7 +31,7 @@ type View =
   | { name: "timeline" }
   | { name: "problem"; problem: Problem | "limit" };
 
-/** Counts today's calls in this browser. A courtesy limit: the access code is the real protection. */
+/** Counts today's calls in this browser. A courtesy limit, easy to bypass. */
 function takeCall(): boolean {
   try {
     const today = new Date().toDateString();
@@ -43,7 +44,7 @@ function takeCall(): boolean {
 }
 
 export function App() {
-  const [view, setView] = useState<View>({ name: "code" });
+  const [view, setView] = useState<View>({ name: "start" });
   const [lang, setLang] = useState<Lang>("en");
   const [profile, setProfile] = useState<Profile>(0);
   const [code, setCode] = useState("");
@@ -54,34 +55,48 @@ export function App() {
   const [story, setStory] = useState<Finished[]>([]);
   const [day, setDay] = useState(0);
   const [first, setFirst] = useState<{ score: number; call: Finished } | null>(null);
+  const [linkedCall, setLinkedCall] = useState<CallType | null>(null);
   const singles = useRef(0);
   const taps = useRef<Taps>({ risky: false, checked: false });
   const fixedOrder = useRef(false);
   const voice = useVoiceCall(ids);
   const t = (key: Key) => tr(lang, key);
 
+  /** An empty code asks to start without one, which works when the demo is public. */
   async function unlock(value: string) {
     setCodeError(null);
     try {
       const data = await api<{ ids: VoiceIds | null }>("config", value);
       setCode(value);
       setIds(data.ids);
-      setView({ name: "language" });
+      setView(linked.current.lang ? { name: "profile" } : { name: "language" });
     } catch (error) {
       const reason = (error as Error).message;
-      setCodeError(reason === "off" ? "off" : reason === "setup" ? "setup" : "codeBad");
+      if (reason === "off" || reason === "setup") setCodeError(reason);
+      else if (reason !== "code") return setCodeError(reason === "limit" ? "busyHow" : "failed");
+      else if (value) setCodeError("codeBad");
+      setView({ name: "code" });
     }
   }
 
-  // The link given to judges carries the code: ?code=...  Add &order=fixed for a set order.
+  // A link can carry ?code=, ?lang=, ?call= and &order=fixed. Other values are ignored.
+  const linked = useRef<{ code: string; lang?: Lang }>({ code: "" });
   const started = useRef(false);
   useEffect(() => {
     if (started.current) return;
     started.current = true;
     const query = new URLSearchParams(location.search);
     fixedOrder.current = query.get("order") === "fixed";
-    const given = query.get("code");
-    if (given) void Promise.resolve().then(() => unlock(given));
+    linked.current = {
+      code: query.get("code") ?? "",
+      lang: LANGS.find((l) => l === query.get("lang")),
+    };
+    const { code: given, lang: language } = linked.current;
+    void Promise.resolve().then(() => {
+      if (language) setLang(language);
+      setLinkedCall(CALL_TYPES.find((c) => c === query.get("call")) ?? null);
+      return unlock(given);
+    });
   });
 
   // Ring until answered
@@ -110,6 +125,13 @@ export function App() {
     setStory([]);
     setDay(0);
     setView({ name: "day", step: 0 });
+  }
+
+  function chooseProfile(value: Profile) {
+    setProfile(value);
+    setLinkedCall(null); // the link rings its call once
+    if (linkedCall) choose(linkedCall);
+    else setView({ name: "menu" });
   }
 
   async function analyse(callId: CallId, genuine: boolean, lines: Finished["lines"], userEndedCall: boolean) {
@@ -183,6 +205,15 @@ export function App() {
   }
 
   switch (view.name) {
+    case "start":
+      return (
+        <Screen lang={lang}>
+          <div className="sp" />
+          <h2 role="status">{t(codeError ?? "thinking")}</h2>
+          <div className="sp" />
+          {codeError && <button className="go" onClick={() => void unlock(linked.current.code)}>{t("tryAgain")}</button>}
+        </Screen>
+      );
     case "code":
       return (
         <Screen lang={lang}>
@@ -224,7 +255,7 @@ export function App() {
           <h2 style={{ marginTop: 28 }}>{t("who")}</h2>
           <p className="lead" style={{ marginBottom: 14 }}>{t("whoS")}</p>
           {(["school", "shop", "chair"] as const).map((icon, i) => (
-            <button key={icon} className="row" onClick={() => { setProfile(i as Profile); setView({ name: "menu" }); }}>
+            <button key={icon} className="row" onClick={() => chooseProfile(i as Profile)}>
               <Icon name={icon} />
               <span><b>{t(`p${i}` as Key)}</b><small>{t(`p${i}s` as Key)}</small></span>
               <Icon name="chev" />
@@ -238,7 +269,7 @@ export function App() {
       return (
         <Screen lang={lang}>
           <h2 style={{ margin: "28px 0 10px" }}>{t("menu")}</h2>
-          {(["bank", "pay", "ref", "del", "inv"] as CallType[]).map((type) => (
+          {CALL_TYPES.map((type) => (
             <button key={type} className="row" onClick={() => choose(type)}>
               <Icon name={type} />
               <span><b>{t(type)}</b><small>{t(`${type}S` as Key)}</small></span>

@@ -136,7 +136,7 @@ export function useVoiceCall(ids: VoiceIds | null) {
                 transcriptCallback: onLine,
                 audioLevelCallback: onLevel,
                 endCallback: onCallerEnd,
-                onDropped: () => live() && fail("dropped"),
+                onDropped: (problem) => live() && fail(problem),
               });
         current.current = { agent, request, lines: [] };
         await agent.start();

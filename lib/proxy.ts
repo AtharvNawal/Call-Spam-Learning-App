@@ -2,11 +2,14 @@
 export type Env = Record<string, string | undefined>;
 export type Refusal = { ok: false; status: number; error: "off" | "code" | "setup" | "notfound" };
 
-export function checkAccess(accessCode: string | null, env: Env): { ok: true } | Refusal {
+/** `limit` is how many requests one address may make in 10 minutes. */
+export function checkAccess(accessCode: string | null, env: Env): { ok: true; limit: number } | Refusal {
+  const open = env.DEMO_PUBLIC === "true";
   if (env.DEMO_ENABLED === "false") return { ok: false, status: 503, error: "off" };
-  if (!env.DEMO_ACCESS_CODE || !env.SARVAM_API_KEY) return { ok: false, status: 503, error: "setup" };
-  if (accessCode !== env.DEMO_ACCESS_CODE) return { ok: false, status: 403, error: "code" };
-  return { ok: true };
+  if (!env.SARVAM_API_KEY || (!env.DEMO_ACCESS_CODE && !open)) return { ok: false, status: 503, error: "setup" };
+  if (!accessCode && open) return { ok: true, limit: 90 };
+  if (!accessCode || accessCode !== env.DEMO_ACCESS_CODE) return { ok: false, status: 403, error: "code" };
+  return { ok: true, limit: 300 };
 }
 
 export function voiceIds(env: Env) {
