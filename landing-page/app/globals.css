@@ -1,0 +1,18 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Anek";
+  src: url("/fonts/latin.woff2") format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+}
+
+@theme {
+  --font-sans: "Anek", system-ui, sans-serif;
+  --color-teal: #0c363d;
+  --color-ink: #0d2a30;
+  --color-coral: #d0573d;
+  --color-mist: #cfe5e3;
+  --color-hangup: #cf3f3b;
+  --color-answer: #23855a;
+}
