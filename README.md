@@ -19,7 +19,7 @@ Indians reported losing about ₹22,495 crore to cyber fraud in 2025, mainly in 
 
 ## What you can do
 
-1. Choose English or any of the 22 scheduled Indian languages, and practise as a student, shop owner or retired person.
+1. Choose English or any of the 22 scheduled Indian languages, and practise as a student, shop owner or retired person. A button at the top of every later screen changes the language. During a call, the call rings again in the new one.
 2. Take a Bank, Payment, Refund, Delivery or Investment call. The caller may be genuine or a scammer.
 3. Talk. A pretend OTP, payment or QR card appears when the caller asks for it.
 4. Get a score, a quote of your own reply and a better reply you can say aloud.
