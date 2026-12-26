@@ -156,6 +156,12 @@ export function useVoiceCall(ids: VoiceIds | null) {
         if (!(await agent.waitForConnect(10))) throw new Error("timeout");
         if (!live()) return void agent.stop();
         setPhase("live");
+        if (sdk && !current.current!.lines.some((l) => l.role === "bot")) {
+          // The agent speaks its first line, but Sarvam sends no text for it
+          const call = current.current!;
+          call.lines = [{ role: "bot", content: request.openingLine }, ...call.lines];
+          setLines(call.lines);
+        }
         current.current!.timer = setTimeout(() => end("timeout"), request.seconds * 1000);
       } catch (error) {
         if (current.current) fail(classify(error));
