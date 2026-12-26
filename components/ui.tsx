@@ -7,6 +7,7 @@ import { tr, type Lang } from "@/lib/strings";
 const PATHS = {
   chev: "M9 6l6 6l-6 6",
   down: "M6 9l6 6l6 -6",
+  shut: "M6 6l12 12 M18 6l-12 12",
   globe: "M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0 M3.6 9h16.8 M3.6 15h16.8 M11.5 3a17 17 0 0 0 0 18 M12.5 3a17 17 0 0 1 0 18",
   school: "M22 9l-10 -4l-10 4l10 4l10 -4v6 M6 10.6v5.4a6 3 0 0 0 12 0v-5.4",
   shop: "M3 21h18 M3 7v1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1h-18l2 -4h14l2 4 M5 21v-10 M19 21v-10 M9 21v-4a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v4",

@@ -133,6 +133,9 @@ a:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
 .foot{display:flex;flex-wrap:wrap;justify-content:space-between;margin:2px -14px 0;flex:none}
 .pick{position:relative;display:flex;align-items:center;gap:7px;min-height:44px;color:var(--ink);cursor:pointer}
 .pick svg.i{position:relative;top:-.12em;width:20px;height:20px}
-.pick select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font:inherit;color:var(--ink);cursor:pointer}
-.pick:focus-within{outline:3px solid var(--coral);outline-offset:-3px;border-radius:12px}
+.hid{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.sheet{width:100%;max-width:430px;max-height:86dvh;margin:auto auto 0;padding:0;border:0;border-radius:24px 24px 0 0;background:var(--paper);color:var(--ink);overflow-y:auto}
+.sheet[open]{animation:rise .35s var(--ease)}.sheet::backdrop{background:#0c363d99}.sheet>div{padding:14px 24px 28px}
+.sheet .top{display:flex;align-items:center;justify-content:space-between;font-size:20px}.sheet .top button{width:44px;height:44px;margin-inline-end:-10px;display:grid;place-items:center;color:var(--soft)}.sheet .langs{margin-top:4px}
+@keyframes rise{from{transform:translateY(60px);opacity:0}}
 .s>.warn{flex-shrink:0}
