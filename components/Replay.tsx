@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { api } from "@/lib/api";
 import { tr, type Key, type Lang } from "@/lib/strings";
 import type { Finished } from "./Result";
@@ -93,12 +93,18 @@ export function Replay({ lang, code, call, clips, onBack }: { lang: Lang; code: 
   }
 
   // Bar heights are decoration; the same line always draws the same way
+  // A wide window has room for twice as many
   const bars = (text: string, k: number) =>
-    Array.from({ length: Math.max(2, Math.min(lines.length > 9 ? 3 : 5, Math.ceil(text.length / 8))) }, (_, j) => 12 + ((k * 31 + j * 17 + text.length * 7) % 38));
+    Array.from({ length: 2 * Math.max(2, Math.min(lines.length > 9 ? 3 : 5, Math.ceil(text.length / 8))) }, (_, j) => 12 + ((k * 31 + j * 17 + text.length * 7) % 38));
 
   return (
-    <Screen lang={lang}>
-      <h2 style={{ marginTop: 22 }}>{t(call.genuine ? "convR" : "conv")}</h2>
+    <Screen
+      lang={lang}
+      layout="band"
+      name="replay"
+      side={<h2>{t(call.genuine ? "convR" : "conv")}</h2>}
+      bar={<button className="go" onClick={onBack}>{t("back")}</button>}
+    >
       <div className="wave">
         {lines.map((line, n) => (
           <button
@@ -109,8 +115,8 @@ export function Replay({ lang, code, call, clips, onBack }: { lang: Lang; code: 
             aria-label={`${t(line.role === "user" ? "you" : "caller")}: ${line.content}`}
             onClick={() => select(n)}
           >
-            {bars(line.content, n).map((h, j) => (
-              <i key={j} style={{ height: h }} />
+            {bars(line.content, n).map((h, j, heights) => (
+              <i key={j} className={j < heights.length / 2 ? undefined : "wide"} style={{ "--h": h } as CSSProperties} />
             ))}
           </button>
         ))}
@@ -128,27 +134,28 @@ export function Replay({ lang, code, call, clips, onBack }: { lang: Lang; code: 
           <p key={key} className="cl">{t("clue")}: {t(key)}</p>
         ))}
       </div>
-      {clips && (
-        <div className="sh">
-          <button onClick={() => play("line")} disabled={playing === "all" || !clips[i]}>
-            <Icon name={playing === "line" ? "stop" : "play"} fill />{t(playing === "line" ? "playStop" : "playLine")}
+      <div className="ctl">
+        {clips && (
+          <div className="sh">
+            <button onClick={() => play("line")} disabled={playing === "all" || !clips[i]}>
+              <Icon name={playing === "line" ? "stop" : "play"} fill />{t(playing === "line" ? "playStop" : "playLine")}
+            </button>
+            <button onClick={() => play("all")} disabled={playing === "line"}>
+              <Icon name={playing === "all" ? "stop" : "play"} fill />{t(playing === "all" ? "playStop" : "playAll")}
+            </button>
+            <small role="status">{t(noSound ? "failed" : "playNote")}</small>
+          </div>
+        )}
+        {lang !== "en" && !english && (
+          <button className="link" onClick={readEnglish} disabled={translating}>
+            {translating ? t("sayWait") : failed ? t("failed") : t("readEnglish")}
           </button>
-          <button onClick={() => play("all")} disabled={playing === "line"}>
-            <Icon name={playing === "all" ? "stop" : "play"} fill />{t(playing === "all" ? "playStop" : "playAll")}
-          </button>
-          <small role="status">{t(noSound ? "failed" : "playNote")}</small>
+        )}
+        <div className="nav">
+          <button className="go alt" onClick={() => select(i - 1)}>{t("prev")}</button>
+          <button className="go alt" onClick={() => select(i + 1)}>{t("next")}</button>
         </div>
-      )}
-      {lang !== "en" && !english && (
-        <button className="link" onClick={readEnglish} disabled={translating}>
-          {translating ? t("sayWait") : failed ? t("failed") : t("readEnglish")}
-        </button>
-      )}
-      <div className="nav">
-        <button className="go alt" onClick={() => select(i - 1)}>{t("prev")}</button>
-        <button className="go alt" onClick={() => select(i + 1)}>{t("next")}</button>
       </div>
-      <button className="go" onClick={onBack}>{t("back")}</button>
     </Screen>
   );
 }
