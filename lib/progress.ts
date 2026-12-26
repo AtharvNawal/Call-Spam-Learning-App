@@ -24,6 +24,9 @@ export function readPast(saved: string | null): Past[] {
 
 export const lastScore = (past: Past[], type: CallType) => past.findLast((p) => p.type === type)?.score ?? null;
 
+/** The score to beat in a link someone sent, or null. */
+export const readBeat = (value: string | null) => (value !== null && /^(\d|10)$/.test(value) ? Number(value) : null);
+
 /** The New Year goal: a good score on every kind of call. */
 export const goalMet = (past: Past[]) => CALL_TYPES.filter((type) => past.some((p) => p.type === type && p.score >= GOOD));
 
