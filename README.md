@@ -4,7 +4,7 @@ Practise a suspicious call safely, before a real scammer rings. An AI plays an i
 
 **Try it:** https://scamcall.saykart.in. The practice app is at [/app](https://scamcall.saykart.in/app).
 
-**Watch:** the app demo below (under 3 minutes, turn the sound on; also in [full quality](https://drive.google.com/file/d/1fd3ex28_YpGMyipFYYotOc42_ysYOu6t/view?usp=sharing)), and the [intro video](https://drive.google.com/file/d/1YliK7EjaklUHCDY9J_VIaEqJa117ypKK/view?usp=sharing).
+**Watch:** the app demo below (under 3 minutes, turn the sound on; also in [full quality](https://drive.google.com/file/d/1_K5X3Q4lIm1PzZQTnw2xFTBxh51ieWsn/view?usp=sharing)), and the [intro video](https://drive.google.com/file/d/1YliK7EjaklUHCDY9J_VIaEqJa117ypKK/view?usp=sharing).
 
 https://github.com/user-attachments/assets/ad424c17-41c6-4f68-8ef1-96589f9ce906
 
@@ -77,9 +77,9 @@ Code checks each caller sentence before it is spoken, and code works out the poi
 | Document AI | Reads the words in your picture of a message | [message](app/api/message/route.ts) |
 | Content Studio (voice cloning) | Copies your own voice once, to show that a voice proves nothing | [copy-voice](app/api/copy-voice/route.ts) |
 | Managed Agents | The coach. Sarvam's API lists our agent as both a `managed_agent` and a `cowork_agent`. We do not use the Cowork app itself. | [coach](app/api/coach/route.ts), [coach.md](agents/coach.md) |
-| Voice Agents | **Live voice agent**, a switch that starts off: you can interrupt the caller. Tested in Sarvam's text chat only, not yet in a spoken call from the app. | [useVoiceCall.ts](lib/useVoiceCall.ts), [setup](docs/voice-agents-setup.md) |
+| Voice Agents | **Live voice agent**, a switch that starts off: you can interrupt the caller. Two agents, a man and a woman, in English and the 10 Indian languages. Five short calls from the live app worked, in English, Hindi, Marathi and Tamil, with a computer voice as the user. | [useVoiceCall.ts](lib/useVoiceCall.ts), [setup](docs/voice-agents-setup.md) |
 
-All except Voice Agents were tested in the app's own calls to Sarvam.
+All of them were tested in the app's own calls to Sarvam.
 
 ## What testers said
 
