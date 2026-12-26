@@ -110,23 +110,19 @@ In all but the first group, what you say is written down in your language and al
 
 ## Sarvam products
 
-| Product | Job | Code | Tested against the API |
+| Product | Use case in the app | Code | Tested against the API |
 |---|---|---|---|
-| Saaras v4 | Writes down everything you say in the call, and the better reply you practise | [turn](app/api/turn/route.ts), [say](app/api/say/route.ts) | Yes |
-| Sarvam 105B Conversations | Plays the caller | [turn](app/api/turn/route.ts) | Yes |
-| Bulbul v4 Flash | Speaks the caller's live replies, which must be quick | [turn](app/api/turn/route.ts) | Yes |
-| Bulbul v4 Pro | Performs the caller's first line, some with a feeling, and the advice. Flash takes over if Pro is busy | [server.ts](lib/server.ts), [turn](app/api/turn/route.ts), [advice-audio](app/api/advice-audio/route.ts) | Yes |
-| Prism | Checks what you did, and your spoken reply | [score](app/api/score/route.ts), [say](app/api/say/route.ts) | Yes |
-| Sarvam 105B | Picks your key reply, the clues and the timeline | [score](app/api/score/route.ts), [replay](app/api/replay/route.ts), [timeline](app/api/timeline/route.ts) | Yes |
-| Sarvam Translate | The caller's words in 12 languages, the English check in 8 more, and "Read in English" on the replay | [turn](app/api/turn/route.ts), [translate](app/api/translate/route.ts) | Yes |
-| Document AI | Reads the picture you add to "Check a message" | [message](app/api/message/route.ts) | Yes |
-| Token Factory (Gemma 4) | Picks the warning signs in that message from a fixed list of six | [message](app/api/message/route.ts), [signs.ts](lib/signs.ts) | Yes |
-| Dictate | Turns what you say after a call into a tidy message for your family | [tell](app/api/tell/route.ts) | Yes |
-| Voice cloning (part of Content Studio) | Copies your own voice once, to show how easy it is | [copy-voice](app/api/copy-voice/route.ts) | Yes |
-| Managed Agents (Sarvam 105B) | The coach: reads your scores and says what to work on. Its instructions are in [coach.md](agents/coach.md) | [coach route](app/api/coach/route.ts), [coach.ts](lib/coach.ts) | Yes |
-| Voice Agents | Optional: runs the live call instead of the first three | [useVoiceCall.ts](lib/useVoiceCall.ts), [proxy route](app/api/sarvam/%5B...path%5D/route.ts) | Not yet |
-
-The coach is an agent we made on Sarvam's agent service. Sarvam's API lists it as both a `managed_agent` and a `cowork_agent`. We do not use the Cowork app itself.
+| Sarvam 105B | Plays the caller, live. After the call it finds your key reply, the clues you met and the timeline of the investment story. It also runs the coach. | [turn](app/api/turn/route.ts), [score](app/api/score/route.ts), [replay](app/api/replay/route.ts), [timeline](app/api/timeline/route.ts) | Yes |
+| Token Factory (Gemma 4) | **Check a message:** picks the warning signs in a suspicious message, from a fixed list of six. | [message](app/api/message/route.ts), [signs.ts](lib/signs.ts) | Yes |
+| Sarvam Prism | Answers yes-or-no questions about what you did, such as whether you shared the OTP. Our code turns the answers into the score. It also checks the better reply you say aloud. | [score](app/api/score/route.ts), [say](app/api/say/route.ts) | Yes |
+| Saaras v4 | Writes down what you say in the call, and the better reply you practise. | [turn](app/api/turn/route.ts), [say](app/api/say/route.ts) | Yes |
+| Bulbul v4 | Gives the caller a voice. Flash speaks the live replies, which must be quick. Pro performs the first line and the advice, and Flash takes over if Pro is busy. | [server.ts](lib/server.ts), [turn](app/api/turn/route.ts), [advice-audio](app/api/advice-audio/route.ts) | Yes |
+| Dictate | **Warn your family:** you say what happened, and it becomes a tidy message you can send. | [tell](app/api/tell/route.ts) | Yes |
+| Mayura / Sarvam Translate | Translates the caller's words in 12 languages, the safety check in 8 more, "Read in English" on the replay, and the coach's advice. Mayura steps in when the coach's Hindi or Marathi comes back too informal. | [turn](app/api/turn/route.ts), [translate](app/api/translate/route.ts), [coach](app/api/coach/route.ts) | Yes |
+| Document AI | **Check a message:** reads the words in your picture of a message or letter. | [message](app/api/message/route.ts) | Yes |
+| Content Studio (voice cloning) | **Hear your voice copied:** copies your own voice once, to show that a familiar voice proves nothing. | [copy-voice](app/api/copy-voice/route.ts) | Yes |
+| Managed Agents | **Ask your coach:** an agent reads your scores and says what to work on. Its instructions are in [coach.md](agents/coach.md). Sarvam's API lists it as both a `managed_agent` and a `cowork_agent`. We do not use the Cowork app itself. | [coach](app/api/coach/route.ts), [coach.ts](lib/coach.ts) | Yes |
+| Voice Agents | Can run the live call in English, Hindi and Marathi, so that you can interrupt the caller. The code is ready, but it is switched off until it has been tested with real agents. | [useVoiceCall.ts](lib/useVoiceCall.ts), [proxy route](app/api/sarvam/%5B...path%5D/route.ts) | Not yet |
 
 ## Beyond the call
 
