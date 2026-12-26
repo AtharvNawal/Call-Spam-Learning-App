@@ -6,7 +6,7 @@ Practise a suspicious call safely, before a real scammer rings. An AI plays an i
 
 **Watch:** the app demo below (under 3 minutes, turn the sound on; also in [full quality](https://drive.google.com/file/d/1fd3ex28_YpGMyipFYYotOc42_ysYOu6t/view?usp=sharing)), and the [intro video](https://drive.google.com/file/d/1YliK7EjaklUHCDY9J_VIaEqJa117ypKK/view?usp=sharing).
 
-https://github.com/user-attachments/assets/73588fdc-3b3b-40fa-80d2-ba5a4937ceed
+https://github.com/user-attachments/assets/ae4c0228-0c5a-434c-b0c6-86d201ad03db
 
 ![Four phone screens: the list of calls with the call to practise next, a live bank call showing a pretend OTP, a result of 10 out of 10 with the warning signs, and the coach's advice](docs/app-screens.png)
 
@@ -58,7 +58,7 @@ The score was 10 out of 10: the person asked why, was not rushed and shared noth
 
 ## What you can do
 
-1. Practise as a student, shop owner or retired person. The app starts in English, and a button at the top of every screen changes it to any of the 22 scheduled Indian languages. During a call, the call rings again in the new one.
+1. Practise as a student, shop owner or retired person. The app starts in English, and a button at the top of every screen changes it to any of 10 Indian languages. During a call, the call rings again in the new one.
 2. Take a Bank, Payment, Refund, Delivery, Family or Investment call. The caller may be genuine or a scammer. Turn on "Harder calls" and scammers push more.
 3. Talk. A pretend OTP, payment or QR card appears when the caller asks for it.
 4. Get a score, a quote of your own reply, a better reply you can say aloud and the warning signs of that scam.
@@ -103,10 +103,10 @@ This is the English, Hindi and Marathi path. [Languages](#languages) says how th
 |---|---|---|
 | Written by hand | English, Hindi, Marathi | Everything in that language. The safety and OTP checks have patterns for each one. |
 | Own voice | Bengali, Gujarati, Kannada, Malayalam, Odia, Punjabi, Tamil, Telugu | Sarvam 105B replies and Bulbul speaks in the language. Each reply is also translated to English and checked. If that check fails, the caller says a fixed safe line instead. |
-| Related voice | Assamese, Dogri, Kashmiri, Konkani, Maithili, Nepali, Sanskrit, Sindhi, Urdu | Bulbul has no voice for these. The reply is written and checked in English, translated, and read by a Bengali, Marathi or Hindi voice, so the accent is different. |
-| Text caller | Bodo, Manipuri, Santali | No Bulbul voice reads these clearly. You speak, and the caller's words appear on the screen. |
 
-In all but the first group, what you say is written down in your language and also in English. The score, clues and timeline are worked out from the English. The app's own words in these 20 languages are **machine translated**, and the app says so. They are in [lib/lang](lib/lang), one file each. The groups are set in [languages.ts](lib/languages.ts) and the voices in [server.ts](lib/server.ts).
+In all but the first group, what you say is written down in your language and also in English. The score, clues and timeline are worked out from the English. The app's own words in these 8 languages are **machine translated**, and the app says so. They are in [lib/lang](lib/lang), one file each. The languages are listed in [languages.ts](lib/languages.ts) and the voices in [server.ts](lib/server.ts).
+
+These are the languages that Sarvam's voice model, Bulbul, speaks itself. An earlier version had all 22 scheduled languages, but 12 of them needed a borrowed voice or had none, so we took them out.
 
 ## Sarvam products
 
@@ -118,7 +118,7 @@ In all but the first group, what you say is written down in your language and al
 | Saaras v4 | Writes down what you say in the call, and the better reply you practise. | [turn](app/api/turn/route.ts), [say](app/api/say/route.ts) | Yes |
 | Bulbul v4 | Gives the caller a voice. Flash speaks the live replies, which must be quick. Pro performs the first line and the advice, and Flash takes over if Pro is busy. | [server.ts](lib/server.ts), [turn](app/api/turn/route.ts), [advice-audio](app/api/advice-audio/route.ts) | Yes |
 | Dictate | **Warn your family:** you say what happened, and it becomes a tidy message you can send. | [tell](app/api/tell/route.ts) | Yes |
-| Mayura / Sarvam Translate | Translates the caller's words in 12 languages, the safety check in 8 more, "Read in English" on the replay, and the coach's advice. Mayura steps in when the coach's Hindi or Marathi comes back too informal. | [turn](app/api/turn/route.ts), [translate](app/api/translate/route.ts), [coach](app/api/coach/route.ts) | Yes |
+| Mayura / Sarvam Translate | Translates each caller reply to English for a safety check in 8 languages, "Read in English" on the replay, and the coach's advice. Mayura steps in when the coach's Hindi or Marathi comes back too informal. | [turn](app/api/turn/route.ts), [translate](app/api/translate/route.ts), [coach](app/api/coach/route.ts) | Yes |
 | Document AI | **Check a message:** reads the words in your picture of a message or letter. | [message](app/api/message/route.ts) | Yes |
 | Content Studio (voice cloning) | **Hear your voice copied:** copies your own voice once, to show that a familiar voice proves nothing. | [copy-voice](app/api/copy-voice/route.ts) | Yes |
 | Managed Agents | **Ask your coach:** an agent reads your scores and says what to work on. Its instructions are in [coach.md](agents/coach.md). Sarvam's API lists it as both a `managed_agent` and a `cowork_agent`. We do not use the Cowork app itself. | [coach](app/api/coach/route.ts), [coach.ts](lib/coach.ts) | Yes |
@@ -157,7 +157,7 @@ Doing the risky thing caps the score at 4 out of 10. A check Prism is unsure abo
 
 None of this is built yet.
 
-- Test the calls with more real people, above all older people and speakers of the 20 newer languages.
+- Test the calls with more real people, above all older people and speakers of the 8 machine-translated languages.
 - Make the caller answer faster, and let you interrupt.
 - Add more kinds of scam call, such as fake job offers.
 - Work with a bank, college or senior citizens' group to run it as a short class.

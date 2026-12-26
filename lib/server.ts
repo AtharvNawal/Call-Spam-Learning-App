@@ -7,7 +7,7 @@ const BASE = "https://api.sarvam.ai";
 
 type Voices = { male: string; female: string; advice: string; code: string };
 /** Bulbul v4 Flash voices made for each language: https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/voices */
-const VOICES = {
+const VOICES: Record<Lang, Voices> = {
   en: { male: "shubh_en_recovery", female: "aparna_en_companion", advice: "sanchita_en_companion", code: "en-IN" },
   hi: { male: "shubh_hi_customer", female: "aparna_hi_customer", advice: "aarti_hi_customer", code: "hi-IN" },
   mr: { male: "nilesh_mr_conversation", female: "ishita_mr_conversational", advice: "ritu_mr_insurance", code: "mr-IN" },
@@ -19,14 +19,7 @@ const VOICES = {
   kn: { male: "darshan_kn_customer", female: "sahana_kn_customer", advice: "sahana_kn_customer", code: "kn-IN" },
   ml: { male: "sreejith_ml_customer", female: "anagha_ml_companion", advice: "anagha_ml_companion", code: "ml-IN" },
   or: { male: "manas_or_customer", female: "ipsita_or_customer", advice: "ipsita_or_customer", code: "od-IN" },
-} satisfies Partial<Record<Lang, Voices>>;
-
-/** A related voice for languages Bulbul has none for. Saaras could understand each of these. */
-const NEAR: Partial<Record<Lang, Voices>> = {
-  as: VOICES.bn, kok: VOICES.mr,
-  ur: VOICES.hi, ne: VOICES.hi, mai: VOICES.hi, doi: VOICES.hi, sd: VOICES.hi, sa: VOICES.hi, ks: VOICES.hi,
 };
-export const voicesFor = (lang: Lang): Voices | null => (VOICES as Partial<Record<Lang, Voices>>)[lang] ?? NEAR[lang] ?? null;
 
 const hits = new Map<string, number[]>();
 
@@ -163,9 +156,8 @@ const performed = new Map<string, string>();
  * A fixed line of the app, spoken by the expressive Bulbul v4 Pro. `feeling` is a Pro tag and is not spoken.
  * Pro takes few requests at once, so any trouble falls straight back to Flash. Replies made during a call use speak().
  */
-export async function perform(text: string, lang: Lang, who: "male" | "female" | "advice", feeling = ""): Promise<string | null> {
-  const voices = voicesFor(lang);
-  if (!voices) return null;
+export async function perform(text: string, lang: Lang, who: "male" | "female" | "advice", feeling = ""): Promise<string> {
+  const voices = VOICES[lang];
   const speaker = !FLASH_ONLY.includes(lang) ? voices[who] : who === "advice" ? PRO_ADVICE[lang] : undefined;
   if (!speaker) return speak(text, lang, who);
   const id = `${speaker}:${voices.code}:${feeling}${text}`;
@@ -187,10 +179,9 @@ export async function perform(text: string, lang: Lang, who: "male" | "female" |
   }
 }
 
-/** Base64 WAV, or null for a language with no voice. */
-export async function speak(text: string, lang: Lang, who: "male" | "female" | "advice"): Promise<string | null> {
-  const voices = voicesFor(lang);
-  if (!voices) return null;
+/** Base64 WAV. */
+export async function speak(text: string, lang: Lang, who: "male" | "female" | "advice"): Promise<string> {
+  const voices = VOICES[lang];
   const response = await sarvam(
     "/text-to-speech",
     jsonPost({ text, model: "bulbul:v4-flash", speaker: voices[who], target_language_code: voices.code }),
