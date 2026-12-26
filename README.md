@@ -6,7 +6,7 @@ Practise a suspicious call safely, before a real scammer rings. An AI plays an i
 
 **Watch:** the app demo below (under 3 minutes, turn the sound on; also in [full quality](https://drive.google.com/file/d/1fd3ex28_YpGMyipFYYotOc42_ysYOu6t/view?usp=sharing)), and the [intro video](https://drive.google.com/file/d/1YliK7EjaklUHCDY9J_VIaEqJa117ypKK/view?usp=sharing).
 
-https://github.com/user-attachments/assets/ae4c0228-0c5a-434c-b0c6-86d201ad03db
+https://github.com/user-attachments/assets/ad424c17-41c6-4f68-8ef1-96589f9ce906
 
 ![Four phone screens: the list of calls with the call to practise next, a live bank call showing a pretend OTP, a result of 10 out of 10 with the warning signs, and the coach's advice](docs/app-screens.png)
 
