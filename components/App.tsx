@@ -406,7 +406,6 @@ export function App() {
             }
             tail={
               <>
-                {LANGUAGES[lang].voice !== "own" && <p className="warn">{t(LANGUAGES[lang].voice === "near" ? "nearNote" : "textNote")}</p>}
                 {!isCore(lang) && <p className="warn">{t("mtNote")}</p>}
                 <p className="warn"><b>{t("warn")}</b> {t("nosave")}</p>
               </>
@@ -442,7 +441,6 @@ export function App() {
             tail={
               <>
                 {/* The profile screen says this too, but a language picked here skips it */}
-                {switched === lang && LANGUAGES[lang].voice !== "own" && <p className="warn">{t(LANGUAGES[lang].voice === "near" ? "nearNote" : "textNote")}</p>}
                 {switched === lang && !isCore(lang) && <p className="warn">{t("mtNote")}</p>}
                 <a className="link" href={home}>{t("about")}</a>
               </>

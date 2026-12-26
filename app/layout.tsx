@@ -9,9 +9,6 @@ import {
   Anek_Odia,
   Anek_Tamil,
   Anek_Telugu,
-  Noto_Naskh_Arabic,
-  Noto_Sans_Ol_Chiki,
-  Noto_Sans_Meetei_Mayek,
 } from "next/font/google";
 import "./globals.css";
 
@@ -26,10 +23,7 @@ const ml = Anek_Malayalam({ subsets: ["malayalam"], variable: "--font-ml", prelo
 const or = Anek_Odia({ subsets: ["oriya"], variable: "--font-or", preload: false });
 const ta = Anek_Tamil({ subsets: ["tamil"], variable: "--font-ta", preload: false });
 const te = Anek_Telugu({ subsets: ["telugu"], variable: "--font-te", preload: false });
-const ar = Noto_Naskh_Arabic({ subsets: ["arabic"], variable: "--font-ar", preload: false });
-const sat = Noto_Sans_Ol_Chiki({ subsets: ["ol-chiki"], variable: "--font-sat", preload: false });
-const mni = Noto_Sans_Meetei_Mayek({ subsets: ["meetei-mayek"], variable: "--font-mni", preload: false });
-const scripts = [bn, gu, pa, kn, ml, or, ta, te, ar, sat, mni].map((font) => font.variable).join(" ");
+const scripts = [bn, gu, pa, kn, ml, or, ta, te].map((font) => font.variable).join(" ");
 
 export const metadata: Metadata = {
   title: "Scam Call Practice",

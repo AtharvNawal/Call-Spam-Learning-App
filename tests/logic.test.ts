@@ -117,16 +117,16 @@ const pack = (lang: string): Record<string, string> =>
   JSON.parse(readFileSync(new URL(`../lib/lang/${lang}.json`, import.meta.url), "utf8"));
 const others = LANGS.filter((lang) => !isCore(lang));
 
-test("all 22 scheduled languages and English are here", () => {
-  assert.equal(LANGS.length, 23);
-  assert.equal(new Set(LANGS.map((lang) => LANGUAGES[lang].code)).size, 23);
+test("English and 10 Indian languages are here", () => {
+  assert.equal(LANGS.length, 11);
+  assert.equal(new Set(LANGS.map((lang) => LANGUAGES[lang].code)).size, 11);
 });
 
 test("every other language has the same lines", () => {
   const keys = Object.keys(pack("bn")).sort();
   for (const lang of others) assert.deepEqual(Object.keys(pack(lang)).sort(), keys, lang);
   // Lines the app shows by name must all be there
-  const needed = ["practice", "warn", "nosave", "safety", "textNote", "nearNote", "mtNote", "hang", "ans"];
+  const needed = ["practice", "warn", "nosave", "safety", "mtNote", "hang", "ans"];
   for (const key of [...needed, ...Object.values(CALLS).flatMap((c) => [c.name, c.scam?.opening, c.genuine?.opening, c.scam?.advice, ...(c.scam?.better ?? []), ...(c.scam?.clues.map((x) => x.key) ?? [])])])
     if (key) assert.ok(keys.includes(key), key);
 });
