@@ -3,7 +3,7 @@
 The website for Scam Call Practice, our Sarvam Year-End Hackathon 2026 project. It explains the app in English and 10 Indian languages. The app itself is in the root of this repository.
 
 - `/` is the landing page. The phone on it plays a fixed sample call. It does not call Sarvam and needs no API key.
-- `/demo.html` is a scripted demo of all five call types in English, Hindi and Marathi. It needs no microphone.
+- `/demo.html` is a scripted demo of five of the six call types in English, Hindi and Marathi. It needs no microphone.
 
 ## Run it
 
@@ -21,7 +21,7 @@ Open http://localhost:3000.
 
 The build in the root of the repository already includes this page and opens it at `/`, so it needs no project of its own. To host it alone instead, import the repository and set **Root Directory** to `landing-page`. Vercel detects Next.js, so leave the other settings as they are.
 
-Add the environment variable `APP_URL` with the practice app's address, for example `https://my-app.vercel.app`, then redeploy. The buttons and the five call cards then open the app. Without it they open the demo. Only the address is kept, so an access code never reaches the page.
+Add the environment variable `APP_URL` with the practice app's address, for example `https://my-app.vercel.app`, then redeploy. The buttons and the six call cards then open the app. Without it they open the demo. Only the address is kept, so an access code never reaches the page.
 
 A build writes both addresses into `public/home.html`. If you build on your own computer with them set, undo that change before you commit.
 
