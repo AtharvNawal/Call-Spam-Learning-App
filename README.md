@@ -24,11 +24,12 @@ Indians reported losing about ₹22,495 crore to cyber fraud in 2025, mainly in 
 ## What you can do
 
 1. Practise as a student, shop owner or retired person. The app starts in English, and a button at the top of every screen changes it to any of the 22 scheduled Indian languages. During a call, the call rings again in the new one.
-2. Take a Bank, Payment, Refund, Delivery or Investment call. The caller may be genuine or a scammer.
+2. Take a Bank, Payment, Refund, Delivery, Family or Investment call. The caller may be genuine or a scammer. Turn on "Harder calls" and scammers push more.
 3. Talk. A pretend OTP, payment or QR card appears when the caller asks for it.
 4. Get a score, a quote of your own reply, a better reply you can say aloud and the warning signs of that scam.
 5. Replay the call with its clues marked, and hear any line or the whole call again. The four-call investment story ends with "Where did he get you?".
-6. Share a picture of your score, or send the link to your family.
+6. See what to practise next. The app picks your weakest call, then one you have not tried. Your scores stay in your browser.
+7. Share a picture of your score, or send the link to your family.
 
 ## Languages
 
@@ -75,8 +76,8 @@ Five people we know tried the app on 26 December 2026. It is a small group, so t
 | Parent, 50s | Hindi | 9 | "The website is easy to understand. I liked practising calls about bank fraud and OTPs." Asked for bigger, easier instructions. | The first screen now explains the app in larger text. |
 | Parent, 50s | Marathi | 8 | "It was very good that I can practise in Marathi. Sometimes it was hard to tell if a call was real or a scam." Asked for simple warning signs. | The result now lists the warning signs of that scam. |
 | Parent, 50s | Hindi | 3 | "At first I thought a call from the bank must be genuine. I was trusting what the caller said." | The same list says plainly that a bank never asks for your OTP. |
-| Friend, 20s | English | 8 | "It feels more useful than just reading about scams because you actually get to respond to a caller." Asked for more kinds of scam and caller. | Not yet. |
-| Friend, 20s | Marathi | 8 | "At first the call felt real and I almost fell for it. The caller spoke very confidently." Asked for more urgency and pressure. | Not yet. |
+| Friend, 20s | English | 8 | "It feels more useful than just reading about scams because you actually get to respond to a caller." Asked for more kinds of scam and caller. | Added a call from a "cousin" on a new number. |
+| Friend, 20s | Marathi | 8 | "At first the call felt real and I almost fell for it. The caller spoke very confidently." Asked for more urgency and pressure. | Added "Harder calls". |
 
 ## How the score works
 
@@ -122,7 +123,7 @@ One address can make 90 requests in 10 minutes without a code, or 300 with it. T
 | Add to the address | Effect |
 |---|---|
 | `?lang=en`, `hi`, `ta` and so on | Starts in that language. The codes are in [languages.ts](lib/languages.ts). |
-| `?call=bank`, `pay`, `ref`, `del` or `inv` | Rings that call once a profile is chosen. `inv` opens day 1 of the investment story. |
+| `?call=bank`, `pay`, `ref`, `del`, `fam` or `inv` | Rings that call once a profile is chosen. `inv` opens day 1 of the investment story. |
 | `?code=...` | Uses the access code |
 | `?order=fixed` | Sets the order of genuine and scam calls |
 
@@ -134,7 +135,7 @@ One project hosts both. Leave Root Directory empty, set the Production Branch to
 
 ## Known limits
 
-- Every call type was tested in English and Hindi, and Bank in Marathi, with synthetic voices. Real voices have had only a short test, and a noisy room none.
+- Every call type except Family was tested in English and Hindi, and Bank in Marathi, with synthetic voices. Family and "Harder calls" have had only a few English test calls. Real voices have had only a short test, and a noisy room none.
 - In 94 test turns the caller usually started about 3 seconds after the speaker stopped, and one turn in ten took more than 4.
 - The Voice Agents path is untested.
 - Bank was tested in the 20 newer languages with synthetic voices, once handled safely and once not, and Delivery in Telugu, Nepali and Bodo. Those voices read translated lines, so real speakers may be understood less well, above all in Kashmiri. For Bodo, Manipuri and Santali the test gave the app the user's words as text, so understanding real speech in them is untested.
@@ -146,7 +147,7 @@ One project hosts both. Leave Root Directory empty, set the Production Branch to
 - Bulbul v4 Pro is in limited access and refused some requests when we sent six at once. The caller's voices in Tamil, Telugu, Kannada, Malayalam and Odia work on Flash only, so those calls use Flash throughout. Their advice uses Pro in Tamil, Telugu and Kannada.
 - There is no background call-centre sound.
 - The 12-calls-a-day limit is per browser and easy to bypass. The per-address limit is best effort on Vercel. With `DEMO_PUBLIC=true`, the off switch is the only firm way to stop use.
-- Progress is held in memory, so reloading the page starts again. A reload during a call offers that call again.
+- Scores are kept in the browser. The rest is held in memory, so reloading the page starts again. A reload during a call offers that call again.
 - On a physical phone, one call has been tested, on Android with Chrome. Not yet tested on an iPhone or in Safari.
 
 ## Safety
@@ -159,6 +160,7 @@ One project hosts both. Leave Root Directory empty, set the Production Branch to
 - A picture for "Check a message" is made smaller in the browser, which also drops its stored place and time, and is then sent to Sarvam to be read. The app tells you first to cover names, account numbers and OTPs. It cannot check that you did.
 - A voice recording for "Hear your voice copied" goes to Sarvam in one request. The app never asks Sarvam to save the voice, and never keeps it. The app cannot check that the voice is yours.
 - The server does not log transcripts, messages or pictures.
+- Saved scores hold only the call type, the score and which check was missed. They stay in the browser, and "Clear my scores" deletes them.
 - The shared picture has only the call type, score and one tip. It never has your words.
 - Users cannot edit the story, prompt or firm names in the app.
 

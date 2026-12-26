@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CALLS, FEELINGS, pickGenuine } from "../lib/calls.ts";
+import { CALL_TYPES, CALLS, FEELINGS, pickGenuine } from "../lib/calls.ts";
 import { mentions, saidOtp } from "../lib/detect.ts";
 import { isUnsafe, namesRealCompany } from "../lib/safety.ts";
+import { lastScore, practiseNext, readPast } from "../lib/progress.ts";
 import { authorize, checkAccess } from "../lib/proxy.ts";
 import { pickQuote, scoreScam, withoutSpeech } from "../lib/scoring.ts";
 import { readSigns, SIGNS } from "../lib/signs.ts";
@@ -232,4 +233,25 @@ test("only a caller's first line has a feeling, and the words shown have no tags
     assert.ok(openings.includes(key), key);
     for (const line of Object.values(STRINGS[key])) assert.doesNotMatch(line, /[<[]/);
   }
+});
+
+test("practise next: the weakest call, then a new one, then harder calls", () => {
+  assert.equal(practiseNext([]), null);
+  const past = readPast(JSON.stringify([{ type: "bank", score: 3, missed: "risky" }, { type: "pay", score: 9, missed: null }]));
+  assert.deepEqual(practiseNext(past), { type: "bank", missed: "risky" });
+  // A better score later counts, not the old one
+  const better = [...past, { type: "bank" as const, score: 10, missed: null }];
+  assert.equal(lastScore(better, "bank"), 10);
+  assert.deepEqual(practiseNext(better), { type: "ref", missed: null });
+  assert.equal(practiseNext(CALL_TYPES.map((type) => ({ type, score: 8, missed: null }))), "hard");
+});
+
+test("saved scores that are broken are ignored, and nothing said is kept", () => {
+  for (const bad of [null, "", "{", "5", "null", '[null,{"type":"x","score":1},{"type":"bank","score":99}]']) assert.deepEqual(readPast(bad), []);
+  assert.deepEqual(readPast('[{"type":"bank","score":4,"missed":"oops","line":"secret"}]'), [{ type: "bank", score: 4, missed: null }]);
+});
+
+test("the family caller starts the same way, genuine or not", () => {
+  assert.equal(CALLS.fam.scam!.opening, CALLS.fam.genuine!.opening);
+  assert.doesNotMatch(CALLS.fam.genuine!.scene + CALLS.fam.genuine!.goal, /Rs|ticket|send/);
 });
