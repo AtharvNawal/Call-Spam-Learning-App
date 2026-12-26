@@ -414,8 +414,10 @@ export function App() {
             <span className="flip"><Icon name="chev" /></span>
           </button>
           <div className="sp" />
-          <button className="link" onClick={() => setView({ name: "language" })}>{t("chl")}</button>
-          <a className="link" href={`${LANDING_PAGE}/#${lang}`}>{t("about")}</a>
+          <div className="foot">
+            <button className="link" onClick={() => setView({ name: "language" })}>{t("chl")}</button>
+            <a className="link" href={`${LANDING_PAGE}/#${lang}`}>{t("about")}</a>
+          </div>
         </Screen>
       );
     case "message":
@@ -447,7 +449,7 @@ export function App() {
             <p>{t("inc")}</p>
           </div>
           <div className="sp" />
-          <div className="keys ring">
+          <div className="keys ringing">
             <button className="no" onClick={() => setView({ name: "declined" })}><span><Icon name="tel" fill /></span>{t("hang")}</button>
             <button className="yes" onClick={answer}><span><Icon name="tel" fill /></span>{t("ans")}</button>
           </div>
