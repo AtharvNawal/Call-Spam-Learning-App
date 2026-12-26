@@ -21,6 +21,8 @@ type Quote = { line: string; good: boolean } | null;
 export type Finished = {
   callId: CallId;
   genuine: boolean;
+  /** The language of the call. The app may have been switched to another one since. */
+  lang: Lang;
   lines: Line[];
   userEndedCall: boolean;
   analysis: Analysis;
@@ -57,7 +59,8 @@ export function Result(props: {
     const timer = setInterval(() => setShown((n) => (still ? score : Math.min(score, n + 1))), 90);
     return () => clearInterval(timer);
   }, [score]);
-  useEffect(() => () => audio.current?.pause(), []);
+  // Stops the advice on leaving, and when another language is picked
+  useEffect(() => () => audio.current?.pause(), [lang]);
 
   async function hear() {
     setAdviceFailed(false);
@@ -137,12 +140,12 @@ export function Result(props: {
         <div className={quote.good ? "mo" : "mo b"}>
           <b>{t(quote.good ? "kg" : "kb")}</b>
           <small>{t("ks")}</small>
-          <p className="qt">“{quote.line}”</p>
+          <p className="qt" lang={call.lang} dir="auto">“{quote.line}”</p>
           {a.status === "genuine" && a.asked && <small>{t("kr")}</small>}
         </div>
       )}
       {a.status === "scored" && a.better && (
-        <SayIt lang={lang} code={code} reply={a.better} />
+        <SayIt key={lang} lang={lang} code={code} reply={a.better} />
       )}
       {!quote && call.userEndedCall && (a.status === "scored" ? !a.fellForIt : a.status === "genuine") && (
         <div className="mo"><b>{t("kh")}</b></div>
