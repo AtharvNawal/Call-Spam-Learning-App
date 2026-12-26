@@ -22,6 +22,8 @@ Built for the Sarvam Year-End Hackathon 2026. Track: Learn a New Skill.
 4. Tap **Challenge your family** to send the same kind of call with your score to beat.
 5. Go back to the list. Tap **Ask your coach**, then try **Family** with **Harder calls** on.
 
+No microphone? [Try the sample calls](https://scamcall.saykart.in/demo.html), which have a fixed script and need no key.
+
 ## The idea
 
 **The problem.** Indians reported losing about ₹22,495 crore to cyber fraud in 2025 ([ThePrint](https://theprint.in/india/cybercrime-saw-24-spike-in-2025-indians-lost-rs-22495-crore-mainly-in-investment-scams/2859930)). Many people know the warnings, but still give in to a friendly caller who is in a hurry.
@@ -76,7 +78,7 @@ Code checks each caller sentence before it is spoken, and code works out the poi
 | Mayura / Sarvam Translate | Lets code check callers in 8 languages, and translates the replay and the coach | [turn](app/api/turn/route.ts), [translate](app/api/translate/route.ts), [coach](app/api/coach/route.ts) |
 | Document AI | Reads the words in your picture of a message | [message](app/api/message/route.ts) |
 | Content Studio (voice cloning) | Copies your own voice once, to show that a voice proves nothing | [copy-voice](app/api/copy-voice/route.ts) |
-| Managed Agents | The coach. Sarvam's API lists our agent as both a `managed_agent` and a `cowork_agent`. We do not use the Cowork app itself. | [coach](app/api/coach/route.ts), [coach.md](agents/coach.md) |
+| Cowork (Managed Agents) | The coach. It is a Sarvam agent with our own instructions, which the app calls through the Managed Agents API. Sarvam's API lists it as a `cowork_agent`. | [coach](app/api/coach/route.ts), [coach.md](agents/coach.md) |
 | Voice Agents | **Live voice agent**, a switch that starts off: you can interrupt the caller. Two agents, a man and a woman, in English and the 10 Indian languages. Five short calls from the live app worked, in English, Hindi, Marathi and Tamil, with a computer voice as the user. | [useVoiceCall.ts](lib/useVoiceCall.ts), [setup](docs/voice-agents-setup.md) |
 
 All of them were tested in the app's own calls to Sarvam.
@@ -118,6 +120,6 @@ cp .env.example .env.local   # then fill it in
 npm run dev
 ```
 
-Keys, links into the app and hosting are in [setup.md](docs/setup.md).
+To start, fill in `SARVAM_API_KEY` and set `DEMO_PUBLIC=true`. `npm test` runs the 34 automatic tests. Keys, links into the app and hosting are in [setup.md](docs/setup.md).
 
 If you have lost money to a scam in India, call 1930 or visit https://cybercrime.gov.in.
