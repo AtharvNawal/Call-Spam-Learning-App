@@ -33,6 +33,9 @@ export function coachMessage(past: Past[], hard: boolean): string {
   ].join("\n");
 }
 
+// "Check who is calling before sending money" still says that paying can be right, so only the check is kept
+const BEFORE_PAYING = /,?\s+before\s+(?:you\s+)?(?:send|pay|shar|giv|transfer|discuss|talk|agree)\w*\b[^.,;]*/gi;
+
 /** Null unless the answer is complete, short and safe to show. */
 export function readAdvice(text: string): Advice | null {
   try {
@@ -41,7 +44,8 @@ export function readAdvice(text: string): Advice | null {
       typeof s === "string" && s.trim().length > 0 && s.length <= 220 && !isUnsafe(s, false) && !namesRealCompany(s) &&
       // Nothing makes it right to share a code or pay
       !/\b(?:until|unless|once|after|before)\b[^.]*\b(?:verif|check|confirm|sure)/i.test(s);
-    return fine(good) && fine(work) ? { good: good.trim(), work: work.trim() } : null;
+    const advice = [good, work].map((s) => (typeof s === "string" ? s.replace(BEFORE_PAYING, "").trim() : s));
+    return advice.every(fine) ? { good: advice[0], work: advice[1] } : null;
   } catch {
     return null;
   }
