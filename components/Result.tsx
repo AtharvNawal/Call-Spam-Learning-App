@@ -85,6 +85,8 @@ export function Result(props: {
           }))
         : [];
   const quote = a.status === "scored" || a.status === "genuine" ? a.quote : null;
+  // What gives this scam away, whether or not the user noticed. The replay shows where each one came up.
+  const signs = call.genuine || a.status === "silent" ? [] : CALLS[call.callId].scam!.clues;
   const R = 48;
   const C = 2 * Math.PI * R;
 
@@ -151,6 +153,12 @@ export function Result(props: {
       )}
       {!quote && call.userEndedCall && (a.status === "scored" ? !a.fellForIt : a.status === "genuine") && (
         <div className="mo"><b>{t("kh")}</b></div>
+      )}
+      {signs.length > 0 && (
+        <div className="mo">
+          <b>{t("ckFound")}</b>
+          <ul className="signs">{signs.map(({ key }) => <li key={key}><Icon name="bad" /><span>{t(key)}</span></li>)}</ul>
+        </div>
       )}
       {a.status !== "silent" && (
         <button className="adv" onClick={hear} disabled={LANGUAGES[lang].voice === "text"}>
