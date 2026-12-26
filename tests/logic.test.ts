@@ -4,7 +4,7 @@ import { CALL_TYPES, CALLS, FEELINGS, pickGenuine } from "../lib/calls.ts";
 import { mentions, saidOtp } from "../lib/detect.ts";
 import { isUnsafe, namesRealCompany } from "../lib/safety.ts";
 import { coachMessage, readAdvice } from "../lib/coach.ts";
-import { lastScore, practiseNext, goalMet, readPast } from "../lib/progress.ts";
+import { lastScore, practiseNext, goalMet, readBeat, readPast } from "../lib/progress.ts";
 import { authorize, checkAccess } from "../lib/proxy.ts";
 import { pickQuote, scoreScam, withoutSpeech } from "../lib/scoring.ts";
 import { readSigns, SIGNS } from "../lib/signs.ts";
@@ -275,6 +275,14 @@ test("the coach is told scores only, and unsafe advice is never shown", () => {
   assert.equal(say("Good.", "Ask if they are from Paytm."), null);
   assert.equal(say("", "Take your time."), null);
   assert.equal(readAdvice("sorry"), null);
+});
+
+test("a challenge link gives a score to beat, and nothing else", () => {
+  assert.equal(readBeat("0"), 0);
+  assert.equal(readBeat("10"), 10);
+  for (const bad of [null, "", "11", "-1", "7.5", " 7", "007", "<b>9</b>"]) assert.equal(readBeat(bad), null);
+  for (const lang of ["en", "hi", "mr"] as const) assert.ok(STRINGS.chMsg[lang].includes("{s}"), lang);
+  for (const lang of others) assert.ok(pack(lang).chMsg.includes("{s}"), lang);
 });
 
 test("the New Year goal counts each kind of call once, from 7 up", () => {
