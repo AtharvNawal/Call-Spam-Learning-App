@@ -4,7 +4,7 @@ Practise a suspicious call safely, before a real scammer rings. An AI plays an i
 
 **Try it:** https://scamcall.saykart.in. The practice app is at [/app](https://scamcall.saykart.in/app).
 
-**Watch:** the app demo below (under 3 minutes, turn the sound on; also in [full quality](https://drive.google.com/file/d/1fd3ex28_YpGMyipFYYotOc42_ysYOu6t/view?usp=sharing)), and the [intro video](https://drive.google.com/file/d/1YliK7EjaklUHCDY9J_VIaEqJa117ypKK/view?usp=sharing).
+**Watch:** the app demo below (under 3 minutes, turn the sound on; also in [full quality](https://drive.google.com/file/d/1fd3ex28_YpGMyipFYYotOc42_ysYOu6t/view?usp=sharing)), the [two-call story](https://scamcall.saykart.in/demo.mp4) (2 minutes: she gives in and scores 1, asks the coach, then scores 10), and the [intro video](https://drive.google.com/file/d/1YliK7EjaklUHCDY9J_VIaEqJa117ypKK/view?usp=sharing).
 
 https://github.com/user-attachments/assets/73588fdc-3b3b-40fa-80d2-ba5a4937ceed
 
@@ -28,6 +28,10 @@ To hear it in another language, tap the language at the top of any screen.
 **The problem.** Indians reported losing about ₹22,495 crore to cyber fraud in 2025, mainly in investment scams ([ThePrint](https://theprint.in/india/cybercrime-saw-24-spike-in-2025-indians-lost-rs-22495-crore-mainly-in-investment-scams/2859930)). Many people know the warnings, but still give in when a friendly caller builds trust and then creates pressure.
 
 **The skill.** Saying no to a confident voice is a skill, and reading advice is not the same as practising it. People practise fire drills before a fire. This is a drill for scam calls: you talk, make mistakes where nothing can be lost, and try again.
+
+**The New Year resolution.** "This year, no scammer gets me or my parents." The app turns that into a goal you can finish: score 7 or more on all six kinds of call. A bar on the first list shows how many you have done, and the app suggests the next one. A call takes under 2 minutes, so a call or two a day can finish it in January.
+
+**The track: Learn a New Skill.** You practise, get feedback, and try again with a harder caller. In the [two-call story](https://scamcall.saykart.in/demo.mp4), the second try goes from 1 out of 10 to 10.
 
 **Who it is for.** Anyone who answers a phone in India, above all parents and first-time users of online payments. It speaks to them in their own language, and a call needs very little reading: they answer and talk.
 
@@ -59,7 +63,7 @@ The score was 10 out of 10: the person asked why, was not rushed and shared noth
 3. Talk. A pretend OTP, payment or QR card appears when the caller asks for it.
 4. Get a score, a quote of your own reply, a better reply you can say aloud and the warning signs of that scam.
 5. Replay the call with its clues marked, and hear any line or the whole call again. The four-call investment story ends with "Where did he get you?".
-6. See what to practise next. The app picks your weakest call, then one you have not tried. "Ask your coach" explains what is going well and which habit to build.
+6. Work towards your New Year goal, and see what to practise next. The app picks your weakest call, then one you have not tried. "Ask your coach" explains what is going well and which habit to build.
 7. Share a picture of your score, or send the link to your family.
 
 ## Why it works this way
@@ -106,23 +110,19 @@ In all but the first group, what you say is written down in your language and al
 
 ## Sarvam products
 
-| Product | Job | Code | Tested against the API |
+| Product | Use case in the app | Code | Tested against the API |
 |---|---|---|---|
-| Saaras v4 | Writes down everything you say in the call, and the better reply you practise | [turn](app/api/turn/route.ts), [say](app/api/say/route.ts) | Yes |
-| Sarvam 105B Conversations | Plays the caller | [turn](app/api/turn/route.ts) | Yes |
-| Bulbul v4 Flash | Speaks the caller's live replies, which must be quick | [turn](app/api/turn/route.ts) | Yes |
-| Bulbul v4 Pro | Performs the caller's first line, some with a feeling, and the advice. Flash takes over if Pro is busy | [server.ts](lib/server.ts), [turn](app/api/turn/route.ts), [advice-audio](app/api/advice-audio/route.ts) | Yes |
-| Prism | Checks what you did, and your spoken reply | [score](app/api/score/route.ts), [say](app/api/say/route.ts) | Yes |
-| Sarvam 105B | Picks your key reply, the clues and the timeline | [score](app/api/score/route.ts), [replay](app/api/replay/route.ts), [timeline](app/api/timeline/route.ts) | Yes |
-| Sarvam Translate | The caller's words in 12 languages, the English check in 8 more, and "Read in English" on the replay | [turn](app/api/turn/route.ts), [translate](app/api/translate/route.ts) | Yes |
-| Document AI | Reads the picture you add to "Check a message" | [message](app/api/message/route.ts) | Yes |
-| Token Factory (Gemma 4) | Picks the warning signs in that message from a fixed list of six | [message](app/api/message/route.ts), [signs.ts](lib/signs.ts) | Yes |
-| Dictate | Turns what you say after a call into a tidy message for your family | [tell](app/api/tell/route.ts) | Yes |
-| Voice cloning (part of Content Studio) | Copies your own voice once, to show how easy it is | [copy-voice](app/api/copy-voice/route.ts) | Yes |
-| Managed Agents (Sarvam 105B) | The coach: reads your scores and says what to work on. Its instructions are in [coach.md](agents/coach.md) | [coach route](app/api/coach/route.ts), [coach.ts](lib/coach.ts) | Yes |
-| Voice Agents | Optional: runs the live call instead of the first three | [useVoiceCall.ts](lib/useVoiceCall.ts), [proxy route](app/api/sarvam/%5B...path%5D/route.ts) | Not yet |
-
-The coach is an agent we made on Sarvam's agent service. Sarvam's API lists it as both a `managed_agent` and a `cowork_agent`. We do not use the Cowork app itself.
+| Sarvam 105B | Plays the caller, live. After the call it finds your key reply, the clues you met and the timeline of the investment story. It also runs the coach. | [turn](app/api/turn/route.ts), [score](app/api/score/route.ts), [replay](app/api/replay/route.ts), [timeline](app/api/timeline/route.ts) | Yes |
+| Token Factory (Gemma 4) | **Check a message:** picks the warning signs in a suspicious message, from a fixed list of six. | [message](app/api/message/route.ts), [signs.ts](lib/signs.ts) | Yes |
+| Sarvam Prism | Answers yes-or-no questions about what you did, such as whether you shared the OTP. Our code turns the answers into the score. It also checks the better reply you say aloud. | [score](app/api/score/route.ts), [say](app/api/say/route.ts) | Yes |
+| Saaras v4 | Writes down what you say in the call, and the better reply you practise. | [turn](app/api/turn/route.ts), [say](app/api/say/route.ts) | Yes |
+| Bulbul v4 | Gives the caller a voice. Flash speaks the live replies, which must be quick. Pro performs the first line and the advice, and Flash takes over if Pro is busy. | [server.ts](lib/server.ts), [turn](app/api/turn/route.ts), [advice-audio](app/api/advice-audio/route.ts) | Yes |
+| Dictate | **Warn your family:** you say what happened, and it becomes a tidy message you can send. | [tell](app/api/tell/route.ts) | Yes |
+| Mayura / Sarvam Translate | Translates the caller's words in 12 languages, the safety check in 8 more, "Read in English" on the replay, and the coach's advice. Mayura steps in when the coach's Hindi or Marathi comes back too informal. | [turn](app/api/turn/route.ts), [translate](app/api/translate/route.ts), [coach](app/api/coach/route.ts) | Yes |
+| Document AI | **Check a message:** reads the words in your picture of a message or letter. | [message](app/api/message/route.ts) | Yes |
+| Content Studio (voice cloning) | **Hear your voice copied:** copies your own voice once, to show that a familiar voice proves nothing. | [copy-voice](app/api/copy-voice/route.ts) | Yes |
+| Managed Agents | **Ask your coach:** an agent reads your scores and says what to work on. Its instructions are in [coach.md](agents/coach.md). Sarvam's API lists it as both a `managed_agent` and a `cowork_agent`. We do not use the Cowork app itself. | [coach](app/api/coach/route.ts), [coach.ts](lib/coach.ts) | Yes |
+| Voice Agents | Can run the live call in English, Hindi and Marathi, so that you can interrupt the caller. The code is ready, but it is switched off until it has been tested with real agents. | [useVoiceCall.ts](lib/useVoiceCall.ts), [proxy route](app/api/sarvam/%5B...path%5D/route.ts) | Not yet |
 
 ## Beyond the call
 
