@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { CALL_TYPES, CALLS, DAY_NUMBER, DAYS, isCallId, pickGenuine, type CallId, type CallType, type Profile } from "@/lib/calls";
 import type { VoiceIds } from "@/lib/proxy";
-import { LANDING_PAGE } from "@/lib/share";
 import { sounds } from "@/lib/sound";
 import { depth } from "@/lib/steps";
 import { isCore, LANGUAGES } from "@/lib/languages";
@@ -191,8 +190,18 @@ export function App() {
     setView({ name: "declined" });
   }
 
+  // The landing page is on the same site, in the same language
+  const home = `/#${lang}`;
+
+  /** One step back. The Back button on the screen and the browser's own do the same. */
   function back() {
     switch (view.name) {
+      case "start":
+      case "code":
+      case "language":
+        // Not a page of this app, so it is a real page load
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+        return location.assign(home);
       case "profile":
         return setView({ name: "language" });
       case "menu":
@@ -350,7 +359,7 @@ export function App() {
     switch (view.name) {
       case "start":
         return (
-          <Screen lang={lang} layout="centred">
+          <Screen lang={lang} layout="centred" onBack={codeError ? back : undefined}>
             <div className="sp" />
             <WideLine />
             <h2 role="status">{t(codeError ?? "thinking")}</h2>
@@ -360,7 +369,7 @@ export function App() {
         );
       case "code":
         return (
-          <Screen lang={lang} layout="centred">
+          <Screen lang={lang} layout="centred" onBack={back}>
             <div className="sp" />
             <WideLine />
             <h2>{t("codeAsk")}</h2>
@@ -383,6 +392,7 @@ export function App() {
             lang={lang}
             layout="split"
             name="language"
+            onBack={back}
             side={
               <>
                 <div className="hero"><VoiceLine className="fill" lines={16} get={() => ({ a: 0.95, c: wide() ? "#bfeef0" : "#1f7680" })} /></div>
@@ -400,7 +410,7 @@ export function App() {
                 </button>
               ))}
             </div>
-            <a className="link" href={`${LANDING_PAGE}/#${lang}`}>{t("about")}</a>
+            <a className="link" href={home}>{t("about")}</a>
           </Screen>
         );
       case "profile":
@@ -454,7 +464,7 @@ export function App() {
                 {/* The profile screen says this too, but a language picked here skips it */}
                 {switched === lang && LANGUAGES[lang].voice !== "own" && <p className="warn">{t(LANGUAGES[lang].voice === "near" ? "nearNote" : "textNote")}</p>}
                 {switched === lang && !isCore(lang) && <p className="warn">{t("mtNote")}</p>}
-                <a className="link" href={`${LANDING_PAGE}/#${lang}`}>{t("about")}</a>
+                <a className="link" href={home}>{t("about")}</a>
               </>
             }
           >
@@ -511,7 +521,7 @@ export function App() {
         );
       case "ring":
         return (
-          <Screen lang={lang} layout="centred" name="ring" call>
+          <Screen lang={lang} layout="centred" name="ring" call onBack={back}>
             <div className="who">
               <div className="face"><Icon name="user" /></div>
               <h2>{t(CALLS[current.callId].name)}</h2>
@@ -527,7 +537,7 @@ export function App() {
         );
       case "declined":
         return (
-          <Screen lang={lang} layout="centred">
+          <Screen lang={lang} layout="centred" onBack={back}>
             <div className="sp" />
             <WideLine />
             <h2 role="status">{t("declined")}</h2>
@@ -554,12 +564,13 @@ export function App() {
             taps={taps}
             onMute={voice.toggleMute}
             onHangUp={hangUp}
+            onBack={back}
             onFell={() => voice.end("tap")}
           />
         );
       case "checking":
         return (
-          <Screen lang={lang} layout="centred" name="checking" call>
+          <Screen lang={lang} layout="centred" name="checking" call onBack={back}>
             <div className="sp" />
             <VoiceLine className="voice tall" lines={14} get={() => ({ a: 0.7, c: "#bfeef0" })} />
             <h2 role="status">{t("chk1")}</h2>
@@ -579,6 +590,7 @@ export function App() {
             nextLabel={!inStory ? "again" : day < DAYS.length - 1 ? "nday" : "story"}
             onReplay={() => setView({ name: "replay" })}
             onNext={next}
+            onBack={back}
           />
         );
       case "replay":
@@ -588,10 +600,10 @@ export function App() {
             call={finished!}
             // Only the last call's sound is kept, so an earlier day in the story has none
             clips={voice.recording?.lines === finished!.lines ? voice.recording.clips : null}
-            onBack={() => setView({ name: "result" })} />;
+            onBack={back} />;
       case "timeline":
         // Day 2 is the genuine caller, so it is not one of the tricks
-        return <Timeline lang={lang} code={code} calls={story.filter((c) => c.callId !== "inv2")} onDone={leaveTimeline} />;
+        return <Timeline lang={lang} code={code} calls={story.filter((c) => c.callId !== "inv2")} onBack={back} onDone={leaveTimeline} />;
       case "problem": {
         const [title, how]: [Key, Key | null] = (
           {
@@ -603,7 +615,7 @@ export function App() {
           } as const
         )[view.problem] as [Key, Key | null];
         return (
-          <Screen lang={lang} layout="centred">
+          <Screen lang={lang} layout="centred" onBack={back}>
             <div className="sp" />
             {view.problem === "mic" ? <span className="micoff wide"><Icon name="mic" /></span> : <WideLine />}
             <h2 role="alert">{t(title)}</h2>

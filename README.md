@@ -2,7 +2,7 @@
 
 Practise a suspicious call safely, before a real scammer rings. An AI plays an invented caller, you talk back, and the app shows what you did well, which clues you missed and what to say next time.
 
-**Try it:** https://scam-call-landing.vercel.app. The practice app is at [/app](https://scam-call-landing.vercel.app/app). **Video:** not recorded yet.
+**Try it:** https://scamcall.saykart.in. The practice app is at [/app](https://scamcall.saykart.in/app). **Video:** not recorded yet.
 
 Built for the Sarvam Year-End Hackathon 2026. Track: Learn a New Skill.
 
