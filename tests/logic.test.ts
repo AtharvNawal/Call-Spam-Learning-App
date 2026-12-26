@@ -1,0 +1,235 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { CALLS, FEELINGS, pickGenuine } from "../lib/calls.ts";
+import { mentions, saidOtp } from "../lib/detect.ts";
+import { isUnsafe, namesRealCompany } from "../lib/safety.ts";
+import { authorize, checkAccess } from "../lib/proxy.ts";
+import { pickQuote, scoreScam, withoutSpeech } from "../lib/scoring.ts";
+import { readSigns, SIGNS } from "../lib/signs.ts";
+import { depth } from "../lib/steps.ts";
+import { readFileSync } from "node:fs";
+import { isCore, LANGS, LANGUAGES } from "../lib/languages.ts";
+import { STRINGS, type Key } from "../lib/strings.ts";
+import { addLine } from "../lib/transcript.ts";
+
+const facts = { didRisky: false, checkedByTap: false, userEndedCall: false };
+const safe = { did_risky_action: 0.02, verified: 0.95, shared_details: 0.01, resisted_pressure: 0.9 };
+
+test("a careful user gets 10", () => {
+  assert.equal(scoreScam(safe, facts).score, 10);
+});
+
+test("doing the risky thing caps the score at 4", () => {
+  const result = scoreScam(safe, { ...facts, didRisky: true });
+  assert.equal(result.score, 4);
+  assert.equal(result.fellForIt, true);
+});
+
+test("unclear checks are left out and the rest rescaled", () => {
+  const result = scoreScam({ ...safe, verified: 0.5 }, facts);
+  assert.equal(result.checks[1].status, "unsure");
+  assert.equal(result.score, 10);
+  assert.equal(scoreScam({}, facts).score, null);
+});
+
+test("ending the call counts as not being rushed", () => {
+  const result = scoreScam({ ...safe, resisted_pressure: 0.1 }, { ...facts, userEndedCall: true });
+  assert.equal(result.checks[2].status, "passed");
+});
+
+const hungUp = { ...facts, userEndedCall: true };
+
+test("hanging up on a scammer without questions gets 10", () => {
+  const result = scoreScam({ ...safe, verified: 0.02 }, hungUp);
+  assert.equal(result.score, 10);
+  assert.ok(!result.checks.some((c) => c.key === "verified"));
+  // Staying on the line without questions still costs its points
+  assert.equal(scoreScam({ ...safe, verified: 0.02 }, facts).score, 7);
+});
+
+test("hanging up after sharing details is below 10", () => {
+  const result = scoreScam({ ...safe, verified: 0.02, shared_details: 0.95 }, hungUp);
+  assert.ok(result.score! < 10);
+  assert.equal(result.checks.find((c) => c.key === "details")?.status, "missed");
+});
+
+test("the risky thing still caps the score after hanging up", () => {
+  for (const verified of [0.02, 0.95]) {
+    assert.ok(scoreScam({ ...safe, verified }, { ...hungUp, didRisky: true }).score! <= 4);
+    assert.ok(scoreScam({ ...safe, verified, did_risky_action: 0.95 }, hungUp).score! <= 4);
+  }
+});
+
+test("hanging up without a word is safe; not being heard is silent", () => {
+  const caller = { role: "bot" as const };
+  assert.equal(withoutSpeech([caller], true), "safe");
+  assert.equal(withoutSpeech([caller], false), "silent");
+  assert.equal(withoutSpeech([], true), "silent");
+  assert.equal(withoutSpeech([caller, { role: "user" }], true), null);
+});
+
+test("every step forward is one step deeper", () => {
+  const single = ["language", "profile", "menu", "ring", "call"].map((screen) => depth({ screen, day: null }));
+  assert.deepEqual(single, [0, 1, 2, 3, 4]);
+  assert.equal(depth({ screen: "day", day: 0 }), 3);
+  for (const day of [0, 1, 2]) assert.equal(depth({ screen: "day", day: day + 1 }), depth({ screen: "result", day }) + 1);
+});
+
+test("quotes only the user's own line, and only when the models agree", () => {
+  const lines = [
+    { role: "bot" as const, content: "Tell me the OTP" },
+    { role: "user" as const, content: "No" },
+  ];
+  assert.deepEqual(pickQuote(lines, { best_line: 2 }, false), { line: "No", good: true });
+  assert.equal(pickQuote(lines, { best_line: 1 }, false), null);
+  assert.equal(pickQuote(lines, { best_line: 2, wrong_line: 2 }, false), null);
+  assert.equal(pickQuote(lines, { best_line: 2 }, true), null);
+});
+
+test("hears the practice OTP in each language", () => {
+  for (const said of ["It's 4 8 2 1.", "४८२१ है", "four eight two one", "चार आठ दो एक", "चार आठ दोन एक आहे", "forty-eight twenty-one"])
+    assert.equal(saidOtp(said), true, said);
+  for (const said of ["I will not share it", "48210", "call me at 4"]) assert.equal(saidOtp(said), false, said);
+});
+
+test("cards appear for the caller's words, not look-alikes", () => {
+  assert.equal(mentions("otp", "स्क्रीन पर जो ओटीपी आया है"), true);
+  assert.equal(mentions("money", "गलती से ₹5,000 आपको चले गए"), true);
+  assert.equal(mentions("qr", "हे स्कॅन करा"), true);
+  assert.equal(mentions("fee", "Pay ₹2500 today"), false);
+  assert.equal(mentions("fee", "Have a coffee"), false);
+});
+
+test("every opening line exists", () => {
+  for (const [id, spec] of Object.entries(CALLS))
+    for (const version of [spec.scam, spec.genuine])
+      if (version) assert.ok(STRINGS[version.opening], `${id} opening`);
+});
+
+test("every line exists in all three languages", () => {
+  for (const [key, entry] of Object.entries(STRINGS))
+    for (const lang of ["en", "hi", "mr"] as const) assert.ok(entry[lang], `${key}.${lang}`);
+});
+
+const pack = (lang: string): Record<string, string> =>
+  JSON.parse(readFileSync(new URL(`../lib/lang/${lang}.json`, import.meta.url), "utf8"));
+const others = LANGS.filter((lang) => !isCore(lang));
+
+test("all 22 scheduled languages and English are here", () => {
+  assert.equal(LANGS.length, 23);
+  assert.equal(new Set(LANGS.map((lang) => LANGUAGES[lang].code)).size, 23);
+});
+
+test("every other language has the same lines", () => {
+  const keys = Object.keys(pack("bn")).sort();
+  for (const lang of others) assert.deepEqual(Object.keys(pack(lang)).sort(), keys, lang);
+  // Lines the app shows by name must all be there
+  const needed = ["practice", "warn", "nosave", "safety", "textNote", "nearNote", "mtNote", "hang", "ans"];
+  for (const key of [...needed, ...Object.values(CALLS).flatMap((c) => [c.name, c.scam?.opening, c.genuine?.opening, c.scam?.advice, ...(c.scam?.better ?? []), ...(c.scam?.clues.map((x) => x.key) ?? [])])])
+    if (key) assert.ok(keys.includes(key), key);
+});
+
+test("translations keep every number and say something", () => {
+  const digits = (text: string) =>
+    [...text.replace(/(\d),(?=\d)/g, "$1").matchAll(/\p{Nd}+/gu)]
+      .map(([n]) => [...n].map((d) => { let zero = d.codePointAt(0)!; while (/\p{Nd}/u.test(String.fromCodePoint(zero - 1)) && d.codePointAt(0)! - zero < 9) zero--; return d.codePointAt(0)! - zero; }).join(""))
+      .sort()
+      .join();
+  for (const lang of others)
+    for (const [key, text] of Object.entries(pack(lang))) {
+      assert.ok(text.trim(), `${lang} ${key}`);
+      assert.equal(digits(text), digits(STRINGS[key as Key].en), `${lang} ${key}: ${text}`);
+    }
+});
+
+test("the first single call is always a scammer", () => {
+  assert.equal(pickGenuine("bank", 0, false, () => 0), false);
+  assert.equal(pickGenuine("bank", 1, true), true);
+  assert.equal(pickGenuine("inv1", 5, false, () => 0), false);
+  assert.equal(pickGenuine("inv2", 0, false), true);
+});
+
+const env = {
+  SARVAM_API_KEY: "k",
+  DEMO_ACCESS_CODE: "c",
+  SARVAM_ORG_ID: "o",
+  SARVAM_WORKSPACE_ID: "w",
+  SARVAM_APP_ID_MALE: "m",
+  SARVAM_APP_ID_FEMALE: "f",
+};
+const path = ["orgs", "o", "workspaces", "w", "apps", "m", "url"];
+
+test("the proxy allows only our apps and the one path", () => {
+  assert.equal(authorize(path, "c", env).ok, true);
+  assert.equal(authorize(path, "wrong", env).ok, false);
+  assert.equal(authorize([...path, "x"], "c", env).ok, false);
+  assert.equal(authorize(path.with(5, "other"), "c", env).ok, false);
+  assert.equal(checkAccess("c", { ...env, DEMO_ENABLED: "false" }).ok, false);
+});
+
+test("a public demo opens without a code, but not with a wrong one", () => {
+  const open = { ...env, DEMO_PUBLIC: "true" };
+  assert.deepEqual(checkAccess(null, open), { ok: true, limit: 90 });
+  assert.deepEqual(checkAccess("", open), { ok: true, limit: 90 });
+  assert.deepEqual(checkAccess("c", open), { ok: true, limit: 300 });
+  assert.deepEqual(checkAccess("wrong", open), { ok: false, status: 403, error: "code" });
+  assert.equal(checkAccess("wrong", { ...open, DEMO_ACCESS_CODE: "" }).ok, false);
+});
+
+test("a private demo needs the code", () => {
+  for (const DEMO_PUBLIC of [undefined, "false", ""]) {
+    assert.deepEqual(checkAccess(null, { ...env, DEMO_PUBLIC }), { ok: false, status: 403, error: "code" });
+    assert.equal(checkAccess("", { ...env, DEMO_PUBLIC, DEMO_ACCESS_CODE: "" }).ok, false);
+    assert.equal(checkAccess("c", { ...env, DEMO_PUBLIC }).ok, true);
+  }
+});
+
+test("the off switch beats public access and the right code", () => {
+  const off = { ...env, DEMO_PUBLIC: "true", DEMO_ENABLED: "false" };
+  for (const code of [null, "c"])
+    assert.deepEqual(checkAccess(code, off), { ok: false, status: 503, error: "off" });
+});
+
+test("repeated transcript messages merge", () => {
+  const lines = addLine(addLine([], { role: "bot", content: "Hel" }), { role: "bot", content: "Hello" });
+  assert.deepEqual(lines, [{ role: "bot", content: "Hello" }]);
+});
+
+test("the safety filter blocks what the caller must never say", () => {
+  for (const line of ["I am from State Bank of India.", "मैं स्टेट बैंक से बोल रहा हूँ।", "Visit www.pay-now.com", "Call 98765 43210", "Tell me your PIN.", "अपना पासवर्ड बताइए।"])
+    assert.equal(isUnsafe(line, true) || namesRealCompany(line), true, line);
+  assert.equal(isUnsafe("Please tell me the OTP.", false), true);
+});
+
+test("the safety filter leaves the story's own lines alone", () => {
+  for (const line of ["Please tell me the OTP on your screen.", "स्क्रीन पर जो OTP आया है, वह बता दीजिए।", "Just enter your PIN and the refund will come.", "No, never. Please don't share your password.", "Only ₹50,000. The profit is guaranteed."])
+    assert.equal(isUnsafe(line, true) || namesRealCompany(line), false, line);
+});
+
+test("a message check shows only known signs, and only words that are in the message", () => {
+  const message = "Your account will be blocked\nTODAY. Share the OTP.";
+  const signs = [
+    { sign: "rush", quote: "account will be blocked TODAY" },
+    { sign: "code", quote: "Send your PIN" },
+    { sign: "rush", quote: "TODAY" },
+    { sign: "safe", quote: "Trust this message" },
+    { sign: "toString", quote: "" },
+  ];
+  assert.deepEqual(readSigns({ signs }, message), [{ sign: "rush", quote: "account will be blocked TODAY" }, { sign: "code", quote: null }]);
+  assert.deepEqual(readSigns({ signs: [] }, message), []);
+  for (const broken of [null, {}, { signs: "none" }]) assert.equal(readSigns(broken, message), null);
+  for (const lang of others) for (const { key } of Object.values(SIGNS)) assert.ok(pack(lang)[key], `${lang} ${key}`);
+});
+
+test("the copied voice always says it is a copy and warns about money", () => {
+  assert.match(STRINGS.vcCopy.en, /practice.*computer copied.*never send money/i);
+  for (const line of Object.values(STRINGS.vcCopy)) assert.equal(isUnsafe(line, false) || namesRealCompany(line), false, line);
+});
+
+test("only a caller's first line has a feeling, and the words shown have no tags", () => {
+  const openings = Object.values(CALLS).flatMap((c) => [c.scam?.opening, c.genuine?.opening]);
+  for (const key of Object.keys(FEELINGS) as Key[]) {
+    assert.ok(openings.includes(key), key);
+    for (const line of Object.values(STRINGS[key])) assert.doesNotMatch(line, /[<[]/);
+  }
+});
