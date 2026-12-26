@@ -206,6 +206,12 @@ export const CALLS: Record<CallId, CallSpec> = {
   },
 };
 
+/**
+ * How Bulbul v4 Pro performs a first line. Set by the line, never by whether the caller is genuine,
+ * so the voice cannot give the answer away.
+ */
+export const FEELINGS: Partial<Record<Key, "<happy>" | "<fear>">> = { y1: "<fear>", i1: "<happy>", j1: "<happy>" };
+
 export const ADVICE_KEYS: Key[] = ["abank", "apay", "aref", "adel", "adels", "ai1", "ai3", "ai7"];
 export const isCallId = (value: unknown): value is CallId => CALL_IDS.includes(value as CallId);
 

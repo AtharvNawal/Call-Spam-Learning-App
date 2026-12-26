@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CALLS, pickGenuine } from "../lib/calls.ts";
+import { CALLS, FEELINGS, pickGenuine } from "../lib/calls.ts";
 import { mentions, saidOtp } from "../lib/detect.ts";
 import { isUnsafe, namesRealCompany } from "../lib/safety.ts";
 import { authorize, checkAccess } from "../lib/proxy.ts";
@@ -224,4 +224,12 @@ test("a message check shows only known signs, and only words that are in the mes
 test("the copied voice always says it is a copy and warns about money", () => {
   assert.match(STRINGS.vcCopy.en, /practice.*computer copied.*never send money/i);
   for (const line of Object.values(STRINGS.vcCopy)) assert.equal(isUnsafe(line, false) || namesRealCompany(line), false, line);
+});
+
+test("only a caller's first line has a feeling, and the words shown have no tags", () => {
+  const openings = Object.values(CALLS).flatMap((c) => [c.scam?.opening, c.genuine?.opening]);
+  for (const key of Object.keys(FEELINGS) as Key[]) {
+    assert.ok(openings.includes(key), key);
+    for (const line of Object.values(STRINGS[key])) assert.doesNotMatch(line, /[<[]/);
+  }
 });
