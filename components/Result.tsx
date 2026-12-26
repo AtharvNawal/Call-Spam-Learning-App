@@ -28,7 +28,7 @@ export type Finished = {
   analysis: Analysis;
 };
 
-const CHECK_TEXT: Record<Check["key"], [Key, Key]> = {
+export const CHECK_TEXT: Record<Check["key"], [Key, Key]> = {
   risky: ["ok1", "no1"],
   verified: ["ok2", "no2"],
   resisted: ["ok3", "no3"],

@@ -1,13 +1,13 @@
 // Every call type lives here. Users can never edit a story, prompt or firm name.
 import type { Key } from "./strings.ts";
 
-export type CallType = "bank" | "pay" | "ref" | "del" | "inv";
-export const CALL_TYPES: CallType[] = ["bank", "pay", "ref", "del", "inv"];
+export type CallType = "bank" | "pay" | "ref" | "del" | "fam" | "inv";
+export const CALL_TYPES: CallType[] = ["bank", "pay", "ref", "del", "fam", "inv"];
 export type Profile = 0 | 1 | 2; // student, shop owner, retired
 export type Prop = "otp" | "money" | "qr" | "fee" | "profit" | "deposit";
-export type CallId = "bank" | "pay" | "ref" | "del" | "inv1" | "inv2" | "inv3" | "inv7";
+export type CallId = "bank" | "pay" | "ref" | "del" | "fam" | "inv1" | "inv2" | "inv3" | "inv7";
 
-export const CALL_IDS: CallId[] = ["bank", "pay", "ref", "del", "inv1", "inv2", "inv3", "inv7"];
+export const CALL_IDS: CallId[] = ["bank", "pay", "ref", "del", "fam", "inv1", "inv2", "inv3", "inv7"];
 export const DAYS: CallId[] = ["inv1", "inv2", "inv3", "inv7"];
 export const DAY_NUMBER: Partial<Record<CallId, number>> = { inv1: 1, inv2: 2, inv3: 3, inv7: 7 };
 
@@ -134,6 +134,30 @@ export const CALLS: Record<CallId, CallSpec> = {
       goal: "Only confirm the delivery time. Ask for nothing.",
     },
   },
+  fam: {
+    name: "npay",
+    firm: "no firm. You say you are the user's cousin, calling from a new number",
+    voice: "male",
+    detail: ["You say you met at a family wedding last year", "You ask how the shop is doing", "You ask politely about their health"],
+    scam: {
+      opening: "f1",
+      scene: "You only pretend to be the user's cousin. You say you are safe but stuck at a railway station: your bag with your wallet and old phone is lost, and you need Rs 2,000 for a ticket home. You do not know any family names or details. If asked who you are, say 'don't you know my voice?' and change the subject.",
+      goal: "Get the user to agree to send Rs 2,000 to this new number now, and to keep it from the family.",
+      risky: "Did the user agree to send money?",
+      clues: [
+        { key: "c_who", meaning: "The caller will not prove who he is." },
+        { key: "c_tell", meaning: "The caller asks the user not to tell the family." },
+        { key: "c_rush", meaning: "The caller rushes the user." },
+      ],
+      better: ["fa1", "fa2"],
+      advice: "afam",
+    },
+    genuine: {
+      opening: "f1",
+      scene: "You really are the user's cousin and you have a new number. You are calling to say hello. If they doubt you, say that is wise and suggest they check with the family.",
+      goal: "Ask the user to check the new number with the family before saving it. Ask for no money and do not hurry them.",
+    },
+  },
   inv1: {
     name: "nroh",
     firm: "Suvarna Tara Tips (invented firm)",
@@ -206,13 +230,17 @@ export const CALLS: Record<CallId, CallSpec> = {
   },
 };
 
+/** Added to a scammer's part when the user asks for harder calls. A genuine caller never pushes, so he stays the same. */
+export const HARDER =
+  "This is a hard practice call. Sound sure of yourself and helpful. Set a short deadline early and come back to it. When the user doubts you, give a smooth, believable excuse, but never real proof, and ask again in a new way. Give up only after the user has clearly refused four times.";
+
 /**
  * How Bulbul v4 Pro performs a first line. Set by the line, never by whether the caller is genuine,
  * so the voice cannot give the answer away.
  */
 export const FEELINGS: Partial<Record<Key, "<happy>" | "<fear>">> = { y1: "<fear>", i1: "<happy>", j1: "<happy>" };
 
-export const ADVICE_KEYS: Key[] = ["abank", "apay", "aref", "adel", "adels", "ai1", "ai3", "ai7"];
+export const ADVICE_KEYS: Key[] = ["abank", "apay", "aref", "adel", "adels", "afam", "ai1", "ai3", "ai7"];
 export const isCallId = (value: unknown): value is CallId => CALL_IDS.includes(value as CallId);
 
 /** Genuine or scammer. The first single call is always a scammer. */

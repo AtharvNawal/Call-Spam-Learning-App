@@ -81,6 +81,20 @@ const extra = {
   tlS: { en: "Say what happened. We’ll write it as a message.", hi: "बताइए क्या हुआ। हम उसे मैसेज में लिख देंगे।", mr: "काय झाले ते सांगा. आम्ही ते मेसेजमध्ये लिहू." },
   tlWait: { en: "Writing…", hi: "लिख रहे हैं…", mr: "लिहीत आहोत…" },
   tlSend: { en: "Send this message", hi: "यह मैसेज भेजिए", mr: "हा मेसेज पाठवा" },
+  fam: { en: "Family", hi: "परिवार", mr: "कुटुंब" },
+  famS: { en: "From a relative", hi: "रिश्तेदार की कॉल", mr: "नातेवाईकाचा कॉल" },
+  f1: { en: "Hello, it’s me, your cousin. This is my new number.", hi: "हैलो, मैं आपका भाई बोल रहा हूँ। यह मेरा नया नंबर है।", mr: "हॅलो, मी तुमचा भाऊ बोलतोय. हा माझा नवीन नंबर आहे." },
+  c_who: { en: "He won’t prove who he is", hi: "वह साबित नहीं कर रहा कि वह कौन है", mr: "तो कोण आहे हे सिद्ध करत नाही" },
+  c_tell: { en: "He says not to tell the family", hi: "वह परिवार को न बताने के लिए कहता है", mr: "तो कुटुंबाला सांगू नका असे म्हणतो" },
+  fa1: { en: "I’ll call you on your old number.", hi: "मैं आपके पुराने नंबर पर कॉल करके पूछूँगा।", mr: "मी तुमच्या जुन्या नंबरवर कॉल करून विचारतो." },
+  fa2: { en: "First let me ask the family.", hi: "पहले मैं परिवार से पूछता हूँ।", mr: "आधी मी कुटुंबाला विचारतो." },
+  afam: { en: "Call your relative on the number you already have. A voice can be copied.", hi: "रिश्तेदार को उसी नंबर पर कॉल कीजिए जो आपके पास पहले से है। आवाज़ की नकल हो सकती है।", mr: "नातेवाईकाला तुमच्याकडे आधीपासून असलेल्या नंबरवर कॉल करा. आवाजाची नक्कल होऊ शकते." },
+  hard: { en: "Harder calls", hi: "मुश्किल कॉल", mr: "अवघड कॉल" },
+  hardS: { en: "Scammers push you more", hi: "ठग ज़्यादा दबाव डालेंगे", mr: "फसवणूक करणारे जास्त दबाव टाकतील" },
+  nextUp: { en: "Practise next", hi: "अब इसका अभ्यास कीजिए", mr: "आता याचा सराव करा" },
+  lastS: { en: "Last score", hi: "पिछला स्कोर", mr: "मागचा स्कोअर" },
+  scSaved: { en: "Your scores are saved only in this browser.", hi: "आपके स्कोर सिर्फ़ इसी ब्राउज़र में सेव हैं।", mr: "तुमचे स्कोअर फक्त या ब्राउझरमध्ये सेव्ह आहेत." },
+  scClear: { en: "Clear my scores", hi: "मेरे स्कोर मिटाएँ", mr: "माझे स्कोअर पुसा" },
 } satisfies Record<string, Entry>;
 
 export const STRINGS = { ...base, ...extra };
