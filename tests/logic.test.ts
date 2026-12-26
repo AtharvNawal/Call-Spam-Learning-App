@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { CALL_TYPES, CALLS, FEELINGS, pickGenuine } from "../lib/calls.ts";
 import { mentions, saidOtp } from "../lib/detect.ts";
 import { isUnsafe, namesRealCompany } from "../lib/safety.ts";
+import { coachMessage, readAdvice } from "../lib/coach.ts";
 import { lastScore, practiseNext, readPast } from "../lib/progress.ts";
 import { authorize, checkAccess } from "../lib/proxy.ts";
 import { pickQuote, scoreScam, withoutSpeech } from "../lib/scoring.ts";
@@ -254,4 +255,21 @@ test("saved scores that are broken are ignored, and nothing said is kept", () =>
 test("the family caller starts the same way, genuine or not", () => {
   assert.equal(CALLS.fam.scam!.opening, CALLS.fam.genuine!.opening);
   assert.doesNotMatch(CALLS.fam.genuine!.scene + CALLS.fam.genuine!.goal, /Rs|ticket|send/);
+});
+
+test("the coach is told scores only, and unsafe advice is never shown", () => {
+  const told = coachMessage([{ type: "fam", score: 3, missed: "resisted" }], true);
+  assert.match(told, /Family call: 3 out of 10\. What went wrong: they gave in/);
+  assert.match(told, /- Bank call: .*\(not tried yet\)/);
+  assert.match(told, /Harder calls are on/);
+  assert.match(told, /the app suggests: Family call/);
+  const say = (good: string, work: string) => readAdvice(`Here: ${JSON.stringify({ good, work })}`);
+  assert.deepEqual(say("You stayed calm.", "Take your time when a caller hurries you."), {
+    good: "You stayed calm.", work: "Take your time when a caller hurries you.",
+  });
+  assert.equal(say("Good.", "Do not share a code until you verify the caller."), null);
+  assert.equal(say("Good.", "Tell the caller your PIN."), null);
+  assert.equal(say("Good.", "Ask if they are from Paytm."), null);
+  assert.equal(say("", "Take your time."), null);
+  assert.equal(readAdvice("sorry"), null);
 });

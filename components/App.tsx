@@ -16,6 +16,7 @@ import { Replay } from "./Replay";
 import { CHECK_TEXT, Result, type Analysis, type Finished } from "./Result";
 import { Timeline } from "./Timeline";
 import { CheckMessage, CopyVoice } from "./Tools";
+import { Coach } from "./Coach";
 import { Icon, Screen, VoiceLine, WideLine } from "./ui";
 
 const MAX_SECONDS = process.env.NODE_ENV === "production" ? 110 : 55; // billed by the whole minute
@@ -28,6 +29,7 @@ type View =
   | { name: "menu" }
   | { name: "message" }
   | { name: "voice" }
+  | { name: "coach" }
   | { name: "day"; step: number }
   | { name: "ring" }
   | { name: "declined" }
@@ -206,6 +208,7 @@ export function App() {
         return setView({ name: "profile" });
       case "message":
       case "voice":
+      case "coach":
         return setView({ name: "menu" });
       case "day": {
         const earlier = story.find((c) => c.callId === DAYS[view.step - 1]);
@@ -450,6 +453,13 @@ export function App() {
                 <span className="flip"><Icon name="chev" /></span>
               </button>
             )}
+            {past.length > 0 && (
+              <button className="row coach" onClick={() => setView({ name: "coach" })}>
+                <Icon name="ok" />
+                <span><b>{t("coT")}</b><small>{t("coS")}</small></span>
+                <span className="flip"><Icon name="chev" /></span>
+              </button>
+            )}
             {CALL_TYPES.map((type) => (
               <button key={type} className={type === "inv" ? "row story" : type === "fam" ? "row type fam" : "row type"} onClick={() => choose(type)}>
                 <Icon name={type} />
@@ -482,6 +492,8 @@ export function App() {
         return <CheckMessage lang={lang} code={code} onBack={back} />;
       case "voice":
         return <CopyVoice lang={lang} code={code} onBack={back} />;
+      case "coach":
+        return <Coach lang={lang} code={code} past={past} hard={hard} onPractise={choose} onHarder={() => { setHard(true); setView({ name: "menu" }); }} onBack={back} />;
       case "day":
         return (
           <Screen

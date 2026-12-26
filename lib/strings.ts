@@ -94,6 +94,13 @@ const extra = {
   nextUp: { en: "Practise next", hi: "अब इसका अभ्यास कीजिए", mr: "आता याचा सराव करा" },
   lastS: { en: "Last score", hi: "पिछला स्कोर", mr: "मागचा स्कोअर" },
   scSaved: { en: "Your scores are saved only in this browser.", hi: "आपके स्कोर सिर्फ़ इसी ब्राउज़र में सेव हैं।", mr: "तुमचे स्कोअर फक्त या ब्राउझरमध्ये सेव्ह आहेत." },
+  coT: { en: "Ask your coach", hi: "अपने कोच से पूछिए", mr: "तुमच्या कोचला विचारा" },
+  coS: { en: "Advice based on your scores", hi: "आपके स्कोर के आधार पर सलाह", mr: "तुमच्या स्कोअरवरून सल्ला" },
+  coLead: { en: "An AI coach looks at your scores and tells you what to practise.", hi: "एक AI कोच आपके स्कोर देखकर बताता है कि किसका अभ्यास करना है।", mr: "एक AI कोच तुमचे स्कोअर पाहून कशाचा सराव करायचा ते सांगतो." },
+  coSent: { en: "Only your scores are sent, never what you said.", hi: "सिर्फ़ आपके स्कोर भेजे जाते हैं, आपकी कही बातें कभी नहीं।", mr: "फक्त तुमचे स्कोअर पाठवले जातात, तुम्ही बोललेले कधीच नाही." },
+  coWait: { en: "Looking at your scores…", hi: "आपके स्कोर देख रहे हैं…", mr: "तुमचे स्कोअर पाहत आहोत…" },
+  coGood: { en: "Going well", hi: "क्या अच्छा चल रहा है", mr: "काय चांगले चालले आहे" },
+  coWork: { en: "Work on this", hi: "इस पर ध्यान दीजिए", mr: "याकडे लक्ष द्या" },
   scClear: { en: "Clear my scores", hi: "मेरे स्कोर मिटाएँ", mr: "माझे स्कोअर पुसा" },
 } satisfies Record<string, Entry>;
 
