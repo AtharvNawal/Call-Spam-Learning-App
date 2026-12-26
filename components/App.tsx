@@ -71,6 +71,7 @@ function interruptedCall(): Ongoing | null {
 export function App() {
   const [view, setView] = useState<View>({ name: "start" });
   const [lang, setLang] = useState<Lang>("en");
+  const [switched, setSwitched] = useState<Lang | null>(null); // the language picked on the menu
   const [profile, setProfile] = useState<Profile>(0);
   const [code, setCode] = useState("");
   const [codeError, setCodeError] = useState<Key | null>(null);
@@ -414,8 +415,18 @@ export function App() {
             <span className="flip"><Icon name="chev" /></span>
           </button>
           <div className="sp" />
+          {/* The profile screen says this too, but a language picked here skips it */}
+          {switched === lang && LANGUAGES[lang].voice !== "own" && <p className="warn">{t(LANGUAGES[lang].voice === "near" ? "nearNote" : "textNote")}</p>}
+          {switched === lang && !isCore(lang) && <p className="warn">{t("mtNote")}</p>}
           <div className="foot">
-            <button className="link" onClick={() => setView({ name: "language" })}>{t("chl")}</button>
+            <label className="link pick">
+              <Icon name="globe" />
+              <span>{LANGUAGES[lang].name}</span>
+              <Icon name="down" />
+              <select aria-label={t("chl")} value={lang} onChange={(e) => { const value = e.target.value as Lang; void speakIn(value).then(() => setSwitched(value)); }}>
+                {LANGS.map((l) => <option key={l} value={l} lang={l}>{LANGUAGES[l].name}</option>)}
+              </select>
+            </label>
             <a className="link" href={`${LANDING_PAGE}/#${lang}`}>{t("about")}</a>
           </div>
         </Screen>
