@@ -44,20 +44,56 @@ export function Practice({ lang }: { lang: Lang }) {
   return <div className="pr">{tr(lang, "practice")}</div>;
 }
 
-export function Screen({ lang, call, children, hidden, onBack }: { lang: Lang; call?: boolean; hidden?: boolean; onBack?: () => void; children: ReactNode }) {
+type ScreenProps = {
+  lang: Lang;
+  /** How the parts sit on a wide window. On a phone they stack in this order and look the same in every layout. */
+  layout: "split" | "centred" | "band";
+  /** Names one screen, for its own sizes in globals.css. */
+  name?: string;
+  call?: boolean;
+  hidden?: boolean;
+  onBack?: () => void;
+  /** Split: the teal panel. Band: the teal header. */
+  side?: ReactNode;
+  /** Split: words at the foot of the teal panel that a phone shows before the content. */
+  note?: ReactNode;
+  children?: ReactNode;
+  /** Split: controls at the foot of the teal panel that a phone shows after the content. */
+  tail?: ReactNode;
+  /** The bar along the bottom. */
+  bar?: ReactNode;
+};
+
+export function Screen({ lang, layout, name = "", call, hidden, onBack, side, note, children, tail, bar }: ScreenProps) {
   return (
-    <main className={`s${call ? " call" : ""}${hidden ? " hide" : ""}`} lang={lang} dir={LANGUAGES[lang].rtl ? "rtl" : undefined}>
+    <main className={`s ${layout} ${name}${call ? " call" : ""}${hidden ? " hide" : ""}`} lang={lang} dir={LANGUAGES[lang].rtl ? "rtl" : undefined}>
       {call && (
         <div className="sky">
           <i />
           <i />
         </div>
       )}
-      <Practice lang={lang} />
-      {onBack && <button className="bk" onClick={onBack}><span className="flip"><Icon name="back" /></span>{tr(lang, "goBack")}</button>}
-      {children}
+      <div className="side">
+        <div className="head">
+          <Practice lang={lang} />
+          {onBack && <button className="bk" onClick={onBack}><span className="flip"><Icon name="back" /></span>{tr(lang, "goBack")}</button>}
+        </div>
+        {side}
+      </div>
+      {note && <div className="tail">{note}</div>}
+      <div className="body">{children}</div>
+      {tail && <div className="tail">{tail}</div>}
+      {bar && <div className="bar">{bar}</div>}
     </main>
   );
+}
+
+/** The window has room for the teal panels. Matches the 700px rules in globals.css. */
+export const wide = () => typeof matchMedia === "function" && matchMedia("(min-width:700px)").matches;
+
+/** The voice line beside the words on a wide window. A phone does not show it. */
+export function WideLine({ warm }: { warm?: boolean }) {
+  return <VoiceLine className="voice wide" lines={14} get={() => ({ a: 0.7, c: warm ? "#ffb7a5" : "#bfeef0" })} />;
 }
 
 /** The moving voice line. `get` returns how loud it is now (0 to 1) and its colour. */
@@ -75,18 +111,20 @@ export function VoiceLine({ get, className = "voice", lines = 11 }: { get: () =>
     let t = 0;
     let frame = 0;
     const draw = () => {
+      if (!still) frame = requestAnimationFrame(draw);
+      if (!canvas.clientWidth) return; // hidden at this window size
       const ratio = Math.min(devicePixelRatio || 1, 2);
       const w = canvas.clientWidth;
       const h = canvas.clientHeight;
-      if (canvas.width !== w * ratio) {
-        canvas.width = w * ratio;
-        canvas.height = h * ratio;
+      if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) {
+        canvas.width = Math.round(w * ratio);
+        canvas.height = Math.round(h * ratio);
       }
       x.setTransform(ratio, 0, 0, ratio, 0, 0);
       x.clearRect(0, 0, w, h);
       const { a, c } = source.current();
-      amp += (a - amp) * 0.08;
-      t += 0.045;
+      amp = still ? 0.5 + (a - 0.5) * 0.08 : amp + (a - amp) * 0.08;
+      t = still ? 0.045 : t + 0.045;
       for (let k = 0; k < lines; k++) {
         x.beginPath();
         for (let i = 0; i <= w; i += 4) {
@@ -100,10 +138,15 @@ export function VoiceLine({ get, className = "voice", lines = 11 }: { get: () =>
         x.lineWidth = 1.3;
         x.stroke();
       }
-      if (!still) frame = requestAnimationFrame(draw);
     };
     draw();
-    return () => cancelAnimationFrame(frame);
+    // Without motion nothing else draws it again at its new size
+    const resized = still ? new ResizeObserver(draw) : null;
+    resized?.observe(canvas);
+    return () => {
+      cancelAnimationFrame(frame);
+      resized?.disconnect();
+    };
   }, [lines]);
   return <canvas ref={ref} className={className} aria-hidden="true" />;
 }

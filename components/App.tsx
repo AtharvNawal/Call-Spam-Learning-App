@@ -16,7 +16,7 @@ import { Replay } from "./Replay";
 import { Result, type Analysis, type Finished } from "./Result";
 import { Timeline } from "./Timeline";
 import { CheckMessage, CopyVoice } from "./Tools";
-import { Icon, Screen, VoiceLine } from "./ui";
+import { Icon, Screen, VoiceLine, wide, WideLine } from "./ui";
 
 const MAX_SECONDS = process.env.NODE_ENV === "production" ? 110 : 55; // billed by the whole minute
 const DAILY_LIMIT = 12;
@@ -149,6 +149,11 @@ export function App() {
   useEffect(() => {
     if (!["call", "start", "code"].includes(view.name)) noteCall(null);
   }, [view.name]);
+
+  // One element serves screen after screen, so start each at its top
+  useEffect(() => {
+    document.querySelector("main")?.scrollTo(0, 0);
+  }, [view]);
 
   // Ring until answered
   useEffect(() => {
@@ -332,8 +337,9 @@ export function App() {
   switch (view.name) {
     case "start":
       return (
-        <Screen lang={lang}>
+        <Screen lang={lang} layout="centred">
           <div className="sp" />
+          <WideLine />
           <h2 role="status">{t(codeError ?? "thinking")}</h2>
           <div className="sp" />
           {codeError && <button className="go" onClick={() => void unlock(linked.current.code)}>{t("tryAgain")}</button>}
@@ -341,8 +347,9 @@ export function App() {
       );
     case "code":
       return (
-        <Screen lang={lang}>
+        <Screen lang={lang} layout="centred">
           <div className="sp" />
+          <WideLine />
           <h2>{t("codeAsk")}</h2>
           <form
             onSubmit={(e) => {
@@ -359,11 +366,19 @@ export function App() {
       );
     case "language":
       return (
-        <Screen lang={lang}>
-          <div className="hero"><VoiceLine className="fill" lines={16} get={() => ({ a: 0.95, c: "#1f7680" })} /></div>
-          <h2>{t("title")}</h2>
-          <p className="lead">{t("lead")}</p>
-          <p className="warn" style={{ marginTop: 14 }}><b>{t("warn")}</b> {t("nosave")}</p>
+        <Screen
+          lang={lang}
+          layout="split"
+          name="language"
+          side={
+            <>
+              <div className="hero"><VoiceLine className="fill" lines={16} get={() => ({ a: 0.95, c: wide() ? "#bfeef0" : "#1f7680" })} /></div>
+              <h2>{t("title")}</h2>
+              <p className="lead">{t("lead")}</p>
+            </>
+          }
+        >
+          <p className="warn"><b>{t("warn")}</b> {t("nosave")}</p>
           <div className="sp" />
           <div className="langs">
             {LANGS.map((l) => (
@@ -377,9 +392,30 @@ export function App() {
       );
     case "profile":
       return (
-        <Screen lang={lang} onBack={back}>
-          <h2 style={{ marginTop: 28 }}>{t("who")}</h2>
-          <p className="lead" style={{ marginBottom: 14 }}>{t("whoS")}</p>
+        <Screen
+          lang={lang}
+          layout="split"
+          name="profile"
+          onBack={back}
+          side={
+            <>
+              <h2>{t("who")}</h2>
+              <p className="lead">{t("whoS")}</p>
+              <WideLine />
+            </>
+          }
+          tail={
+            <>
+              {LANGUAGES[lang].voice !== "own" && <p className="warn">{t(LANGUAGES[lang].voice === "near" ? "nearNote" : "textNote")}</p>}
+              {!isCore(lang) && <p className="warn">{t("mtNote")}</p>}
+              <p className="warn"><b>{t("warn")}</b></p>
+              <div className="foot">
+                {/* The notes above follow the language, so the menu need not repeat them */}
+                <LanguagePicker lang={lang} onPick={(value) => void speakIn(value).then(() => setSwitched(null))} />
+              </div>
+            </>
+          }
+        >
           {(["school", "shop", "chair"] as const).map((icon, i) => (
             <button key={icon} className="row" onClick={() => chooseProfile(i as Profile)}>
               <Icon name={icon} />
@@ -388,23 +424,39 @@ export function App() {
             </button>
           ))}
           <div className="sp" />
-          {LANGUAGES[lang].voice !== "own" && <p className="warn">{t(LANGUAGES[lang].voice === "near" ? "nearNote" : "textNote")}</p>}
-          {!isCore(lang) && <p className="warn">{t("mtNote")}</p>}
-          <p className="warn"><b>{t("warn")}</b></p>
-          <div className="foot">
-            {/* The notes above follow the language, so the menu need not repeat them */}
-            <LanguagePicker lang={lang} onPick={(value) => void speakIn(value).then(() => setSwitched(null))} />
-          </div>
         </Screen>
       );
     case "menu":
       return (
-        <Screen lang={lang} onBack={back}>
-          <h2 style={{ margin: "28px 0 10px" }}>{t("menu")}</h2>
+        <Screen
+          lang={lang}
+          layout="split"
+          name="menu"
+          onBack={back}
+          side={
+            <>
+              <h2>{t("menu")}</h2>
+              <WideLine />
+              <p className="lead wide">{t("warn")}</p>
+            </>
+          }
+          tail={
+            <>
+              {/* The profile screen says this too, but a language picked here skips it */}
+              {switched === lang && LANGUAGES[lang].voice !== "own" && <p className="warn">{t(LANGUAGES[lang].voice === "near" ? "nearNote" : "textNote")}</p>}
+              {switched === lang && !isCore(lang) && <p className="warn">{t("mtNote")}</p>}
+              <div className="foot">
+                <LanguagePicker lang={lang} onPick={(value) => void speakIn(value).then(() => setSwitched(value))} />
+                <a className="link" href={`${LANDING_PAGE}/#${lang}`}>{t("about")}</a>
+              </div>
+            </>
+          }
+        >
           {CALL_TYPES.map((type) => (
-            <button key={type} className="row" onClick={() => choose(type)}>
+            <button key={type} className={type === "inv" ? "row story" : "row type"} onClick={() => choose(type)}>
               <Icon name={type} />
               <span><b>{t(type)}</b><small>{t(`${type}S` as Key)}</small></span>
+              {type === "inv" && <span className="chips wide">{DAYS.map((id) => <i key={id}>{t("day")} {DAY_NUMBER[id]}</i>)}</span>}
               <span className="flip"><Icon name="chev" /></span>
             </button>
           ))}
@@ -420,13 +472,6 @@ export function App() {
             <span className="flip"><Icon name="chev" /></span>
           </button>
           <div className="sp" />
-          {/* The profile screen says this too, but a language picked here skips it */}
-          {switched === lang && LANGUAGES[lang].voice !== "own" && <p className="warn">{t(LANGUAGES[lang].voice === "near" ? "nearNote" : "textNote")}</p>}
-          {switched === lang && !isCore(lang) && <p className="warn">{t("mtNote")}</p>}
-          <div className="foot">
-            <LanguagePicker lang={lang} onPick={(value) => void speakIn(value).then(() => setSwitched(value))} />
-            <a className="link" href={`${LANDING_PAGE}/#${lang}`}>{t("about")}</a>
-          </div>
         </Screen>
       );
     case "message":
@@ -435,14 +480,24 @@ export function App() {
       return <CopyVoice lang={lang} code={code} onBack={back} />;
     case "day":
       return (
-        <Screen lang={lang} onBack={back}>
+        <Screen
+          lang={lang}
+          layout="split"
+          name="day"
+          onBack={back}
+          side={
+            <>
+              <div className="sp" />
+              <h2 className="big">{t("day")} {DAY_NUMBER[DAYS[view.step]]}</h2>
+              <WideLine />
+            </>
+          }
+        >
           <div className="days">
             {DAYS.map((id, i) => (
               <span key={id} className={i === view.step ? "on" : i < view.step ? "dn" : ""}>{t("day")} {DAY_NUMBER[id]}</span>
             ))}
           </div>
-          <div className="sp" />
-          <h2 className="big">{t("day")} {DAY_NUMBER[DAYS[view.step]]}</h2>
           <p className="lead">{t((["d1t", "laterM", "later", "later"] as const)[view.step])}</p>
           <div className="sp" />
           <button className="go" onClick={() => ring(DAYS[view.step])}>{t("take")}</button>
@@ -450,7 +505,7 @@ export function App() {
       );
     case "ring":
       return (
-        <Screen lang={lang} call>
+        <Screen lang={lang} layout="centred" name="ring" call>
           <div className="who">
             <div className="face"><Icon name="user" /></div>
             <h2>{t(CALLS[current.callId].name)}</h2>
@@ -466,13 +521,16 @@ export function App() {
       );
     case "declined":
       return (
-        <Screen lang={lang}>
+        <Screen lang={lang} layout="centred">
           <div className="sp" />
+          <WideLine />
           <h2 role="status">{t("declined")}</h2>
           <p className="lead">{t("declinedS")}</p>
           <div className="sp" />
-          <button className="go" onClick={() => setView(inStory ? beforeCall() : { name: "ring" })}>{t("ringAgain")}</button>
-          <button className="link" onClick={() => setView({ name: "menu" })}>{t("otherCall")}</button>
+          <div className="acts">
+            <button className="go" onClick={() => setView(inStory ? beforeCall() : { name: "ring" })}>{t("ringAgain")}</button>
+            <button className="link" onClick={() => setView({ name: "menu" })}>{t("otherCall")}</button>
+          </div>
         </Screen>
       );
     case "call":
@@ -495,10 +553,10 @@ export function App() {
       );
     case "checking":
       return (
-        <Screen lang={lang} call>
+        <Screen lang={lang} layout="centred" name="checking" call>
           <div className="sp" />
           <VoiceLine className="voice tall" lines={14} get={() => ({ a: 0.7, c: "#bfeef0" })} />
-          <h2 role="status" style={{ textAlign: "center", marginTop: 26 }}>{t("chk1")}</h2>
+          <h2 role="status">{t("chk1")}</h2>
           <ul className="an">
             {(["chk2", "chk3", "chk4"] as const).map((k) => (<li key={k}><Icon name="ok" />{t(k)}</li>))}
           </ul>
@@ -539,16 +597,19 @@ export function App() {
         } as const
       )[view.problem] as [Key, Key | null];
       return (
-        <Screen lang={lang}>
+        <Screen lang={lang} layout="centred">
           <div className="sp" />
+          {view.problem === "mic" ? <span className="micoff wide"><Icon name="mic" /></span> : <WideLine />}
           <h2 role="alert">{t(title)}</h2>
           {how && <p className="lead">{t(how)}</p>}
-          {view.problem === "mic" && <p className="lead">{t("micStep1")}. {t("micStep2")}.</p>}
+          {view.problem === "mic" && <ol className="lead steps"><li>{t("micStep1")}</li> <li>{t("micStep2")}</li></ol>}
           <div className="sp" />
-          {view.problem !== "limit" && (
-            <button className="go" onClick={() => setView({ name: "ring" })}>{t(view.problem === "dropped" ? "callAgain" : "tryAgain")}</button>
-          )}
-          <button className="link" onClick={() => setView({ name: "menu" })}>{t("menu")}</button>
+          <div className="acts">
+            {view.problem !== "limit" && (
+              <button className="go" onClick={() => setView({ name: "ring" })}>{t(view.problem === "dropped" ? "callAgain" : "tryAgain")}</button>
+            )}
+            <button className="link" onClick={() => setView({ name: "menu" })}>{t("menu")}</button>
+          </div>
         </Screen>
       );
     }

@@ -85,7 +85,7 @@ export function LiveCall(p: Props) {
     if (stage === "closed") return null;
     switch (kind) {
       case "otp":
-        return (<>{header(t("msg"))}{t("otpT")}<strong className="otp">4821</strong>{t("otpN")}</>);
+        return (<>{header(t("msg"))}{t("otpT")}<strong className="otp">4821</strong><br className="wide" />{t("otpN")}</>);
       case "money":
         return stage === "first" ? (
           <>{header(t("msg"))}{t("sms")}
@@ -120,16 +120,33 @@ export function LiveCall(p: Props) {
   const content = showProp ? card(prop!) : showKyc ? <>{header(t("msg"))}{t("kyc")}</> : null;
 
   return (
-    <Screen lang={lang} call hidden={hideText}>
-      <div className="top">
-        <div>
-          <h2>{t(spec.name)}</h2>
-          <small><bdi dir="ltr">+91 00000 00000</bdi></small>
+    <Screen
+      lang={lang}
+      layout="split"
+      name="live"
+      call
+      hidden={hideText}
+      side={
+        <>
+          <div className="top">
+            <div>
+              <h2>{t(spec.name)}</h2>
+              <small><bdi dir="ltr">+91 00000 00000</bdi></small>
+            </div>
+            <time>{connecting ? t("connecting") : `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`}</time>
+          </div>
+          <VoiceLine get={() => ({ a: Math.max(0.08, p.level.current.value), c: p.level.current.user ? "#ffb7a5" : "#bfeef0" })} />
+          <p className="turn" role="status">{p.state && !connecting ? t(p.muted ? "mutedNow" : p.state) : ""}</p>
+        </>
+      }
+      tail={
+        <div className="keys">
+          <button onClick={p.onMute} aria-pressed={p.muted}><span><Icon name="mic" /></span>{t("mute")}</button>
+          <button className="no" onClick={p.onHangUp}><span><Icon name="tel" fill /></span>{t("hang")}</button>
+          <button disabled={LANGUAGES[lang].voice === "text"} onClick={() => setHideText(!hideText)} aria-pressed={!hideText}><span><Icon name="msg" /></span>{t(hideText ? "showText" : "hideText")}</button>
         </div>
-        <time>{connecting ? t("connecting") : `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`}</time>
-      </div>
-      <VoiceLine get={() => ({ a: Math.max(0.08, p.level.current.value), c: p.level.current.user ? "#ffb7a5" : "#bfeef0" })} />
-      <p className="turn" role="status">{p.state && !connecting ? t(p.muted ? "mutedNow" : p.state) : ""}</p>
+      }
+    >
       {content && <div className="card">{content}</div>}
       <div
         className="log"
@@ -148,11 +165,6 @@ export function LiveCall(p: Props) {
       </div>
       {/* Only finished lines are read out: all but the newest, which may still grow */}
       <div className="sr" aria-live="polite">{lines.at(-2)?.content}</div>
-      <div className="keys">
-        <button onClick={p.onMute} aria-pressed={p.muted}><span><Icon name="mic" /></span>{t("mute")}</button>
-        <button className="no" onClick={p.onHangUp}><span><Icon name="tel" fill /></span>{t("hang")}</button>
-        <button disabled={LANGUAGES[lang].voice === "text"} onClick={() => setHideText(!hideText)} aria-pressed={!hideText}><span><Icon name="msg" /></span>{t(hideText ? "showText" : "hideText")}</button>
-      </div>
     </Screen>
   );
 }

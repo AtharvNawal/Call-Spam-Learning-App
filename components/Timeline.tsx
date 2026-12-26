@@ -5,7 +5,7 @@ import { api } from "@/lib/api";
 import { DAY_NUMBER } from "@/lib/calls";
 import { tr, type Key, type Lang } from "@/lib/strings";
 import type { Finished } from "./Result";
-import { Screen } from "./ui";
+import { Icon, Screen, WideLine } from "./ui";
 
 type Item = { trick: string; quote: string | null; outcome: "resisted" | "wavered" | "accepted" };
 
@@ -31,7 +31,7 @@ export function Timeline({ lang, code, calls, onDone }: { lang: Lang; code: stri
       .catch(() => setItems(simple(lang, calls)));
   }, [lang, code, calls]);
 
-  if (!items) return <Screen lang={lang}><div className="sp" /><h2>{t("sayWait")}</h2><div className="sp" /></Screen>;
+  if (!items) return <Screen lang={lang} layout="centred"><div className="sp" /><WideLine /><h2>{t("sayWait")}</h2><div className="sp" /></Screen>;
 
   // A tap or the Prism check is firmer than the model's reading
   const rows = items.map((item, i) => {
@@ -41,15 +41,30 @@ export function Timeline({ lang, code, calls, onDone }: { lang: Lang; code: stri
   });
   const any = rows.some((r) => r.outcome !== "resisted");
   return (
-    <Screen lang={lang}>
-      <h2 style={{ margin: "28px 0 8px" }}>{t(any ? "where" : "nowhere")}</h2>
-      <p className="lead" style={{ marginBottom: 20 }}>{t("built")}</p>
+    <Screen
+      lang={lang}
+      layout="band"
+      name="timeline"
+      side={
+        <>
+          <h2>{t(any ? "where" : "nowhere")}</h2>
+          <p className="lead">{t("built")}</p>
+        </>
+      }
+      bar={
+        <>
+          <p className="help"><b>{t("rem")}</b> {t("help")} <a href="tel:1930">1930</a> <a href="https://cybercrime.gov.in" target="_blank" rel="noreferrer">{t("cyber")}</a></p>
+          <button className="go" onClick={onDone}>{t("again")}</button>
+        </>
+      }
+    >
       {rows.map((row, i) => (
         <div className="tl" key={i}>
           <b>{t("day")} {DAY_NUMBER[calls[i].callId]}</b>
           <div>
             <strong>{row.trick}</strong>
             <p className={row.outcome === "resisted" ? "" : "x"}>
+              <span className="wide"><Icon name={row.outcome === "resisted" ? "ok" : "bad"} /></span>
               {t(row.outcome === "resisted" ? "safe" : "went")}
               {row.quote && (<><br /><q>{row.quote}</q></>)}
             </p>
@@ -57,8 +72,6 @@ export function Timeline({ lang, code, calls, onDone }: { lang: Lang; code: stri
         </div>
       ))}
       <div className="sp" />
-      <p className="help"><b>{t("rem")}</b> {t("help")} <a href="tel:1930">1930</a> <a href="https://cybercrime.gov.in" target="_blank" rel="noreferrer">{t("cyber")}</a></p>
-      <button className="go" onClick={onDone}>{t("again")}</button>
     </Screen>
   );
 }
