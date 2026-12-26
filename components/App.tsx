@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
-import { CALL_TYPES, CALLS, DAY_NUMBER, DAYS, isCallId, pickGenuine, type CallId, type CallType, type Profile } from "@/lib/calls";
+import { CALL_TYPES, CALLS, DAY_NUMBER, DAYS, HARDER, isCallId, pickGenuine, type CallId, type CallType, type Profile } from "@/lib/calls";
+import { lastScore, loadPast, practiseNext, savePast, type Past } from "@/lib/progress";
 import type { VoiceIds } from "@/lib/proxy";
 import { sounds } from "@/lib/sound";
 import { depth } from "@/lib/steps";
@@ -12,7 +13,7 @@ import { useVoiceCall, type Problem } from "@/lib/useVoiceCall";
 import { WithLanguages } from "./LanguagePicker";
 import { LiveCall, type Taps } from "./LiveCall";
 import { Replay } from "./Replay";
-import { Result, type Analysis, type Finished } from "./Result";
+import { CHECK_TEXT, Result, type Analysis, type Finished } from "./Result";
 import { Timeline } from "./Timeline";
 import { CheckMessage, CopyVoice } from "./Tools";
 import { Icon, Screen, VoiceLine, WideLine } from "./ui";
@@ -81,6 +82,8 @@ export function App() {
   const [day, setDay] = useState(0);
   const [first, setFirst] = useState<{ score: number; call: Finished } | null>(null);
   const [linkedCall, setLinkedCall] = useState<CallType | null>(null);
+  const [hard, setHard] = useState(false);
+  const [past, setPast] = useState<Past[]>([]);
   const singles = useRef(0);
   const taps = useRef<Taps>({ risky: false, checked: false });
   const fixedOrder = useRef(false);
@@ -118,6 +121,7 @@ export function App() {
       const data = await api<{ ids: VoiceIds | null }>("config", value);
       setCode(value);
       setIds(data.ids);
+      setPast(loadPast());
       const cut = interruptedCall();
       if (!cut) return setView({ name: "profile" });
       // The page was reloaded during a call
@@ -294,6 +298,10 @@ export function App() {
     if (status === "scored" && analysis.score !== null) {
       const score = analysis.score;
       setFirst((old) => old ?? { score, call });
+      const type = callId.startsWith("inv") ? "inv" : (callId as CallType);
+      const kept = [...past, { type, score, missed: analysis.checks.find((c) => c.status === "missed")?.key ?? null }];
+      setPast(kept);
+      savePast(kept);
     }
     setView({ name: "result" });
   }
@@ -313,14 +321,14 @@ export function App() {
       voice: spec.voice,
       language,
       accessCode: code,
-      direct: { callId, genuine, lang, profile },
+      direct: { callId, genuine, lang, profile, hard },
       seconds: MAX_SECONDS,
       openingLine: t(version.opening),
       variables: {
         language,
         caller_name: tr("en", spec.name),
         firm: spec.firm,
-        scene: version.scene,
+        scene: hard && !genuine ? `${version.scene} ${HARDER}` : version.scene,
         goal: version.goal,
         clues: genuine ? "None. This is a genuine caller." : spec.scam!.clues.map((c) => c.meaning).join(" "),
         profile_detail: spec.detail[profile],
@@ -411,7 +419,9 @@ export function App() {
             <div className="sp" />
           </Screen>
         );
-      case "menu":
+      case "menu": {
+        const suggestion = practiseNext(past);
+        const up = suggestion === "hard" && hard ? null : suggestion; // already on
         return (
           <Screen
             lang={lang}
@@ -434,14 +444,24 @@ export function App() {
               </>
             }
           >
+            {up && (
+              <button className="row next" onClick={() => (up === "hard" ? setHard(true) : choose(up.type))}>
+                <span><small>{t("nextUp")}</small><b>{t(up === "hard" ? "hard" : up.type)}</b><small>{t(up === "hard" ? "hardS" : up.missed ? CHECK_TEXT[up.missed][1] : (`${up.type}S` as Key))}</small></span>
+                <span className="flip"><Icon name="chev" /></span>
+              </button>
+            )}
             {CALL_TYPES.map((type) => (
-              <button key={type} className={type === "inv" ? "row story" : "row type"} onClick={() => choose(type)}>
+              <button key={type} className={type === "inv" ? "row story" : type === "fam" ? "row type fam" : "row type"} onClick={() => choose(type)}>
                 <Icon name={type} />
-                <span><b>{t(type)}</b><small>{t(`${type}S` as Key)}</small></span>
+                <span><b>{t(type)}</b><small>{t(`${type}S` as Key)}</small>{lastScore(past, type) !== null && <em aria-label={`${t("lastS")}: ${lastScore(past, type)}/10`}>{lastScore(past, type)}/10</em>}</span>
                 {type === "inv" && <span className="chips wide">{DAYS.map((id) => <i key={id}>{t("day")} {DAY_NUMBER[id]}</i>)}</span>}
                 <span className="flip"><Icon name="chev" /></span>
               </button>
             ))}
+            <button className="row hard" role="switch" aria-checked={hard} onClick={() => setHard(!hard)}>
+              <span><b>{t("hard")}</b><small>{t("hardS")}</small></span>
+              <i />
+            </button>
             <b className="ckh">{t("toolsT")}</b>
             <button className="row" onClick={() => setView({ name: "message" })}>
               <Icon name="msg" />
@@ -453,9 +473,11 @@ export function App() {
               <span><b>{t("vcT")}</b><small>{t("vcS")}</small></span>
               <span className="flip"><Icon name="chev" /></span>
             </button>
+            {past.length > 0 && <p className="warn kept">{t("scSaved")} <button className="link" onClick={() => { setPast([]); savePast([]); }}>{t("scClear")}</button></p>}
             <div className="sp" />
           </Screen>
         );
+      }
       case "message":
         return <CheckMessage lang={lang} code={code} onBack={back} />;
       case "voice":
