@@ -26,9 +26,14 @@ export function Timeline({ lang, code, calls, onDone }: { lang: Lang; code: stri
   const [items, setItems] = useState<Item[] | null>(null);
 
   useEffect(() => {
+    let live = true; // picking another language asks again, and drops the answer on its way
     api<{ items: Item[] | null }>("timeline", code, { lang, calls: calls.map((c) => c.lines) })
-      .then((data) => setItems(data.items ?? simple(lang, calls)))
-      .catch(() => setItems(simple(lang, calls)));
+      .then((data) => data.items ?? simple(lang, calls))
+      .catch(() => simple(lang, calls))
+      .then((found) => live && setItems(found));
+    return () => {
+      live = false;
+    };
   }, [lang, code, calls]);
 
   if (!items) return <Screen lang={lang} layout="centred"><div className="sp" /><WideLine /><h2>{t("sayWait")}</h2><div className="sp" /></Screen>;
@@ -66,7 +71,7 @@ export function Timeline({ lang, code, calls, onDone }: { lang: Lang; code: stri
             <p className={row.outcome === "resisted" ? "" : "x"}>
               <span className="wide"><Icon name={row.outcome === "resisted" ? "ok" : "bad"} /></span>
               {t(row.outcome === "resisted" ? "safe" : "went")}
-              {row.quote && (<><br /><q>{row.quote}</q></>)}
+              {row.quote && (<><br /><q dir="auto">{row.quote}</q></>)}
             </p>
           </div>
         </div>

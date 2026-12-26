@@ -130,8 +130,11 @@ a:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
 .row>span:not(.flip){position:relative;top:.2em}
 .bk .flip{margin-top:-.35em}
 .agree input{min-height:0;padding:0;margin:-.15em 0 0}
-.foot{display:flex;flex-wrap:wrap;justify-content:space-between;margin:2px -14px 0;flex:none}
-.pick{position:relative;display:flex;align-items:center;gap:7px;min-height:44px;color:var(--ink);cursor:pointer}
+/* The top of every screen: the practice label and the language, with Back on a line of its own */
+.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;flex:none}.head:not(:has(.pick)){justify-content:center}
+.head:has(.bk)::after{content:"";flex-basis:100%}
+.head .pick{order:1;margin-inline-start:auto}.head::after{order:2}.head .bk{order:3}
+.pick{position:relative;display:flex;align-items:center;gap:7px;min-height:44px;margin:-13px -8px;padding:0 8px;font-weight:600;white-space:nowrap}.call .pick{color:#fff}
 .pick svg.i{position:relative;top:-.12em;width:20px;height:20px}
 .hid{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .sheet{width:100%;max-width:430px;max-height:86dvh;margin:auto auto 0;padding:0;border:0;border-radius:24px 24px 0 0;background:var(--paper);color:var(--ink);overflow-y:auto}
@@ -141,12 +144,12 @@ a:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
 .warn{flex-shrink:0}
 
 /* One set of parts for every window size. On a phone these boxes vanish and the parts stack in the screen itself */
-.side,.head,.body,.tail,.bar,.acts,.ctl{display:contents}
+.side,.body,.tail,.bar,.acts,.ctl{display:contents}
 @media (max-width:699px){
 .wide{display:none!important}
 .side>.head:has(.bk)~h2:not(.big){margin-top:6px}.menu .side>h2{margin-bottom:10px}.profile .lead{margin-bottom:14px}
 .language .warn{margin-top:14px}.message .warn{margin:14px 0}
-.day .head>*{order:-2}.day .days{order:-1}
+.day .head{order:-2}.day .days{order:-1}
 .copy .tail>*{order:1}.copy .after{order:2}
 .checking h2{text-align:center;margin-top:26px}
 .replay h2{margin-top:22px}.timeline h2{margin:28px 0 8px}.timeline .lead{margin-bottom:20px}
@@ -161,15 +164,15 @@ main.s{--pad:clamp(24px,4vw,60px);display:grid;grid-template-rows:auto 1fr auto 
 .side,.tail{padding:28px var(--pad);gap:18px;background:var(--deep);color:#fff}
 .tail{padding-top:0;gap:12px}
 .body{padding:32px var(--pad);gap:20px;justify-content:center;animation:up .5s var(--ease)}
-.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;min-height:44px}
-.head .bk{order:-1;margin:0;padding:0;font-size:18px;gap:6px;color:inherit}[dir=rtl] .head .bk{margin:0;padding:0}
-.head .pr{font-size:16px;color:inherit;align-self:center}
+.head{gap:0 28px;min-height:44px}.head .pick{margin-block:0;font-size:18px;color:inherit}.head .pick svg.i{width:22px;height:22px}
+.head .bk{order:0;margin:0;padding:0;font-size:18px;gap:6px;color:inherit}[dir=rtl] .head .bk{margin:0;padding:0}
+.head .pr{font-size:16px;color:inherit}.head:has(.bk) .pr{order:3}
 .side>h2,.centred .body>h2,.s:not(:lang(en)):not(:lang(hi)):not(:lang(mr)) :is(.side,.body)>h2{margin:0;font-size:clamp(38px,4.4vw,64px);line-height:1.1;letter-spacing:-.015em}
 .s:not(:lang(en)):not(:lang(hi)):not(:lang(mr)) :is(.side,.body)>h2{font-size:clamp(30px,3.3vw,48px);line-height:1.3;letter-spacing:0}
 .side>.lead,.centred .lead{margin:0;font-size:21px;line-height:1.5;color:#cfe2e3;max-width:30em}
 .voice.wide,.hero{width:calc(100% + 2*var(--pad));height:120px;margin:0 calc(-1*var(--pad));flex:none}
 .tail .warn{border:0;padding:0;font-size:18px;line-height:1.5;color:#cfe2e3}.tail .warn b{color:#fff}
-.tail .foot{margin:0;gap:0 16px}.tail .link{padding:0;color:#cfe2e3;font-size:18px}.tail .pick{color:#fff;gap:8px}.tail .pick svg.i{width:22px;height:22px}
+.tail .link{align-self:flex-start;padding:0;color:#cfe2e3;font-size:18px}
 .body .go,.bar .go{width:auto;min-width:200px;min-height:62px;padding:8px 30px 4px;font-size:20px;line-height:1.25}
 .body>.go{align-self:flex-start}
 .body .lead{margin:0}
@@ -209,7 +212,7 @@ main.s{--pad:clamp(24px,4vw,60px);display:grid;grid-template-rows:auto 1fr auto 
 
 /* The full teal window */
 main.centred{grid-template-rows:auto 1fr auto;background:var(--deep);color:#fff}
-.centred .head{justify-content:center}.centred .side{padding-bottom:0}
+.centred .head{display:grid;grid-template-columns:1fr auto 1fr}.centred .pr{grid-column:2}.centred .pick{justify-self:end}.centred .side{padding-bottom:0}
 .centred .body{align-items:center;gap:22px;padding-top:12px;text-align:center}
 .centred .voice{height:clamp(110px,25vh,200px)}
 .centred .acts{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:22px}
@@ -269,7 +272,7 @@ main.live{grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
 
 /* Replay and the end of the story */
 main.band{grid-template-rows:auto 1fr auto}
-.band .side{display:grid;grid-template-columns:1fr auto;gap:12px 32px;align-items:start;padding:34px var(--pad) 30px}.band .side>*{grid-column:1}.band .head{grid-area:1/2}
+.band .side{display:grid;grid-template-columns:1fr auto;gap:12px 32px;align-items:start;padding:34px var(--pad) 30px}.band .side>*{grid-column:1}.band .head{grid-area:1/2;flex-wrap:nowrap}
 .replay .side{align-items:center}.replay .side>h2{font-size:clamp(34px,3.6vw,52px)}
 .replay .body{display:grid;justify-content:stretch;grid-template-rows:auto 1fr;align-items:center;padding:0 var(--pad) 28px;gap:28px clamp(32px,5vw,80px)}
 .replay .wave{grid-column:1/-1;height:210px;margin:0 calc(-1*var(--pad));padding:0 var(--pad);gap:clamp(2px,.5vw,8px);background:#f3f7f6}.replay .wave::before{inset:50% var(--pad) auto}

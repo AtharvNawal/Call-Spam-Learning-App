@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { createContext, use, useEffect, useRef, type ReactNode } from "react";
 import { LANGUAGES } from "@/lib/languages";
 import { tr, type Lang } from "@/lib/strings";
 
@@ -44,6 +44,9 @@ export function Practice({ lang }: { lang: Lang }) {
   return <div className="pr">{tr(lang, "practice")}</div>;
 }
 
+/** Opens the panel of languages. Null on a screen that has no language button. */
+export const OpenLanguages = createContext<(() => void) | null>(null);
+
 type ScreenProps = {
   lang: Lang;
   /** How the parts sit on a wide window. On a phone they stack in this order and look the same in every layout. */
@@ -65,6 +68,7 @@ type ScreenProps = {
 };
 
 export function Screen({ lang, layout, name = "", call, hidden, onBack, side, note, children, tail, bar }: ScreenProps) {
+  const openLanguages = use(OpenLanguages);
   return (
     <main className={`s ${layout} ${name}${call ? " call" : ""}${hidden ? " hide" : ""}`} lang={lang} dir={LANGUAGES[lang].rtl ? "rtl" : undefined}>
       {call && (
@@ -77,6 +81,14 @@ export function Screen({ lang, layout, name = "", call, hidden, onBack, side, no
         <div className="head">
           <Practice lang={lang} />
           {onBack && <button className="bk" onClick={onBack}><span className="flip"><Icon name="back" /></span>{tr(lang, "goBack")}</button>}
+          {openLanguages && (
+            <button className="pick" aria-haspopup="dialog" onClick={openLanguages}>
+              <Icon name="globe" />
+              <span>{LANGUAGES[lang].name}</span>
+              <Icon name="down" />
+              <span className="hid">{tr(lang, "chl")}</span>
+            </button>
+          )}
         </div>
         {side}
       </div>
