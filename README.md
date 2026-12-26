@@ -135,7 +135,7 @@ One project hosts both. Leave Root Directory empty, set the Production Branch to
 
 ## Known limits
 
-- Every call type except Family was tested in English and Hindi, and Bank in Marathi, with synthetic voices. Family and "Harder calls" have had only a few English test calls. Real voices have had only a short test, and a noisy room none.
+- Every call type was tested in English and Hindi, and Bank in Marathi, with synthetic voices. Family also had one short call in Tamil. "Harder calls" were tested on Bank and Family only. Real voices have had only a short test, and a noisy room none.
 - In 94 test turns the caller usually started about 3 seconds after the speaker stopped, and one turn in ten took more than 4.
 - The Voice Agents path is untested.
 - Bank was tested in the 20 newer languages with synthetic voices, once handled safely and once not, and Delivery in Telugu, Nepali and Bodo. Those voices read translated lines, so real speakers may be understood less well, above all in Kashmiri. For Bodo, Manipuri and Santali the test gave the app the user's words as text, so understanding real speech in them is untested.
