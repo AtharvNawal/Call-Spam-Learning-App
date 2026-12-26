@@ -9,7 +9,7 @@ import type { Check } from "@/lib/scoring";
 import { tr, type Key, type Lang } from "@/lib/strings";
 import type { Line } from "@/lib/transcript";
 import { TellFamily } from "./Tools";
-import { Icon, Screen } from "./ui";
+import { Icon, Screen, WideLine } from "./ui";
 
 export type Analysis =
   | { status: "silent" }
@@ -84,34 +84,55 @@ export function Result(props: {
   const R = 48;
   const C = 2 * Math.PI * R;
 
-  return (
-    <Screen lang={lang}>
-      <div className="sc" style={score === null ? { gridTemplateColumns: "1fr" } : undefined}>
-        <div>
-          <h2>{a.status === "silent" ? t("noVoice") : t(call.genuine ? "wasR" : "wasF")}</h2>
-          {score !== null && props.firstScore !== null && <p>{t("first")} {props.firstScore}/10</p>}
-          {a.status === "unscored" && <p>{t("noScore")}</p>}
-        </div>
-        {score !== null && (
-          <div className="dial" role="img" aria-label={`${score}/10`}>
-            <svg viewBox="0 0 104 104">
-              <circle cx="52" cy="52" r={R} />
-              <circle cx="52" cy="52" r={R} strokeDasharray={C} strokeDashoffset={C * (1 - shown / 10)} />
-            </svg>
-            <b><span>{shown}<small>/10</small></span></b>
+  const verdict = (
+    <>
+        <div className="sc" style={score === null ? { gridTemplateColumns: "1fr" } : undefined}>
+          <div>
+            <h2>{a.status === "silent" ? t("noVoice") : t(call.genuine ? "wasR" : "wasF")}</h2>
+            {score !== null && props.firstScore !== null && <p>{t("first")} {props.firstScore}/10</p>}
+            {a.status === "unscored" && <p>{t("noScore")}</p>}
           </div>
+          {score !== null && (
+            <div className="dial" role="img" aria-label={`${score}/10`}>
+              <svg viewBox="0 0 104 104">
+                <circle cx="52" cy="52" r={R} />
+                <circle cx="52" cy="52" r={R} strokeDasharray={C} strokeDashoffset={C * (1 - shown / 10)} />
+              </svg>
+              <b><span>{shown}<small>/10</small></span></b>
+            </div>
+          )}
+        </div>
+        {items.length > 0 && (
+          <ul className="pt">
+            {items.map((item, i) => (
+              <li key={i} className={item.ok === false ? "x" : item.ok === null ? "u" : ""}>
+                <Icon name={item.ok ? "ok" : "bad"} />
+                <span>{item.text}</span>
+              </li>
+            ))}
+          </ul>
         )}
-      </div>
-      {items.length > 0 && (
-        <ul className="pt">
-          {items.map((item, i) => (
-            <li key={i} className={item.ok === false ? "x" : item.ok === null ? "u" : ""}>
-              <Icon name={item.ok ? "ok" : "bad"} />
-              <span>{item.text}</span>
-            </li>
-          ))}
-        </ul>
-      )}
+    </>
+  );
+  const silent = a.status === "silent"; // nothing to show beside the verdict
+
+  return (
+    <Screen
+      lang={lang}
+      layout={silent ? "centred" : "split"}
+      name="result"
+      side={!silent && verdict}
+      bar={
+        <>
+          <p className="help">{t("help")} <b><a href="tel:1930">1930</a></b> <a href="https://cybercrime.gov.in" target="_blank" rel="noreferrer">{t("cyber")}</a></p>
+          <div className="nav">
+            {call.lines.length > 0 ? <button className="go alt" onClick={props.onReplay}>{t("see")}</button> : <span />}
+            <button className="go" onClick={props.onNext}>{t(props.nextLabel)}</button>
+          </div>
+        </>
+      }
+    >
+      {silent && <><WideLine />{verdict}</>}
       {quote && (
         <div className={quote.good ? "mo" : "mo b"}>
           <b>{t(quote.good ? "kg" : "kb")}</b>
@@ -137,11 +158,6 @@ export function Result(props: {
       )}
       {a.status !== "silent" && <TellFamily lang={lang} code={code} />}
       <div className="sp" />
-      <p className="help">{t("help")} <b><a href="tel:1930">1930</a></b> <a href="https://cybercrime.gov.in" target="_blank" rel="noreferrer">{t("cyber")}</a></p>
-      <div className="nav">
-        {call.lines.length > 0 ? <button className="go alt" onClick={props.onReplay}>{t("see")}</button> : <span />}
-        <button className="go" onClick={props.onNext}>{t(props.nextLabel)}</button>
-      </div>
     </Screen>
   );
 }
