@@ -3,7 +3,8 @@
 import { LANGUAGES } from "./languages";
 import { tr, type Key, type Lang } from "./strings";
 
-export const LANDING_PAGE = "https://scam-call-landing.vercel.app";
+/** The address people see on a shared picture or link. Inside the app, link to "/" instead. */
+export const LANDING_PAGE = "https://scamcall.saykart.in";
 
 export type Card = { lang: Lang; type: Key; genuine: boolean; score: number | null; tip: Key };
 
