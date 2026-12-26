@@ -5,6 +5,7 @@ import { api } from "@/lib/api";
 import { CALL_TYPES, CALLS, DAY_NUMBER, DAYS, HARDER, isCallId, pickGenuine, type CallId, type CallType, type Profile } from "@/lib/calls";
 import { goalMet, lastScore, loadPast, practiseNext, savePast, type Past } from "@/lib/progress";
 import type { VoiceIds } from "@/lib/proxy";
+import type { Line } from "@/lib/transcript";
 import { sounds } from "@/lib/sound";
 import { depth } from "@/lib/steps";
 import { isCore, LANGUAGES } from "@/lib/languages";
@@ -85,6 +86,7 @@ export function App() {
   const [first, setFirst] = useState<{ score: number; call: Finished } | null>(null);
   const [linkedCall, setLinkedCall] = useState<CallType | null>(null);
   const [hard, setHard] = useState(false);
+  const [agent, setAgent] = useState(false); // a Sarvam Voice Agent runs the call
   const [past, setPast] = useState<Past[]>([]);
   const singles = useRef(0);
   const taps = useRef<Taps>({ risky: false, checked: false });
@@ -277,9 +279,17 @@ export function App() {
     else setView({ name: "menu" });
   }
 
-  async function analyse({ callId, genuine, lang, lines, userEndedCall }: Omit<Finished, "analysis">) {
+  /** A voice agent gives no English copy, which the checks need for the other languages. */
+  async function withEnglish(lines: Line[], lang: Lang): Promise<Line[]> {
+    if (isCore(lang) || !lines.length || lines.every((l) => l.en)) return lines;
+    const data = await api<{ translated: string[] }>("translate", code, { lang, lines }).catch(() => null);
+    return data ? lines.map((l, i) => ({ ...l, en: l.en || data.translated[i] || undefined })) : lines;
+  }
+
+  async function analyse({ callId, genuine, lang, lines: heard, userEndedCall }: Omit<Finished, "analysis">) {
     setView({ name: "checking" });
     const job = ++checking.current;
+    const lines = await withEnglish(heard, lang);
     const analysis = await api<Analysis>("score", code, {
       callId,
       genuine,
@@ -309,7 +319,8 @@ export function App() {
     setView({ name: "result" });
   }
 
-  function answer() {
+  /** `withAgent` false calls directly, also when an agent could not be reached. */
+  function answer(withAgent = agent) {
     if (!takeCall()) return setView({ name: "problem", problem: "limit" });
     const { callId, genuine } = current;
     const spec = CALLS[callId];
@@ -324,6 +335,7 @@ export function App() {
       voice: spec.voice,
       language,
       accessCode: code,
+      agent: withAgent,
       direct: { callId, genuine, lang, profile, hard },
       seconds: MAX_SECONDS,
       openingLine: t(version.opening),
@@ -340,7 +352,11 @@ export function App() {
         sounds.hangUp();
         void analyse({ callId, genuine, lang, lines, userEndedCall: by === "user" });
       },
-      onProblem: (problem) => setView({ name: "problem", problem }),
+      onProblem: (problem) => {
+        // No agent was free or reachable, so the same call goes ahead without one
+        if (ids && withAgent && (problem === "failed" || problem === "busy")) return answer(false);
+        setView({ name: "problem", problem });
+      },
     });
   }
 
@@ -476,6 +492,12 @@ export function App() {
               <span><b>{t("hard")}</b><small>{t("hardS")}</small></span>
               <i />
             </button>
+            {ids && (
+              <button className="row hard" role="switch" aria-checked={agent} onClick={() => setAgent(!agent)}>
+                <span><b>{t("va")}</b><small>{t("vaS")}</small></span>
+                <i />
+              </button>
+            )}
             <b className="ckh">{t("toolsT")}</b>
             <button className="row" onClick={() => setView({ name: "message" })}>
               <Icon name="msg" />
@@ -535,7 +557,7 @@ export function App() {
             <div className="sp" />
             <div className="keys ringing">
               <button className="no" onClick={() => setView({ name: "declined" })}><span><Icon name="tel" fill /></span>{t("hang")}</button>
-              <button className="yes" onClick={answer}><span><Icon name="tel" fill /></span>{t("ans")}</button>
+              <button className="yes" onClick={() => answer()}><span><Icon name="tel" fill /></span>{t("ans")}</button>
             </div>
           </Screen>
         );
