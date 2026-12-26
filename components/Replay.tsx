@@ -84,7 +84,7 @@ export function Replay({ lang, code, call, clips, onBack }: { lang: Lang; code: 
     setTranslating(true);
     setFailed(false);
     try {
-      const data = await api<{ translated: string[] }>("translate", code, { lang, lines });
+      const data = await api<{ translated: string[] }>("translate", code, { lang: call.lang, lines });
       setEnglish(data.translated);
     } catch {
       setFailed(true);
@@ -123,7 +123,7 @@ export function Replay({ lang, code, call, clips, onBack }: { lang: Lang; code: 
       </div>
       <div className="q" aria-live={playing ? "off" : "polite"}>
         <small>{t(lines[i].role === "user" ? "you" : "caller")}</small>
-        <p>{lines[i].content}</p>
+        <p lang={call.lang} dir="auto">{lines[i].content}</p>
         {english && (
           <p className="en" lang="en">
             <small>{t("machine")}</small>
@@ -146,7 +146,7 @@ export function Replay({ lang, code, call, clips, onBack }: { lang: Lang; code: 
             <small role="status">{t(noSound ? "failed" : "playNote")}</small>
           </div>
         )}
-        {lang !== "en" && !english && (
+        {call.lang !== "en" && !english && (
           <button className="link" onClick={readEnglish} disabled={translating}>
             {translating ? t("sayWait") : failed ? t("failed") : t("readEnglish")}
           </button>
