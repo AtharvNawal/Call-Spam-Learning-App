@@ -1,9 +1,10 @@
-// One turn of a direct call: Saaras hears, Sarvam 105B replies, Bulbul speaks.
+// One turn of a direct call: Saaras hears, Sarvam 105B replies, Bulbul speaks:
+// v4 Pro performs the fixed first line, and v4 Flash the live replies, which must be quick.
 // Used when no Voice Agent is configured. No audio is stored and nothing is logged.
-import { CALLS, isCallId, type CallSpec } from "@/lib/calls";
+import { CALLS, FEELINGS, isCallId, type CallSpec } from "@/lib/calls";
 import { isUnsafe, namesRealCompany, sentences } from "@/lib/safety";
 import { isCore, LANGUAGES } from "@/lib/languages";
-import { bad, guard, hear, inEnglish, jsonPost, readLines, sarvam, speak, translate } from "@/lib/server";
+import { bad, guard, hear, inEnglish, jsonPost, perform, readLines, sarvam, speak, translate } from "@/lib/server";
 import { LANGS, loadLang, tr, type Lang } from "@/lib/strings";
 import type { Line } from "@/lib/transcript";
 
@@ -91,7 +92,7 @@ export async function POST(request: Request) {
         reply,
         replyEn: isCore(language) ? undefined : tr("en", opening),
         end: false,
-        audio: await speak(reply, language, spec.voice),
+        audio: await perform(reply, language, spec.voice, FEELINGS[opening]),
       });
     }
 

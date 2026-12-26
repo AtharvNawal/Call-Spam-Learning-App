@@ -43,7 +43,8 @@ In all but the first group, what you say is written down in your language and al
 |---|---|---|---|
 | Saaras v4 | Writes down everything you say in the call, and the better reply you practise | [turn](app/api/turn/route.ts), [say](app/api/say/route.ts) | Yes |
 | Sarvam 105B Conversations | Plays the caller | [turn](app/api/turn/route.ts) | Yes |
-| Bulbul v4 Flash | Speaks the caller, and the advice | [turn](app/api/turn/route.ts), [advice-audio](app/api/advice-audio/route.ts) | Yes |
+| Bulbul v4 Flash | Speaks the caller's live replies, which must be quick | [turn](app/api/turn/route.ts) | Yes |
+| Bulbul v4 Pro | Performs the caller's first line, some with a feeling, and the advice. Flash takes over if Pro is busy | [server.ts](lib/server.ts), [turn](app/api/turn/route.ts), [advice-audio](app/api/advice-audio/route.ts) | Yes |
 | Prism | Checks what you did, and your spoken reply | [score](app/api/score/route.ts), [say](app/api/say/route.ts) | Yes |
 | Sarvam 105B | Picks your key reply, the clues and the timeline | [score](app/api/score/route.ts), [replay](app/api/replay/route.ts), [timeline](app/api/timeline/route.ts) | Yes |
 | Sarvam Translate | The caller's words in 12 languages, the English check in 8 more, and "Read in English" on the replay | [turn](app/api/turn/route.ts), [translate](app/api/translate/route.ts) | Yes |
@@ -124,6 +125,7 @@ One project hosts both. Leave Root Directory empty, set the Production Branch to
 - Voice Agents, if set up, is used for English, Hindi and Marathi only.
 - "Check a message" can miss a sign or show one that is not there. It was tested with made-up messages only.
 - Voice copies are made in 12 languages. The others hear the warning in Hindi, Marathi or English.
+- Bulbul v4 Pro is in limited access and refused some requests when we sent six at once. The caller's voices in Tamil, Telugu, Kannada, Malayalam and Odia work on Flash only, so those calls use Flash throughout. Their advice uses Pro in Tamil, Telugu and Kannada.
 - There is no background call-centre sound.
 - The 12-calls-a-day limit is per browser and easy to bypass. The per-address limit is best effort on Vercel. With `DEMO_PUBLIC=true`, the off switch is the only firm way to stop use.
 - Progress is held in memory, so reloading the page starts again. A reload during a call offers that call again.

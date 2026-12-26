@@ -65,12 +65,12 @@ export const inEnglish = (line: Line) => line.en || line.content;
 export const numbered = (lines: Line[]) =>
   lines.map((l, i) => `${i + 1}. ${l.role === "user" ? "User" : "Caller"}: ${inEnglish(l)}`).join("\n");
 
-export async function sarvam(path: string, init: RequestInit, timeoutMs = 15_000): Promise<Response> {
+export async function sarvam(path: string, init: RequestInit, timeoutMs = 15_000, tries = 3): Promise<Response> {
   const signal = AbortSignal.timeout(timeoutMs);
   for (let attempt = 0; ; attempt++) {
     const response = await fetch(BASE + path, { ...init, signal, cache: "no-store" });
     if (response.ok) return response;
-    if (![429, 502, 503].includes(response.status) || attempt === 2)
+    if (![429, 502, 503].includes(response.status) || attempt + 1 >= tries)
       throw new Error(`Sarvam ${path} ${response.status}`);
     await new Promise((resolve) => setTimeout(resolve, 500 * 2 ** attempt));
   }
@@ -152,6 +152,39 @@ export async function hear(audio: Blob, lang: Lang, english = false): Promise<st
   upload.set("file", audio, "turn.wav");
   const response = await sarvam("/speech-to-text", { method: "POST", headers: keyHeader(), body: upload });
   return String((await response.json()).transcript ?? "").trim();
+}
+
+/** These callers' voices work on Bulbul v4 Flash only. Three of the languages have a Pro narrator for the advice. */
+const FLASH_ONLY: Lang[] = ["ta", "te", "kn", "ml", "or"];
+const PRO_ADVICE: Partial<Record<Lang, string>> = { ta: "gokul_ta_narration", te: "kavitha_te_narration", kn: "suchitra_kn_narration" };
+const performed = new Map<string, string>();
+
+/**
+ * A fixed line of the app, spoken by the expressive Bulbul v4 Pro. `feeling` is a Pro tag and is not spoken.
+ * Pro takes few requests at once, so any trouble falls straight back to Flash. Replies made during a call use speak().
+ */
+export async function perform(text: string, lang: Lang, who: "male" | "female" | "advice", feeling = ""): Promise<string | null> {
+  const voices = voicesFor(lang);
+  if (!voices) return null;
+  const speaker = !FLASH_ONLY.includes(lang) ? voices[who] : who === "advice" ? PRO_ADVICE[lang] : undefined;
+  if (!speaker) return speak(text, lang, who);
+  const id = `${speaker}:${voices.code}:${feeling}${text}`;
+  const ready = performed.get(id);
+  if (ready) return ready;
+  try {
+    const response = await sarvam(
+      "/text-to-speech",
+      jsonPost({ text: feeling + text, model: "bulbul:v4-pro", speaker, language_code: voices.code }),
+      6000,
+      1,
+    );
+    const audio: string = (await response.json()).audios[0];
+    if (!audio) throw new Error("no audio");
+    performed.set(id, audio);
+    return audio;
+  } catch {
+    return speak(text, lang, who);
+  }
 }
 
 /** Base64 WAV, or null for a language with no voice. */
