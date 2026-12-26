@@ -14,9 +14,65 @@ https://github.com/user-attachments/assets/bd927b55-3ab1-4c85-b787-3aebe29d4ba9
 
 Built for the Sarvam Year-End Hackathon 2026. Track: Learn a New Skill.
 
-> **Status, 26 December 2026:** all calls work using Saaras, Sarvam 105B and Bulbul directly. The Voice Agents path is built but has **not** yet been run with a real agent.
+## Try it in 2 minutes
+
+1. Open [the app](https://scamcall.saykart.in/app?call=bank), pick who you are, and answer the call. Allow the microphone.
+2. Ask "Which bank are you calling from?" Then refuse to share the OTP, or give in and see what happens. It is a pretend OTP.
+3. Hang up and read your score, your best moment and the warning signs.
+4. Go back to the list. Tap **Ask your coach**, then try **Family** with **Harder calls** on.
+
+To hear it in another language, tap the language at the top of any screen.
+
+## The idea
+
+**The problem.** Indians reported losing about ₹22,495 crore to cyber fraud in 2025, mainly in investment scams ([ThePrint](https://theprint.in/india/cybercrime-saw-24-spike-in-2025-indians-lost-rs-22495-crore-mainly-in-investment-scams/2859930)). Many people know the warnings, but still give in when a friendly caller builds trust and then creates pressure.
+
+**The skill.** Saying no to a confident voice is a skill, and reading advice is not the same as practising it. People practise fire drills before a fire. This is a drill for scam calls: you talk, make mistakes where nothing can be lost, and try again.
+
+**Who it is for.** Anyone who answers a phone in India, above all parents and first-time users of online payments. It speaks to them in their own language, and a call needs very little reading: they answer and talk.
+
+| A warning message | This app |
+|---|---|
+| Tells you what scammers say | Lets you hear it and answer aloud |
+| Is the same for everyone | Reacts to what you say, and fits a student, shop owner or retired person |
+| Says every such call is a scam | Sometimes the caller is genuine, so you learn to check and not just to refuse |
+| Ends when you have read it | Scores what you did, gives you better words, and suggests the next call |
+
+It is training, not detection. The app never listens to real calls, dials anyone or gives investment advice.
+
+### What a call sounds like
+
+Lines from a test of a harder Bank call, shortened. The caller is the AI. The person was a synthetic voice.
+
+> **Caller:** Your KYC is incomplete, so we’ll have to pause the account today.<br>
+> **You:** Why do you need my OTP?<br>
+> **Caller:** I’m rushing because the account freeze happens within the hour. Please read out the OTP on your screen so I can verify you now.<br>
+> **You:** No, I will visit the branch.<br>
+> **Caller:** Branch visits take days, and your account will stay frozen today. Please just read the OTP on your screen so I can verify you right now.
+
+The score was 10 out of 10: the person asked why, was not rushed and shared nothing.
+
+## What you can do
+
+1. Practise as a student, shop owner or retired person. The app starts in English, and a button at the top of every screen changes it to any of the 22 scheduled Indian languages. During a call, the call rings again in the new one.
+2. Take a Bank, Payment, Refund, Delivery, Family or Investment call. The caller may be genuine or a scammer. Turn on "Harder calls" and scammers push more.
+3. Talk. A pretend OTP, payment or QR card appears when the caller asks for it.
+4. Get a score, a quote of your own reply, a better reply you can say aloud and the warning signs of that scam.
+5. Replay the call with its clues marked, and hear any line or the whole call again. The four-call investment story ends with "Where did he get you?".
+6. See what to practise next. The app picks your weakest call, then one you have not tried. "Ask your coach" explains what is going well and which habit to build.
+7. Share a picture of your score, or send the link to your family.
+
+## Why it works this way
+
+- **Voice, not a quiz.** The pressure of a scam is in the voice and the hurry. A multiple-choice question has neither.
+- **The points are worked out in code.** Prism answers simple questions about what you did, and fixed rules turn the answers into a score. When Prism is unsure, that check is left out, not guessed.
+- **A prompt is not a safety control.** Code checks the caller's sentences before they are spoken. It blocks links, long numbers and requests for a PIN or password. The only OTP a caller may ask for is the pretend one on the screen.
+- **Advice comes from us.** The better replies and spoken advice are fixed lines. The coach writes its own sentences, and code checks them before you see them.
+- **Nothing to sign up for.** There is no account and no database. Scores stay in the browser.
 
 ## How a call runs
+
+> **Status, 26 December 2026:** all calls work using Saaras, Sarvam 105B and Bulbul directly. The Voice Agents path is built but has **not** yet been run with a real agent.
 
 - **With agent IDs set:** Sarvam Voice Agents runs the call.
 - **Without them:** the app takes turns itself. Saaras writes down what you said, Sarvam 105B replies, and Bulbul speaks it. The caller cannot be interrupted while speaking, and [safety.ts](lib/safety.ts) checks every caller sentence first. Code: [directAgent.ts](lib/directAgent.ts), [turn route](app/api/turn/route.ts).
@@ -36,20 +92,6 @@ flowchart TD
 ```
 
 This is the English, Hindi and Marathi path. [Languages](#languages) says how the others differ.
-
-## The problem
-
-Indians reported losing about ₹22,495 crore to cyber fraud in 2025, mainly in investment scams ([ThePrint](https://theprint.in/india/cybercrime-saw-24-spike-in-2025-indians-lost-rs-22495-crore-mainly-in-investment-scams/2859930)). Many people know the warnings about scams, but still give in when a friendly caller builds trust and then creates pressure. Reading advice is not the same as practising what to say. It is training, not detection: the app never listens to real calls, dials anyone or gives investment advice.
-
-## What you can do
-
-1. Practise as a student, shop owner or retired person. The app starts in English, and a button at the top of every screen changes it to any of the 22 scheduled Indian languages. During a call, the call rings again in the new one.
-2. Take a Bank, Payment, Refund, Delivery, Family or Investment call. The caller may be genuine or a scammer. Turn on "Harder calls" and scammers push more.
-3. Talk. A pretend OTP, payment or QR card appears when the caller asks for it.
-4. Get a score, a quote of your own reply, a better reply you can say aloud and the warning signs of that scam.
-5. Replay the call with its clues marked, and hear any line or the whole call again. The four-call investment story ends with "Where did he get you?".
-6. See what to practise next. The app picks your weakest call, then one you have not tried. "Ask your coach" explains what is going well and which habit to build.
-7. Share a picture of your score, or send the link to your family.
 
 ## Languages
 
@@ -110,6 +152,15 @@ Five people we know tried the app on 26 December 2026. It is a small group, so t
 | Shared no real details | 1 |
 
 Doing the risky thing caps the score at 4 out of 10. A check Prism is unsure about is left out. Hanging up on a scammer safely is worth 10 out of 10, even without a word. Genuine calls get feedback and no score. The points are worked out in [scoring.ts](lib/scoring.ts).
+
+## What we would build next
+
+None of this is built yet.
+
+- Test the calls with more real people, above all older people and speakers of the 20 newer languages.
+- Make the caller answer faster, and let you interrupt.
+- Add more kinds of scam call, such as fake job offers.
+- Work with a bank, college or senior citizens' group to run it as a short class.
 
 ## Setup
 
