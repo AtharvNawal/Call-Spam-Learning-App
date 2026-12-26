@@ -3,6 +3,7 @@
 // It takes turns: while the caller speaks or thinks, the microphone is not used.
 import { api } from "./api";
 import type { Line } from "./transcript";
+import { TurnEnd } from "./turnEnd";
 
 export type DirectContext = { callId: string; genuine: boolean; lang: string; profile: number; hard: boolean };
 export type CallState = "listening" | "thinking" | "speaking";
@@ -21,7 +22,6 @@ type Options = {
 type Reply = { heard: string; heardEn?: string; reply?: string; replyEn?: string; audio?: string | null; end?: boolean };
 
 const RATE = 16_000;
-const QUIET_END = 0.9; // seconds of quiet that end the user's turn
 const LONG_SILENCE = 9;
 
 export class DirectAgent {
@@ -35,7 +35,9 @@ export class DirectAgent {
   private frames: Float32Array[] = [];
   private speaking = false;
   private loud = 0;
-  private quiet = 0;
+  private ending = new TurnEnd();
+  /** A reply asked for during a pause, before we know that the user has finished. */
+  private early?: { audio: Blob; reply: Promise<Reply>; stop: AbortController };
   private waited = 0;
   private silences = 0;
   private floor = 0.003;
@@ -67,6 +69,7 @@ export class DirectAgent {
 
   async stop() {
     this.stopped = true;
+    this.dropEarly();
     this.stream?.getTracks().forEach((t) => t.stop());
     await this.context?.close().catch(() => {});
   }
@@ -91,7 +94,13 @@ export class DirectAgent {
     this.frames = [];
     this.speaking = false;
     this.loud = 0;
-    this.quiet = 0;
+    this.ending = new TurnEnd();
+    this.dropEarly();
+  }
+
+  private dropEarly() {
+    this.early?.stop.abort();
+    this.early = undefined;
   }
 
   /** Very small voice detector: louder than the room means speech. */
@@ -115,25 +124,41 @@ export class DirectAgent {
       }
       return;
     }
-    this.quiet = isLoud ? 0 : this.quiet + seconds;
-    if (this.quiet >= QUIET_END || this.frames.length * seconds >= 15) {
+    const step = this.ending.next(isLoud, seconds);
+    if (step === "drop") this.dropEarly();
+    if (step === "prepare") {
+      const audio = this.clip();
+      const stop = new AbortController();
+      const reply = this.ask("speech", audio, stop.signal);
+      reply.catch(() => {}); // a dropped reply is not a problem
+      this.early = { audio, reply, stop };
+    }
+    if (step === "end" || this.frames.length * seconds >= 15) {
       this.silences = 0;
-      void this.turn("speech", toWav(this.frames, this.context!.sampleRate));
+      const early = this.early;
+      this.early = undefined; // it is used now, so reset() must not stop it
+      void this.turn("speech", early?.audio ?? this.clip(), early?.reply);
     }
   }
 
-  private async turn(kind: "open" | "speech" | "silent", audio?: Blob) {
-    this.set("thinking");
-    this.reset();
+  private clip() {
+    return toWav(this.frames, this.context!.sampleRate);
+  }
+
+  private ask(kind: "open" | "speech" | "silent", audio?: Blob, signal?: AbortSignal) {
     const form = new FormData();
     form.set("meta", JSON.stringify({ ...this.options.context, kind, history: this.history }));
     if (audio) form.set("audio", audio, "turn.wav");
+    return api<Reply>("turn", this.options.accessCode, form, signal);
+  }
+
+  private async turn(kind: "open" | "speech" | "silent", audio?: Blob, early?: Promise<Reply>) {
+    this.set("thinking");
+    this.reset();
 
     let data: Reply;
     try {
-      data = await api<Reply>("turn", this.options.accessCode, form).catch(() =>
-        api<Reply>("turn", this.options.accessCode, form),
-      );
+      data = await (early ?? this.ask(kind, audio)).catch(() => this.ask(kind, audio));
     } catch (error) {
       const limited = error instanceof Error && error.message === "limit";
       if (!this.stopped) this.options.onDropped(limited ? "busy" : "dropped");
