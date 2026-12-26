@@ -104,6 +104,10 @@ const extra = {
   goalT: { en: "My New Year goal", hi: "मेरा नए साल का लक्ष्य", mr: "माझे नवीन वर्षाचे ध्येय" },
   goalS: { en: "Score 7 or more on every kind of call", hi: "हर तरह की कॉल पर 7 या उससे ज़्यादा स्कोर", mr: "प्रत्येक प्रकारच्या कॉलवर 7 किंवा जास्त स्कोअर" },
   goalD: { en: "Goal reached. Keep practising with harder calls.", hi: "लक्ष्य पूरा हुआ। मुश्किल कॉल से अभ्यास जारी रखिए।", mr: "ध्येय पूर्ण झाले. अवघड कॉलसह सराव सुरू ठेवा." },
+  chB: { en: "Challenge your family", hi: "परिवार को चुनौती दें", mr: "कुटुंबाला आव्हान द्या" },
+  chMsg: { en: "I scored {s} on a practice scam call. Can you do better?", hi: "ठगी की अभ्यास कॉल पर मेरा स्कोर {s} रहा। क्या आप इससे बेहतर कर सकते हैं?", mr: "फसवणुकीच्या सराव कॉलवर माझा स्कोअर {s} आला. तुम्ही यापेक्षा चांगला करू शकता का?" },
+  chS: { en: "Someone sent you this practice call. Pick who you are, then answer it.", hi: "किसी ने आपको यह अभ्यास कॉल भेजी है। पहले चुनिए कि आप कौन हैं, फिर कॉल उठाइए।", mr: "कोणीतरी तुम्हाला हा सराव कॉल पाठवला आहे. तुम्ही कोण आहात ते निवडा आणि कॉल घ्या." },
+  beat: { en: "Score to beat:", hi: "इससे बेहतर करना है:", mr: "यापेक्षा चांगला स्कोअर करा:" },
   scClear: { en: "Clear my scores", hi: "मेरे स्कोर मिटाएँ", mr: "माझे स्कोअर पुसा" },
 } satisfies Record<string, Entry>;
 

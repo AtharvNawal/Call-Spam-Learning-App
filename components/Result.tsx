@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { CALLS, type CallId, type CallType } from "@/lib/calls";
-import { drawCard, shareCard, shareLink } from "@/lib/share";
+import { drawCard, shareCard, shareChallenge, shareLink } from "@/lib/share";
 import type { Check } from "@/lib/scoring";
 import { tr, type Key, type Lang } from "@/lib/strings";
 import type { Line } from "@/lib/transcript";
@@ -39,6 +39,7 @@ export function Result(props: {
   code: string;
   call: Finished;
   firstScore: number | null;
+  beat: number | null; // the score of whoever sent this call
   nextLabel: Key;
   onReplay: () => void;
   onNext: () => void;
@@ -95,6 +96,7 @@ export function Result(props: {
           <div>
             <h2>{a.status === "silent" ? t("noVoice") : t(call.genuine ? "wasR" : "wasF")}</h2>
             {score !== null && props.firstScore !== null && <p>{t("first")} {props.firstScore}/10</p>}
+            {score !== null && props.beat !== null && <p>{t("beat")} <bdi dir="ltr">{props.beat}/10</bdi></p>}
             {a.status === "unscored" && <p>{t("noScore")}</p>}
           </div>
           {score !== null && (
@@ -178,6 +180,8 @@ function Share({ lang, type, genuine, score, tip }: { lang: Lang; type: CallType
   const t = (key: Key) => tr(lang, key);
   const [file, setFile] = useState<File | null>(null);
   const [said, setSaid] = useState<Key | null>(null);
+  // The story is four calls, so one score cannot be compared
+  const challenge = score !== null && type !== "inv";
 
   // Drawn early: Safari opens the share menu only straight after the tap
   useEffect(() => {
@@ -193,8 +197,8 @@ function Share({ lang, type, genuine, score, tip }: { lang: Lang; type: CallType
       <button disabled={!file} onClick={async () => setSaid((await shareCard(file!)) === "saved" ? "shareSaved" : null)}>
         <Icon name="share" />{t("share")}
       </button>
-      <button onClick={async () => setSaid(({ shared: null, copied: "familyCopied", failed: "failed" } as const)[await shareLink(lang)])}>
-        <Icon name="heart" />{t("family")}
+      <button onClick={async () => setSaid(({ shared: null, copied: "familyCopied", failed: "failed" } as const)[await (challenge ? shareChallenge(lang, type, score) : shareLink(lang))])}>
+        <Icon name="heart" />{t(challenge ? "chB" : "family")}
       </button>
       <small role="status">{said ? t(said) : ""}</small>
     </div>
