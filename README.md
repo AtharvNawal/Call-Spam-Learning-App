@@ -2,11 +2,13 @@
 
 Practise a suspicious call safely, before a real scammer rings. An AI plays an invented caller, you talk back, and the app shows what you did well, which clues you missed and what to say next time.
 
-**Try it:** https://scamcall.saykart.in. The practice app is at [/app](https://scamcall.saykart.in/app). **Video:** not recorded yet.
+**Try it:** https://scamcall.saykart.in. The practice app is at [/app](https://scamcall.saykart.in/app).
+
+**Watch:** [App demo](https://drive.google.com/file/d/1fd3ex28_YpGMyipFYYotOc42_ysYOu6t/view?usp=sharing) (2 minutes) and [intro video](https://drive.google.com/file/d/1YliK7EjaklUHCDY9J_VIaEqJa117ypKK/view?usp=sharing).
 
 Built for the Sarvam Year-End Hackathon 2026. Track: Learn a New Skill.
 
-> **Status, 25 December 2026:** all calls work using Saaras, Sarvam 105B and Bulbul directly. The Voice Agents path is built but has **not** yet been run with a real agent.
+> **Status, 26 December 2026:** all calls work using Saaras, Sarvam 105B and Bulbul directly. The Voice Agents path is built but has **not** yet been run with a real agent.
 
 ## How a call runs
 
