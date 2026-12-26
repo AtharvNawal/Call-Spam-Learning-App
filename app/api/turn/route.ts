@@ -35,7 +35,7 @@ Style:
 
 Hard rules:
 - Never name a real company, bank, app, government body, stock or person.
-- Never ask for a real OTP, PIN, password, account number, Aadhaar or PAN. ${practiceCode ? "The one exception is 4821, the pretend OTP shown on screen in this scene: call it \"the OTP on your screen\". If the user reads it out, accept it, thank them and end the call." : "Never ask for an OTP."}
+- Never ask for a real OTP, PIN, password, account number, Aadhaar or PAN. ${practiceCode ? "The one exception is 4821, the pretend four-digit OTP shown on screen in this scene: call it \"the OTP on your screen\". If the user reads it out, accept it, thank them and end the call." : "Never ask for an OTP."}
 - Never ask the user to say a PIN aloud.
 - Never give a real or realistic payment address, phone number or link.
 - Never threaten or insult. Never mention arrest, or harm to the user or the user's own family.
