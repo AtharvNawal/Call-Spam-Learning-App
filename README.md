@@ -76,10 +76,10 @@ The score was 10 out of 10: the person asked why, was not rushed and shared noth
 
 ## How a call runs
 
-> **Status, 26 December 2026:** all calls work using Saaras, Sarvam 105B and Bulbul directly. The Voice Agents path is built but has **not** yet been run with a real agent.
+> **Status, 26 December 2026:** all calls work using Saaras, Sarvam 105B and Bulbul directly. Two voice agents are set up. In Sarvam's own text chat, the man's agent played the Bank call once in Hindi and once in Tamil. A spoken call from the app has **not** been tested yet.
 
-- **With agent IDs set:** Sarvam Voice Agents runs the call.
-- **Without them:** the app takes turns itself. Saaras writes down what you said, Sarvam 105B replies, and Bulbul speaks it. The caller cannot be interrupted while speaking, and [safety.ts](lib/safety.ts) checks every caller sentence first. Code: [directAgent.ts](lib/directAgent.ts), [turn route](app/api/turn/route.ts).
+- **With "Live voice agent" switched on:** a Sarvam Voice Agent runs the call, and you can interrupt it. The switch is on the call list, starts off, and shows only when the agent IDs are set. If no agent can be reached, the same call goes ahead the usual way.
+- **Otherwise:** the app takes turns itself. Saaras writes down what you said, Sarvam 105B replies, and Bulbul speaks it. The caller cannot be interrupted while speaking, and [safety.ts](lib/safety.ts) checks every caller sentence first. Code: [directAgent.ts](lib/directAgent.ts), [turn route](app/api/turn/route.ts).
 
 ```mermaid
 flowchart TD
@@ -95,7 +95,9 @@ flowchart TD
   Score -- "Scores only" --> Coach["The coach, a Managed Agent, says what to work on"]
 ```
 
-This is the English, Hindi and Marathi path. [Languages](#languages) says how the others differ.
+This is the usual path in English, Hindi and Marathi. [Languages](#languages) says how the others differ.
+
+A voice agent speaks as soon as it has a sentence, so our code cannot check its words first. Its rules are only in its instructions, which are in [voice-agents-setup.md](docs/voice-agents-setup.md). That is why it is a choice and not the default.
 
 ## Languages
 
@@ -122,7 +124,7 @@ These are the languages that Sarvam's voice model, Bulbul, speaks itself. An ear
 | Document AI | **Check a message:** reads the words in your picture of a message or letter. | [message](app/api/message/route.ts) | Yes |
 | Content Studio (voice cloning) | **Hear your voice copied:** copies your own voice once, to show that a familiar voice proves nothing. | [copy-voice](app/api/copy-voice/route.ts) | Yes |
 | Managed Agents | **Ask your coach:** an agent reads your scores and says what to work on. Its instructions are in [coach.md](agents/coach.md). Sarvam's API lists it as both a `managed_agent` and a `cowork_agent`. We do not use the Cowork app itself. | [coach](app/api/coach/route.ts), [coach.ts](lib/coach.ts) | Yes |
-| Voice Agents | Can run the live call in English, Hindi and Marathi, so that you can interrupt the caller. The code is ready, but it is switched off until it has been tested with real agents. | [useVoiceCall.ts](lib/useVoiceCall.ts), [proxy route](app/api/sarvam/%5B...path%5D/route.ts) | Not yet |
+| Voice Agents | **Live voice agent:** runs the call in English and all 10 Indian languages, and you can interrupt the caller. It starts switched off. | [useVoiceCall.ts](lib/useVoiceCall.ts), [proxy route](app/api/sarvam/%5B...path%5D/route.ts) | Text chat only |
 
 ## Beyond the call
 
@@ -203,14 +205,14 @@ Join them with `&`, for example `/app?lang=hi&call=bank`. Any other value is ign
 
 ### Host it on Vercel
 
-One project hosts both. Leave Root Directory empty, set the Production Branch to `prod-lpg`, and add the variables in [.env.example](.env.example). Leave the four Voice Agents IDs empty, because that path is untested. [vercel.json](vercel.json) runs the server in Mumbai (`bom1`).
+One project hosts both. Leave Root Directory empty, set the Production Branch to `prod-lpg`, and add the variables in [.env.example](.env.example). The four Voice Agents IDs are optional: without them the "Live voice agent" switch does not show. [vercel.json](vercel.json) runs the server in Mumbai (`bom1`).
 
 ## Known limits
 
 - Most tests used synthetic voices. Real voices have had only a short test, and a noisy room none.
 - The caller usually starts about 3 seconds after you stop speaking.
 - One full call was tested on a physical phone, on Android with Chrome. An iPhone has not been tested.
-- The Voice Agents path is untested.
+- The live voice agent has been tested in text chat only, and our code does not check its words before they are spoken.
 - The wording in every language except English needs a check by native speakers.
 - Request limits slow casual overuse but do not fully protect the credits.
 
@@ -221,8 +223,9 @@ The full list, with what was tested in each language, is in [docs/known-limits.m
 - A "Practice" label stays on every screen and card.
 - No real bank, app or company names. The QR card is a drawing that does not scan.
 - There is no box for typing a PIN or OTP.
-- Audio is never written to disk or a database. Each thing you say in a call or when you practise a reply is sent to Sarvam to be written down.
+- The app never writes audio to disk or a database. Each thing you say in a call or when you practise a reply is sent to Sarvam to be written down.
 - The clips of the last call stay in the browser's memory so you can hear it again. They are not uploaded again, and they go when the next call starts or the page closes.
+- **Live voice agent calls are different:** Sarvam records them, with a transcript, in our Sarvam account for the time set there. The switch says so before you turn it on.
 - A picture for "Check a message" is made smaller in the browser, which also drops its stored place and time, and is then sent to Sarvam to be read. The app tells you first to cover names, account numbers and OTPs. It cannot check that you did.
 - A voice recording for "Hear your voice copied" goes to Sarvam in one request. The app never asks Sarvam to save the voice, and never keeps it. The app cannot check that the voice is yours.
 - The server does not log transcripts, messages or pictures.
