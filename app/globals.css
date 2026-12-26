@@ -179,3 +179,5 @@ a:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
 /* A short phone fits the whole call list */
 @container phone (max-height:800px){.glass .row{padding:9px 0}.glass .ckh{margin-top:12px}.glass .bk{margin-top:0}}
 @container phone (max-height:740px){.glass .row{padding:6px 0}.glass .ckh{margin-top:10px}}
+/* A short phone: the replay scrolls as a whole, so the line and its clues are never cut */
+@container phone (max-height:740px){.wave{margin-top:0;margin-bottom:-26px}.q{flex:1 0 auto;overflow:visible;padding-bottom:12px}}
