@@ -3,16 +3,14 @@ export type Place = { screen: string; day: number | null };
 
 /** `day` is the position in the investment story, or null for a single call. */
 export function depth({ screen, day }: Place): number {
-  const start = day === null ? 2 : 3 + 2 * day; // the menu, or the day screen
+  const start = day === null ? 1 : 2 + 2 * day; // the menu, or the day screen
   switch (screen) {
     case "start":
     case "code":
-    case "language":
-      return 0;
     case "profile":
-      return 1;
+      return 0;
     case "menu":
-      return 2;
+      return 1;
     case "day":
       return start;
     case "call":
