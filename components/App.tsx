@@ -488,6 +488,12 @@ export function App() {
                 <span className="flip"><Icon name="chev" /></span>
               </button>
             )}
+            {ids && (
+              <button className="row hard" role="switch" aria-checked={agent} onClick={() => setAgent(!agent)}>
+                <span><b>{t("va")}</b><small>{t("vaS")}</small></span>
+                <i />
+              </button>
+            )}
             {CALL_TYPES.map((type) => (
               <button key={type} className={type === "inv" ? "row story" : type === "fam" ? "row type fam" : "row type"} onClick={() => choose(type)}>
                 <Icon name={type} />
@@ -500,12 +506,6 @@ export function App() {
               <span><b>{t("hard")}</b><small>{t("hardS")}</small></span>
               <i />
             </button>
-            {ids && (
-              <button className="row hard" role="switch" aria-checked={agent} onClick={() => setAgent(!agent)}>
-                <span><b>{t("va")}</b><small>{t("vaS")}</small></span>
-                <i />
-              </button>
-            )}
             <b className="ckh">{t("toolsT")}</b>
             <button className="row" onClick={() => setView({ name: "message" })}>
               <Icon name="msg" />
