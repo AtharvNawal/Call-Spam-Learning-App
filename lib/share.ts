@@ -1,5 +1,6 @@
 "use client";
 // The result as a picture, drawn in the browser. It never holds the transcript or a quote.
+import type { CallType } from "./calls";
 import { tr, type Key, type Lang } from "./strings";
 
 /** The address people see on a shared picture or link. Inside the app, link to "/" instead. */
@@ -86,6 +87,11 @@ export async function shareCard(file: File): Promise<"shared" | "saved"> {
 /** Sends the landing page link. */
 export async function shareLink(lang: Lang): Promise<"shared" | "copied" | "failed"> {
   return shareText(tr(lang, "familyMsg"), `${LANDING_PAGE}/#${lang}`);
+}
+
+/** Sends the same kind of call, with the score to beat. The link holds nothing else. */
+export async function shareChallenge(lang: Lang, call: CallType, score: number): Promise<"shared" | "copied" | "failed"> {
+  return shareText(tr(lang, "chMsg").replace("{s}", `${score}/10`), `${LANDING_PAGE}/app?${new URLSearchParams({ lang, call, beat: String(score) })}`);
 }
 
 /** Sends a message, and a link if there is one. Copies it where there is no share menu. */
