@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { CALL_TYPES, CALLS, DAY_NUMBER, DAYS, HARDER, isCallId, pickGenuine, type CallId, type CallType, type Profile } from "@/lib/calls";
-import { goalMet, lastScore, loadPast, practiseNext, savePast, type Past } from "@/lib/progress";
+import { goalMet, lastScore, loadPast, practiseNext, readBeat, savePast, type Past } from "@/lib/progress";
 import type { VoiceIds } from "@/lib/proxy";
 import type { Line } from "@/lib/transcript";
 import { sounds } from "@/lib/sound";
@@ -85,6 +85,7 @@ export function App() {
   const [day, setDay] = useState(0);
   const [first, setFirst] = useState<{ score: number; call: Finished } | null>(null);
   const [linkedCall, setLinkedCall] = useState<CallType | null>(null);
+  const [rival, setRival] = useState<{ type: CallType; score: number } | null>(null); // from a challenge link
   const [hard, setHard] = useState(false);
   const [agent, setAgent] = useState(false); // a Sarvam Voice Agent runs the call
   const [past, setPast] = useState<Past[]>([]);
@@ -156,7 +157,10 @@ export function App() {
     const language = LANGS.find((l) => l === query.get("lang"));
     void Promise.resolve().then(async () => {
       if (language) await speakIn(language);
-      setLinkedCall(CALL_TYPES.find((c) => c === query.get("call")) ?? null);
+      const call = CALL_TYPES.find((c) => c === query.get("call")) ?? null;
+      const beat = readBeat(query.get("beat"));
+      setLinkedCall(call);
+      if (call && call !== "inv" && beat !== null) setRival({ type: call, score: beat });
       return unlock(linkedCode.current);
     });
   });
@@ -414,7 +418,11 @@ export function App() {
             onBack={back}
             side={
               <>
-                <p className="intro">{t("lead")}</p>
+                {rival && linkedCall ? (
+                  <p className="intro">{t("chS")} <b>{t("beat")} <bdi dir="ltr">{rival.score}/10</bdi></b></p>
+                ) : (
+                  <p className="intro">{t("lead")}</p>
+                )}
                 <h2>{t("who")}</h2>
                 <p className="lead">{t("whoS")}</p>
                 <WideLine />
@@ -613,6 +621,7 @@ export function App() {
             code={code}
             call={finished!}
             firstScore={first && first.call !== finished ? first.score : null}
+            beat={rival?.type === finished!.callId ? rival.score : null}
             nextLabel={!inStory ? "again" : day < DAYS.length - 1 ? "nday" : "story"}
             onReplay={() => setView({ name: "replay" })}
             onNext={next}
