@@ -661,6 +661,8 @@ export function App() {
               {view.problem !== "limit" && (
                 <button className="go" onClick={() => setView({ name: "ring" })}>{t(view.problem === "dropped" ? "callAgain" : "tryAgain")}</button>
               )}
+              {/* The sample calls are written in these three languages. In the others they open on their own language screen. */}
+              {view.problem === "mic" && <a className="link" href={`/demo.html${["en", "hi", "mr"].includes(lang) ? `#${lang}` : ""}`}>{t("noMic")}</a>}
               <button className="link" onClick={() => setView({ name: "menu" })}>{t("menu")}</button>
             </div>
           </Screen>
