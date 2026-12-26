@@ -6,7 +6,7 @@ import { SIGNS, type Found } from "@/lib/signs";
 import { shareText } from "@/lib/share";
 import { tr, type Key, type Lang } from "@/lib/strings";
 import { useRecorder } from "./useRecorder";
-import { Icon, Screen } from "./ui";
+import { Icon, Screen, VoiceLine, WideLine } from "./ui";
 
 type Props = { lang: Lang; code: string; onBack: () => void };
 
@@ -46,10 +46,25 @@ export function CheckMessage({ lang, code, onBack }: Props) {
   }
 
   return (
-    <Screen lang={lang} onBack={onBack}>
-      <h2 style={{ marginTop: 28 }}>{t("ckT")}</h2>
-      <p className="lead">{t("ckLead")}</p>
-      <p className="warn" style={{ margin: "14px 0" }}><b>{t("ckHide")}</b> {t("ckSent")}</p>
+    <Screen
+      lang={lang}
+      layout="split"
+      name="message"
+      onBack={onBack}
+      side={
+        <>
+          <span className="mark wide"><Icon name="msg" /></span>
+          <h2>{t("ckT")}</h2>
+          <p className="lead">{t("ckLead")}</p>
+        </>
+      }
+      note={<p className="warn"><b>{t("ckHide")}</b> {t("ckSent")}</p>}
+    >
+      {state !== "done" && (
+        <div className="blank wide">
+          {state === "reading" ? <VoiceLine className="fill" lines={14} get={() => ({ a: 0.7, c: "#1f7680" })} /> : <Icon name="msg" />}
+        </div>
+      )}
       <div role="status">
         {state === "failed" && <p>{t("failed")}</p>}
         {state === "done" && !signs && <p>{t("ckNone")}</p>}
@@ -122,9 +137,20 @@ export function CopyVoice({ lang, code, onBack }: Props) {
   }
 
   return (
-    <Screen lang={lang} onBack={onBack}>
-      <h2 style={{ marginTop: 28 }}>{t("vcT")}</h2>
-      <p className="lead">{t("vcLead")}</p>
+    <Screen
+      lang={lang}
+      layout="split"
+      name="copy"
+      onBack={onBack}
+      side={
+        <>
+          <h2>{t("vcT")}</h2>
+          <p className="lead">{t("vcLead")}</p>
+          <WideLine warm />
+        </>
+      }
+      note={state !== "done" && <p className="warn">{t("vcKeep")}</p>}
+    >
       {state === "done" ? (
         <>
           <button className="adv" style={{ margin: "18px 0" }} onClick={() => { copy.current!.currentTime = 0; void copy.current!.play().catch(() => setState("failed")); }}>
@@ -145,10 +171,10 @@ export function CopyVoice({ lang, code, onBack }: Props) {
             <input type="checkbox" checked={agreed} disabled={recording} onChange={(e) => setAgreed(e.target.checked)} />
             <span>{t("vcOk")}</span>
           </label>
-          <p className="warn">{t("vcKeep")}</p>
-          <p role="status">{state === "mic" ? t("micOff") : state === "short" ? t("vcShort") : state === "failed" ? t("failed") : ""}</p>
-          <div className="sp" />
-          <button className="go" disabled={!agreed || state === "copying"} onClick={toggle}>
+          <p role="status" className="after">{state === "mic" ? t("micOff") : state === "short" ? t("vcShort") : state === "failed" ? t("failed") : ""}</p>
+          <div className="sp after" />
+          <button className="go after" disabled={!agreed || state === "copying"} onClick={toggle}>
+            <span className="wide"><Icon name="mic" /></span>
             {t(state === "copying" ? "vcWait" : recording ? "sayNow" : "sayTap")}
           </button>
         </>
@@ -178,7 +204,7 @@ export function TellFamily({ lang, code }: { lang: Lang; code: string }) {
   });
 
   return (
-    <div className="mo">
+    <div className="mo tell">
       <b>{t("tlT")}</b>
       <small>{t("tlS")}</small>
       {text && <p className="qt">{text}</p>}
