@@ -8,6 +8,10 @@ Practise a suspicious call safely, before a real scammer rings. An AI plays an i
 
 https://github.com/user-attachments/assets/bd927b55-3ab1-4c85-b787-3aebe29d4ba9
 
+![Four phone screens: the list of calls with the call to practise next, a live bank call showing a pretend OTP, a result of 10 out of 10 with the warning signs, and the coach's advice](docs/app-screens.png)
+
+*From left: pick a call, talk to the caller, see your score, ask the coach. The call shown is a sample.*
+
 Built for the Sarvam Year-End Hackathon 2026. Track: Learn a New Skill.
 
 > **Status, 26 December 2026:** all calls work using Saaras, Sarvam 105B and Bulbul directly. The Voice Agents path is built but has **not** yet been run with a real agent.
@@ -16,6 +20,22 @@ Built for the Sarvam Year-End Hackathon 2026. Track: Learn a New Skill.
 
 - **With agent IDs set:** Sarvam Voice Agents runs the call.
 - **Without them:** the app takes turns itself. Saaras writes down what you said, Sarvam 105B replies, and Bulbul speaks it. The caller cannot be interrupted while speaking, and [safety.ts](lib/safety.ts) checks every caller sentence first. Code: [directAgent.ts](lib/directAgent.ts), [turn route](app/api/turn/route.ts).
+
+```mermaid
+flowchart TD
+  You(["You speak"]) --> Saaras["Saaras v4 writes it down"]
+  Saaras --> LLM["Sarvam 105B plays the caller"]
+  LLM --> Safe{"Is the sentence safe?<br/>Checked in code"}
+  Safe -- "Yes" --> Bulbul["Bulbul v4 speaks it"]
+  Safe -- "No" --> Fixed["A fixed safe line is used"] --> Bulbul
+  Bulbul --> You
+  You -- "Call ends" --> Prism["Prism checks what you did"]
+  Prism --> Score["Score out of 10, worked out in code"]
+  Score --> Best["Sarvam 105B finds your key reply and the clues"]
+  Score -- "Scores only" --> Coach["The coach, a Managed Agent, says what to work on"]
+```
+
+This is the English, Hindi and Marathi path. [Languages](#languages) says how the others differ.
 
 ## The problem
 
@@ -136,20 +156,14 @@ One project hosts both. Leave Root Directory empty, set the Production Branch to
 
 ## Known limits
 
-- Every call type was tested in English and Hindi, and Bank in Marathi, with synthetic voices. Family also had one short call in Tamil. "Harder calls" were tested on Bank and Family only. Real voices have had only a short test, and a noisy room none.
-- In 94 test turns the caller usually started about 3 seconds after the speaker stopped, and one turn in ten took more than 4.
+- Most tests used synthetic voices. Real voices have had only a short test, and a noisy room none.
+- The caller usually starts about 3 seconds after you stop speaking.
+- One full call was tested on a physical phone, on Android with Chrome. An iPhone has not been tested.
 - The Voice Agents path is untested.
-- Bank was tested in the 20 newer languages with synthetic voices, once handled safely and once not, and Delivery in Telugu, Nepali and Bodo. Those voices read translated lines, so real speakers may be understood less well, above all in Kashmiri. For Bodo, Manipuri and Santali the test gave the app the user's words as text, so understanding real speech in them is untested.
 - The wording in every language except English needs a check by native speakers.
-- Sarvam's pay-as-you-go plan allows 60 translations a minute. Each turn in the 20 newer languages uses one, so about 12 people can be in such calls at once.
-- Voice Agents, if set up, is used for English, Hindi and Marathi only.
-- "Check a message" can miss a sign or show one that is not there. It was tested with made-up messages only.
-- Voice copies are made in 12 languages. The others hear the warning in Hindi, Marathi or English.
-- Bulbul v4 Pro is in limited access and refused some requests when we sent six at once. The caller's voices in Tamil, Telugu, Kannada, Malayalam and Odia work on Flash only, so those calls use Flash throughout. Their advice uses Pro in Tamil, Telugu and Kannada.
-- There is no background call-centre sound.
-- The 12-calls-a-day limit is per browser and easy to bypass. The per-address limit is best effort on Vercel. With `DEMO_PUBLIC=true`, the off switch is the only firm way to stop use.
-- Scores are kept in the browser. The rest is held in memory, so reloading the page starts again. A reload during a call offers that call again.
-- On a physical phone, one call has been tested, on Android with Chrome. Not yet tested on an iPhone or in Safari.
+- Request limits slow casual overuse but do not fully protect the credits.
+
+The full list, with what was tested in each language, is in [docs/known-limits.md](docs/known-limits.md).
 
 ## Safety
 
