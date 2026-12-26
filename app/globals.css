@@ -101,7 +101,7 @@ input{font:inherit;min-height:54px;border-radius:14px;border:1.5px solid #b8c8c8
 .s h2{font-size:34px}
 .top h2{font-size:27px!important}
 .sc,.pt,.mo,.adv,.help,.nav,.tl{flex-shrink:0}
-a.link{display:flex;align-items:center;min-height:44px;text-decoration:underline;flex:none}
+a.link{display:flex;align-items:center;min-height:44px;text-decoration:underline;flex:none}.go+a.link{justify-content:center;text-decoration:none}
 a:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
 .dial small{font-size:19px;color:var(--soft)}
 .sh{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin-top:12px;flex:none}
