@@ -21,7 +21,7 @@ function simple(lang: Lang, calls: Finished[]): Item[] {
   }));
 }
 
-export function Timeline({ lang, code, calls, onDone }: { lang: Lang; code: string; calls: Finished[]; onDone: () => void }) {
+export function Timeline({ lang, code, calls, onBack, onDone }: { lang: Lang; code: string; calls: Finished[]; onBack: () => void; onDone: () => void }) {
   const t = (key: Key) => tr(lang, key);
   const [items, setItems] = useState<Item[] | null>(null);
 
@@ -36,7 +36,7 @@ export function Timeline({ lang, code, calls, onDone }: { lang: Lang; code: stri
     };
   }, [lang, code, calls]);
 
-  if (!items) return <Screen lang={lang} layout="centred"><div className="sp" /><WideLine /><h2>{t("sayWait")}</h2><div className="sp" /></Screen>;
+  if (!items) return <Screen lang={lang} layout="centred" onBack={onBack}><div className="sp" /><WideLine /><h2>{t("sayWait")}</h2><div className="sp" /></Screen>;
 
   // A tap or the Prism check is firmer than the model's reading
   const rows = items.map((item, i) => {
@@ -50,6 +50,7 @@ export function Timeline({ lang, code, calls, onDone }: { lang: Lang; code: stri
       lang={lang}
       layout="band"
       name="timeline"
+      onBack={onBack}
       side={
         <>
           <h2>{t(any ? "where" : "nowhere")}</h2>

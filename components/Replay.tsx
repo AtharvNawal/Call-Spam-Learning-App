@@ -102,6 +102,7 @@ export function Replay({ lang, code, call, clips, onBack }: { lang: Lang; code: 
       lang={lang}
       layout="band"
       name="replay"
+      onBack={onBack}
       side={<h2>{t(call.genuine ? "convR" : "conv")}</h2>}
       bar={<button className="go" onClick={onBack}>{t("back")}</button>}
     >

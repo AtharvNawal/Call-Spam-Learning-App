@@ -25,6 +25,7 @@ type Props = {
   taps: { current: Taps };
   onMute: () => void;
   onHangUp: () => void;
+  onBack: () => void;
   onFell: () => void;
 };
 
@@ -126,6 +127,7 @@ export function LiveCall(p: Props) {
       name="live"
       call
       hidden={hideText}
+      onBack={p.onBack}
       side={
         <>
           <div className="top">
