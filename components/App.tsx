@@ -387,6 +387,7 @@ export function App() {
             onBack={back}
             side={
               <>
+                <p className="intro">{t("lead")}</p>
                 <h2>{t("who")}</h2>
                 <p className="lead">{t("whoS")}</p>
                 <WideLine />
