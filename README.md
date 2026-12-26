@@ -4,7 +4,7 @@ Practise a suspicious call safely, before a real scammer rings. An AI plays an i
 
 **Try it:** https://scamcall.saykart.in. The practice app is at [/app](https://scamcall.saykart.in/app).
 
-**Watch:** the app demo below (under 3 minutes, turn the sound on; also in [full quality](https://drive.google.com/file/d/1fd3ex28_YpGMyipFYYotOc42_ysYOu6t/view?usp=sharing)), the [two-call story](https://scamcall.saykart.in/demo.mp4) (2 minutes: she gives in and scores 1, asks the coach, then scores 10), and the [intro video](https://drive.google.com/file/d/1YliK7EjaklUHCDY9J_VIaEqJa117ypKK/view?usp=sharing).
+**Watch:** the app demo below (under 3 minutes, turn the sound on; also in [full quality](https://drive.google.com/file/d/1fd3ex28_YpGMyipFYYotOc42_ysYOu6t/view?usp=sharing)), and the [intro video](https://drive.google.com/file/d/1YliK7EjaklUHCDY9J_VIaEqJa117ypKK/view?usp=sharing).
 
 https://github.com/user-attachments/assets/73588fdc-3b3b-40fa-80d2-ba5a4937ceed
 
@@ -31,7 +31,7 @@ To hear it in another language, tap the language at the top of any screen.
 
 **The New Year resolution.** "This year, no scammer gets me or my parents." The app turns that into a goal you can finish: score 7 or more on all six kinds of call. A bar on the first list shows how many you have done, and the app suggests the next one. A call takes under 2 minutes, so a call or two a day can finish it in January.
 
-**The track: Learn a New Skill.** You practise, get feedback, and try again with a harder caller. In the [two-call story](https://scamcall.saykart.in/demo.mp4), the second try goes from 1 out of 10 to 10.
+**The track: Learn a New Skill.** You practise, get feedback, and try again with a harder caller. In one of our tests on the live app, a computer-made voice gave in and scored 1 out of 10, then refused on a harder call and scored 10.
 
 **Who it is for.** Anyone who answers a phone in India, above all parents and first-time users of online payments. It speaks to them in their own language, and a call needs very little reading: they answer and talk.
 
