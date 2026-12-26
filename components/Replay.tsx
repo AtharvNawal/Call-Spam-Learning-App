@@ -69,7 +69,7 @@ export function Replay({ lang, code, call, clips, onBack }: { lang: Lang; code: 
     try {
       for (let n = kind === "all" ? 0 : i; n < clips!.length; n++) {
         const clip = clips![n];
-        if (!clip) continue; // this language has no voice for the caller
+        if (!clip) continue; // a line without a recording
         setPicked(n);
         if (!(await playClip(clip)) || kind === "line") break;
       }

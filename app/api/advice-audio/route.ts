@@ -1,5 +1,5 @@
 import { ADVICE_KEYS } from "@/lib/calls";
-import { bad, guard, perform, voicesFor } from "@/lib/server";
+import { bad, guard, perform } from "@/lib/server";
 import { LANGS, loadLang, tr, type Key, type Lang } from "@/lib/strings";
 
 // Accepts a template ID and a language, never free text.
@@ -9,7 +9,7 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const key = body?.template as Key;
   const lang = body?.lang as Lang;
-  if (!ADVICE_KEYS.includes(key) || !LANGS.includes(lang) || !voicesFor(lang)) return bad();
+  if (!ADVICE_KEYS.includes(key) || !LANGS.includes(lang)) return bad();
 
   try {
     await loadLang(lang);

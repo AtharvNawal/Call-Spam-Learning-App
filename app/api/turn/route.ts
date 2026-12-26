@@ -4,9 +4,8 @@
 import { CALLS, FEELINGS, HARDER, isCallId, type CallSpec } from "@/lib/calls";
 import { isUnsafe, namesRealCompany, sentences } from "@/lib/safety";
 import { isCore, LANGUAGES } from "@/lib/languages";
-import { bad, guard, hear, inEnglish, jsonPost, perform, readLines, sarvam, speak, translate } from "@/lib/server";
+import { bad, guard, hear, jsonPost, perform, readLines, sarvam, speak, translate } from "@/lib/server";
 import { LANGS, loadLang, tr, type Lang } from "@/lib/strings";
-import type { Line } from "@/lib/transcript";
 
 function prompt(spec: CallSpec, genuine: boolean, lang: Lang, profile: number, hard: boolean): string {
   const version = genuine ? spec.genuine! : spec.scam!;
@@ -78,9 +77,6 @@ export async function POST(request: Request) {
   const spec = CALLS[callId];
   if (genuine ? !spec.genuine : !spec.scam) return bad();
   const language = lang as Lang;
-  // Sarvam 105B replies in the languages that have a voice. For the rest it replies in English, which is then translated.
-  const thinks: Lang = LANGUAGES[language].voice === "own" ? language : "en";
-  const said = (line: Line) => (thinks === language ? line.content : inEnglish(line));
 
   try {
     await loadLang(language);
@@ -106,13 +102,13 @@ export async function POST(request: Request) {
       if (!heard) return Response.json({ heard: "" });
     }
     const messages: { role: string; content: string }[] = [
-      { role: "system", content: prompt(spec, !!genuine, thinks, profile, meta.hard === true && !genuine) },
+      { role: "system", content: prompt(spec, !!genuine, language, profile, meta.hard === true && !genuine) },
     ];
     const turns = [
-      ...history.slice(-30).map((l) => ({ role: l.role === "user" ? "user" : "assistant", content: said(l) })),
+      ...history.slice(-30).map((l) => ({ role: l.role === "user" ? "user" : "assistant", content: l.content })),
       {
         role: "user",
-        content: heard ? said({ role: "user", content: heard, en: heardEn }) : "(The user is silent. Briefly ask if they can hear you.)",
+        content: heard || "(The user is silent. Briefly ask if they can hear you.)",
       },
     ];
     for (const turn of turns) {
@@ -124,18 +120,13 @@ export async function POST(request: Request) {
       "/v1/chat/completions",
       jsonPost({ model: "sarvam-105b-conversations", reasoning_effort: null, max_tokens: 150, messages }),
     );
-    const { text, end } = clean(String((await response.json()).choices?.[0]?.message?.content ?? ""), spec, !!genuine, thinks);
+    const { text, end } = clean(String((await response.json()).choices?.[0]?.message?.content ?? ""), spec, !!genuine, language);
     if (!text) return Response.json({ heard, heardEn });
 
     let reply = text;
     let replyEn: string | undefined;
-    let audio: string | null;
+    let audio: string;
     if (isCore(language)) {
-      audio = await speak(reply, language, spec.voice);
-    } else if (thinks === "en") {
-      replyEn = text; // already checked
-      reply = await translate(text, "en", language, spec.voice);
-      if (!reply) throw new Error("no translation");
       audio = await speak(reply, language, spec.voice);
     } else {
       // The safety patterns read English, so check a translation while the voice is made

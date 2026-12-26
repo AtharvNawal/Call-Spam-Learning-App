@@ -1,6 +1,5 @@
 "use client";
 // The result as a picture, drawn in the browser. It never holds the transcript or a quote.
-import { LANGUAGES } from "./languages";
 import { tr, type Key, type Lang } from "./strings";
 
 /** The address people see on a shared picture or link. Inside the app, link to "/" instead. */
@@ -25,34 +24,27 @@ export async function drawCard({ lang, type, genuine, score, tip }: Card): Promi
     let line = "";
     for (const word of text.split(" ")) {
       if (line && x.measureText(`${line} ${word}`).width > 920) {
-        x.fillText(line, at(80), y);
+        x.fillText(line, 80, y);
         y += size * 1.3;
         line = word;
       } else line = line ? `${line} ${word}` : word;
     }
-    x.fillText(line, at(80), y);
+    x.fillText(line, 80, y);
     return y + size * 1.3;
   };
-
-  // Right-to-left languages start from the right edge
-  const rtl = !!LANGUAGES[lang].rtl;
-  x.direction = rtl ? "rtl" : "ltr";
-  const at = (left: number) => (rtl ? 1080 - left : left);
 
   x.fillStyle = "#0c363d";
   x.fillRect(0, 0, 1080, 1080);
   x.fillStyle = "#e0694f";
   x.beginPath();
-  x.arc(at(92), 106, 12, 0, 7);
+  x.arc(92, 106, 12, 0, 7);
   x.fill();
   x.font = font(38, 600);
   x.fillStyle = "#cfe2e3";
-  x.fillText(tr(lang, "practice"), at(122), 120);
+  x.fillText(tr(lang, "practice"), 122, 120);
 
   let y = write(name, 270, 68, "#ffffff");
   if (score !== null) {
-    x.direction = "ltr";
-    x.textAlign = "left";
     x.font = font(290, 700);
     x.fillStyle = "#ffffff";
     x.fillText(String(score), 72, y + 210);
@@ -60,14 +52,12 @@ export async function drawCard({ lang, type, genuine, score, tip }: Card): Promi
     x.font = font(100);
     x.fillStyle = "#a9cbcd";
     x.fillText("/10", 90 + width, y + 210);
-    x.direction = rtl ? "rtl" : "ltr";
-    x.textAlign = "start";
     y += 340;
   } else y += 60;
   write(tr(lang, tip), y, 56, "#ffd9cf", 600);
   x.font = font(34, 600);
   x.fillStyle = "#cfe2e3";
-  x.fillText(LANDING_PAGE.replace("https://", ""), at(80), 1010);
+  x.fillText(LANDING_PAGE.replace("https://", ""), 80, 1010);
 
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
   return blob && new File([blob], "scam-call-practice.png", { type: "image/png" });
