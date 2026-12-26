@@ -268,6 +268,9 @@ test("the coach is told scores only, and unsafe advice is never shown", () => {
     good: "You stayed calm.", work: "Take your time when a caller hurries you.",
   });
   assert.equal(say("Good.", "Do not share a code until you verify the caller."), null);
+  assert.equal(say("Good.", "Next time, check who is calling before sending money.")?.work, "Next time, check who is calling.");
+  assert.equal(say("Good.", "Ask for proof before you pay, and slow down")?.work, "Ask for proof, and slow down");
+  assert.equal(say("Good.", "Verify the caller before discussing money")?.work, "Verify the caller");
   assert.equal(say("Good.", "Tell the caller your PIN."), null);
   assert.equal(say("Good.", "Ask if they are from Paytm."), null);
   assert.equal(say("", "Take your time."), null);
