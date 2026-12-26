@@ -4,9 +4,9 @@ Practise a suspicious call safely, before a real scammer rings. An AI plays an i
 
 **Try it:** https://scamcall.saykart.in. The practice app is at [/app](https://scamcall.saykart.in/app).
 
-**Watch:** the app demo below (2 minutes, turn the sound on; also in [full quality](https://drive.google.com/file/d/1fd3ex28_YpGMyipFYYotOc42_ysYOu6t/view?usp=sharing)), and the [intro video](https://drive.google.com/file/d/1YliK7EjaklUHCDY9J_VIaEqJa117ypKK/view?usp=sharing).
+**Watch:** the app demo below (under 3 minutes, turn the sound on; also in [full quality](https://drive.google.com/file/d/1fd3ex28_YpGMyipFYYotOc42_ysYOu6t/view?usp=sharing)), and the [intro video](https://drive.google.com/file/d/1YliK7EjaklUHCDY9J_VIaEqJa117ypKK/view?usp=sharing).
 
-https://github.com/user-attachments/assets/bd927b55-3ab1-4c85-b787-3aebe29d4ba9
+https://github.com/user-attachments/assets/73588fdc-3b3b-40fa-80d2-ba5a4937ceed
 
 ![Four phone screens: the list of calls with the call to practise next, a live bank call showing a pretend OTP, a result of 10 out of 10 with the warning signs, and the coach's advice](docs/app-screens.png)
 
