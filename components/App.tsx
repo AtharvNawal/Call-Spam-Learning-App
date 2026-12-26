@@ -10,6 +10,7 @@ import { depth } from "@/lib/steps";
 import { isCore, LANGUAGES } from "@/lib/languages";
 import { LANGS, loadLang, tr, type Key, type Lang } from "@/lib/strings";
 import { useVoiceCall, type Problem } from "@/lib/useVoiceCall";
+import { LanguagePicker } from "./LanguagePicker";
 import { LiveCall, type Taps } from "./LiveCall";
 import { Replay } from "./Replay";
 import { Result, type Analysis, type Finished } from "./Result";
@@ -390,6 +391,10 @@ export function App() {
           {LANGUAGES[lang].voice !== "own" && <p className="warn">{t(LANGUAGES[lang].voice === "near" ? "nearNote" : "textNote")}</p>}
           {!isCore(lang) && <p className="warn">{t("mtNote")}</p>}
           <p className="warn"><b>{t("warn")}</b></p>
+          <div className="foot">
+            {/* The notes above follow the language, so the menu need not repeat them */}
+            <LanguagePicker lang={lang} onPick={(value) => void speakIn(value).then(() => setSwitched(null))} />
+          </div>
         </Screen>
       );
     case "menu":
@@ -419,14 +424,7 @@ export function App() {
           {switched === lang && LANGUAGES[lang].voice !== "own" && <p className="warn">{t(LANGUAGES[lang].voice === "near" ? "nearNote" : "textNote")}</p>}
           {switched === lang && !isCore(lang) && <p className="warn">{t("mtNote")}</p>}
           <div className="foot">
-            <label className="link pick">
-              <Icon name="globe" />
-              <span>{LANGUAGES[lang].name}</span>
-              <Icon name="down" />
-              <select aria-label={t("chl")} value={lang} onChange={(e) => { const value = e.target.value as Lang; void speakIn(value).then(() => setSwitched(value)); }}>
-                {LANGS.map((l) => <option key={l} value={l} lang={l}>{LANGUAGES[l].name}</option>)}
-              </select>
-            </label>
+            <LanguagePicker lang={lang} onPick={(value) => void speakIn(value).then(() => setSwitched(value))} />
             <a className="link" href={`${LANDING_PAGE}/#${lang}`}>{t("about")}</a>
           </div>
         </Screen>
