@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { CALL_TYPES, CALLS, DAY_NUMBER, DAYS, HARDER, isCallId, pickGenuine, type CallId, type CallType, type Profile } from "@/lib/calls";
-import { lastScore, loadPast, practiseNext, savePast, type Past } from "@/lib/progress";
+import { goalMet, lastScore, loadPast, practiseNext, savePast, type Past } from "@/lib/progress";
 import type { VoiceIds } from "@/lib/proxy";
 import { sounds } from "@/lib/sound";
 import { depth } from "@/lib/steps";
@@ -424,6 +424,7 @@ export function App() {
         );
       case "menu": {
         const suggestion = practiseNext(past);
+        const met = goalMet(past);
         const up = suggestion === "hard" && hard ? null : suggestion; // already on
         return (
           <Screen
@@ -447,6 +448,11 @@ export function App() {
               </>
             }
           >
+            <div className="goal">
+              <p><b>{t("goalT")}</b><small>{t(met.length === CALL_TYPES.length ? "goalD" : "goalS")}</small></p>
+              <bdi dir="ltr">{met.length}/{CALL_TYPES.length}</bdi>
+              <span aria-hidden>{CALL_TYPES.map((type, i) => <i key={type} className={i < met.length ? "on" : ""} />)}</span>
+            </div>
             {up && (
               <button className="row next" onClick={() => (up === "hard" ? setHard(true) : choose(up.type))}>
                 <span><small>{t("nextUp")}</small><b>{t(up === "hard" ? "hard" : up.type)}</b><small>{t(up === "hard" ? "hardS" : up.missed ? CHECK_TEXT[up.missed][1] : (`${up.type}S` as Key))}</small></span>

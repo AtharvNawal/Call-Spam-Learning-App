@@ -4,7 +4,7 @@ import { CALL_TYPES, CALLS, FEELINGS, pickGenuine } from "../lib/calls.ts";
 import { mentions, saidOtp } from "../lib/detect.ts";
 import { isUnsafe, namesRealCompany } from "../lib/safety.ts";
 import { coachMessage, readAdvice } from "../lib/coach.ts";
-import { lastScore, practiseNext, readPast } from "../lib/progress.ts";
+import { lastScore, practiseNext, goalMet, readPast } from "../lib/progress.ts";
 import { authorize, checkAccess } from "../lib/proxy.ts";
 import { pickQuote, scoreScam, withoutSpeech } from "../lib/scoring.ts";
 import { readSigns, SIGNS } from "../lib/signs.ts";
@@ -272,4 +272,10 @@ test("the coach is told scores only, and unsafe advice is never shown", () => {
   assert.equal(say("Good.", "Ask if they are from Paytm."), null);
   assert.equal(say("", "Take your time."), null);
   assert.equal(readAdvice("sorry"), null);
+});
+
+test("the New Year goal counts each kind of call once, from 7 up", () => {
+  const p = (type: "bank" | "fam" | "pay", score: number) => ({ type, score, missed: null });
+  assert.deepEqual(goalMet([]), []);
+  assert.deepEqual(goalMet([p("fam", 9), p("bank", 7), p("bank", 10), p("bank", 2), p("pay", 6)]), ["bank", "fam"]);
 });
