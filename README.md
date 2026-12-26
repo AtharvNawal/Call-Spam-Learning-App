@@ -4,7 +4,7 @@ Practise a suspicious call safely, before a real scammer rings. An AI plays an i
 
 **Try it:** https://scamcall.saykart.in. The practice app is at [/app](https://scamcall.saykart.in/app).
 
-**Watch:** the app demo below (2 minutes, turn the sound on; also in [full quality](https://drive.google.com/file/d/1fd3ex28_YpGMyipFYYotOc42_ysYOu6t/view?usp=sharing)), and the [intro video](https://drive.google.com/file/d/1YliK7EjaklUHCDY9J_VIaEqJa117ypKK/view?usp=sharing).
+**Watch:** the [newest demo](https://scamcall.saykart.in/demo.mp4) (2 minutes, with sound). One person takes two live calls: she gives in and scores 1, asks the coach, then scores 10. There is also an earlier demo below (2 minutes, turn the sound on; also in [full quality](https://drive.google.com/file/d/1fd3ex28_YpGMyipFYYotOc42_ysYOu6t/view?usp=sharing)), and the [intro video](https://drive.google.com/file/d/1YliK7EjaklUHCDY9J_VIaEqJa117ypKK/view?usp=sharing).
 
 https://github.com/user-attachments/assets/bd927b55-3ab1-4c85-b787-3aebe29d4ba9
 
@@ -28,6 +28,10 @@ To hear it in another language, tap the language at the top of any screen.
 **The problem.** Indians reported losing about ₹22,495 crore to cyber fraud in 2025, mainly in investment scams ([ThePrint](https://theprint.in/india/cybercrime-saw-24-spike-in-2025-indians-lost-rs-22495-crore-mainly-in-investment-scams/2859930)). Many people know the warnings, but still give in when a friendly caller builds trust and then creates pressure.
 
 **The skill.** Saying no to a confident voice is a skill, and reading advice is not the same as practising it. People practise fire drills before a fire. This is a drill for scam calls: you talk, make mistakes where nothing can be lost, and try again.
+
+**The New Year resolution.** "This year, no scammer gets me or my parents." The app turns that into a goal you can finish: score 7 or more on all six kinds of call. A bar on the first list shows how many you have done, and the app suggests the next one. A call takes under 2 minutes, so a call or two a day can finish it in January.
+
+**The track: Learn a New Skill.** You practise, get feedback, and try again with a harder caller. In our [newest demo](https://scamcall.saykart.in/demo.mp4), the second try goes from 1 out of 10 to 10.
 
 **Who it is for.** Anyone who answers a phone in India, above all parents and first-time users of online payments. It speaks to them in their own language, and a call needs very little reading: they answer and talk.
 
@@ -59,7 +63,7 @@ The score was 10 out of 10: the person asked why, was not rushed and shared noth
 3. Talk. A pretend OTP, payment or QR card appears when the caller asks for it.
 4. Get a score, a quote of your own reply, a better reply you can say aloud and the warning signs of that scam.
 5. Replay the call with its clues marked, and hear any line or the whole call again. The four-call investment story ends with "Where did he get you?".
-6. See what to practise next. The app picks your weakest call, then one you have not tried. "Ask your coach" explains what is going well and which habit to build.
+6. Work towards your New Year goal, and see what to practise next. The app picks your weakest call, then one you have not tried. "Ask your coach" explains what is going well and which habit to build.
 7. Share a picture of your score, or send the link to your family.
 
 ## Why it works this way

@@ -101,6 +101,9 @@ const extra = {
   coWait: { en: "Looking at your scores…", hi: "आपके स्कोर देख रहे हैं…", mr: "तुमचे स्कोअर पाहत आहोत…" },
   coGood: { en: "Going well", hi: "क्या अच्छा चल रहा है", mr: "काय चांगले चालले आहे" },
   coWork: { en: "Work on this", hi: "इस पर ध्यान दीजिए", mr: "याकडे लक्ष द्या" },
+  goalT: { en: "My New Year goal", hi: "मेरा नए साल का लक्ष्य", mr: "माझे नवीन वर्षाचे ध्येय" },
+  goalS: { en: "Score 7 or more on every kind of call", hi: "हर तरह की कॉल पर 7 या उससे ज़्यादा स्कोर", mr: "प्रत्येक प्रकारच्या कॉलवर 7 किंवा जास्त स्कोअर" },
+  goalD: { en: "Goal reached. Keep practising with harder calls.", hi: "लक्ष्य पूरा हुआ। मुश्किल कॉल से अभ्यास जारी रखिए।", mr: "ध्येय पूर्ण झाले. अवघड कॉलसह सराव सुरू ठेवा." },
   scClear: { en: "Clear my scores", hi: "मेरे स्कोर मिटाएँ", mr: "माझे स्कोअर पुसा" },
 } satisfies Record<string, Entry>;
 
