@@ -18,7 +18,6 @@ h1,h2,p{margin:0}h1,h2{font-weight:640;line-height:1.1;letter-spacing:-.015em;te
 .sp{flex:1}
 
 
-.hero{height:210px;margin:14px -24px 24px;position:relative;flex:none}.hero canvas{width:100%;height:100%;display:block}
 .s h2{font-size:36px}.s .lead{font-size:18px;color:var(--soft);margin-top:10px}
 .go{width:100%;min-height:58px;border-radius:16px;background:var(--ink);color:#fff;font-size:19px;font-weight:600;transition:transform .15s,background .2s;flex:none}.go:hover{background:var(--mid)}.go:active{transform:scale(.975)}
 .go,.dial b{padding-top:.22em}.say button{padding-top:12px!important}.card .two button{padding-top:9px}
@@ -67,7 +66,7 @@ h1,h2,p{margin:0}h1,h2{font-weight:640;line-height:1.1;letter-spacing:-.015em;te
 @media (max-height:780px) and (max-width:699px){.s{padding:16px 24px 16px}.call{padding-bottom:12px}.call .top{margin-top:6px}.call .top h2{font-size:23px}.call .top small{font-size:14.5px}.call .top time{font-size:19px}.call .voice{height:34px}
 .card{padding:10px 14px 12px;border-radius:18px;margin-bottom:4px}.card header{margin-bottom:1px;font-size:14px}.card strong{font-size:33px}.card svg.qr{width:86px;height:86px;margin:2px auto}.card .two{margin-top:7px}.card button{min-height:44px;font-size:16px;padding-top:7px}.card .two b{font-size:19px}
 .log{gap:8px}.l{font-size:18px;line-height:1.3}.l small{font-size:13.5px}.say{gap:6px;margin-bottom:9px;min-height:94px}.say button{min-height:44px;font-size:16.5px;padding:8px 14px 5px!important;border-radius:13px}
-.live .keys{font-size:14.5px}.live .keys button{gap:3px}.live .keys span{--z:46px}.live .keys .no span{--z:54px}.live .keys svg{width:22px;height:22px}.who{margin-top:44px}.hero{height:150px;margin-bottom:14px}.s h2{font-size:31px}.big{font-size:76px!important}.row{padding:12px 0}.sc{margin-top:8px}.pt li{padding:7px 0}}
+.live .keys{font-size:14.5px}.live .keys button{gap:3px}.live .keys span{--z:46px}.live .keys .no span{--z:54px}.live .keys svg{width:22px;height:22px}.who{margin-top:44px}.s h2{font-size:31px}.big{font-size:76px!important}.row{padding:12px 0}.sc{margin-top:8px}.pt li{padding:7px 0}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
 /* Live app */
@@ -75,7 +74,6 @@ h1,h2,p{margin:0}h1,h2{font-weight:640;line-height:1.1;letter-spacing:-.015em;te
 body{min-height:100dvh;display:flex;justify-content:center}
 main.s{position:relative;inset:auto;width:100%;height:100dvh;background:var(--paper);color:var(--ink)}
 main.s.call{color:#fff;background:var(--deep)}
-.hero .fill{width:100%;height:100%}
 .voice.tall{height:150px}
 .keys.ringing{--z:76px;margin-bottom:24px}
 .card button:disabled{opacity:.5}
@@ -145,7 +143,7 @@ a:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
 @media (max-width:699px){
 .wide{display:none!important}
 .side>.head~h2:not(.big){margin-top:26px}.menu .side>h2{margin-bottom:10px}.profile .lead{margin-bottom:14px}
-.language .warn{margin-top:14px}.message .warn{margin:14px 0}
+.message .warn{margin:14px 0}
 .day .head{order:-2}.day .days{order:-1}
 .copy .tail>*{order:1}.copy .after{order:2}
 .checking h2{text-align:center;margin-top:26px}
@@ -166,7 +164,7 @@ main.s{--pad:clamp(24px,4vw,60px);display:grid;grid-template-rows:auto 1fr auto 
 .side>h2,.centred .body>h2,.s:not(:lang(en)):not(:lang(hi)):not(:lang(mr)) :is(.side,.body)>h2{margin:0;font-size:clamp(38px,4.4vw,64px);line-height:1.1;letter-spacing:-.015em}
 .s:not(:lang(en)):not(:lang(hi)):not(:lang(mr)) :is(.side,.body)>h2{font-size:clamp(30px,3.3vw,48px);line-height:1.3;letter-spacing:0}
 .side>.lead,.centred .lead{margin:0;font-size:21px;line-height:1.5;color:#cfe2e3;max-width:30em}
-.voice.wide,.hero{width:calc(100% + 2*var(--pad));height:120px;margin:0 calc(-1*var(--pad));flex:none}
+.voice.wide{width:calc(100% + 2*var(--pad));height:120px;margin:0 calc(-1*var(--pad));flex:none}
 .tail .warn{border:0;padding:0;font-size:18px;line-height:1.5;color:#cfe2e3}.tail .warn b{color:#fff}
 .tail .link{align-self:flex-start;padding:0;color:#cfe2e3;font-size:18px}
 .body .go,.bar .go{width:auto;min-width:200px;min-height:62px;padding:8px 30px 4px;font-size:20px;line-height:1.25}
@@ -178,10 +176,6 @@ main.s{--pad:clamp(24px,4vw,60px);display:grid;grid-template-rows:auto 1fr auto 
 .sheet .langs{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:10px}.sheet .langs .go{min-height:58px;font-size:20px}
 
 /* Language */
-.language .body .langs{grid-template-columns:repeat(auto-fill,minmax(min(46%,150px),1fr));gap:12px;margin:0}
-.language .body .langs .go{min-height:72px;min-width:0;padding:8px 10px 4px;border-radius:18px;font-size:24px;line-height:1.3;background:#eef4f3;box-shadow:none}.language .body .langs .go:hover{background:#d8e7e6}
-.language .body .warn{order:1;padding-top:22px;font-size:18px;line-height:1.45}.language .body .warn b{display:block;font-size:20px}
-.language .body .link{order:2;align-self:flex-start;padding:0;margin-top:-12px}
 
 /* Who are you practising as, and the call list */
 .profile .body{gap:18px}
@@ -297,12 +291,10 @@ main.band{grid-template-rows:auto 1fr auto}
 /* Two panels side by side, where the words and buttons fit. A phone on its side is short, so it gets them too */
 @media (min-width:900px),(min-width:700px) and (max-height:520px){
 main.split{grid-template-columns:2fr 3fr;grid-template-rows:minmax(min-content,1fr) auto auto}
-main.language{grid-template-columns:calc(33.3% + 80px) 1fr}main.menu{grid-template-columns:clamp(300px,37vw,380px) 1fr}
+main.menu{grid-template-columns:clamp(300px,37vw,380px) 1fr}
 .split .side{grid-area:1/1;padding:40px var(--pad) 24px;gap:20px}.split .tail{grid-area:2/1;padding-bottom:36px}.split .body{grid-area:1/2/3/3;padding:44px clamp(20px,4.5vw,64px)}
 .split .head{margin-bottom:auto}.split .side>:last-child{margin-bottom:auto}
 .voice.wide{height:clamp(90px,25vh,200px)}
-.language .hero{flex:1 1 200px;height:auto;min-height:120px}.language .side{padding-bottom:40px}.language .side>:last-child,.language .head{margin-bottom:0}
-.language .side>h2{font-size:clamp(38px,4.6vw,66px);line-height:1.15}.language .body .langs .go{min-height:84px}
 main.live{grid-template-rows:minmax(0,1fr) auto}.live .side{gap:20px}.live .head,.live .side>:last-child{margin-bottom:0}.live .voice{flex:1 1 60px;min-height:40px;max-height:300px;height:auto;margin-top:auto}.live .side>.turn{margin-bottom:auto}
 .live .body{padding:40px var(--pad)}
 .replay .body{grid-template-columns:3fr 2fr}
@@ -313,7 +305,7 @@ main.live{grid-template-rows:minmax(0,1fr) auto}.live .side{gap:20px}.live .head
 }
 /* Stacked, the words and choices matter more than the voice line */
 @media (min-width:700px) and (max-width:899px) and (min-height:521px){
-:is(.profile,.menu,.copy) .voice.wide{display:none}.language .hero{height:84px}.replay .wave{height:160px}.replay .seg i{height:calc(var(--h)*1.25px)}.profile .row>svg{width:72px;height:72px;padding:18px}.side,.tail{padding-block:22px}.tail{padding-block:18px}.message .side{padding-bottom:0}
+:is(.profile,.menu,.copy) .voice.wide{display:none}.replay .wave{height:160px}.replay .seg i{height:calc(var(--h)*1.25px)}.profile .row>svg{width:72px;height:72px;padding:18px}.side,.tail{padding-block:22px}.tail{padding-block:18px}.message .side{padding-bottom:0}
 }
 @media (min-width:700px) and (max-height:520px){
 .split .side{padding-block:16px 8px;gap:8px}.split .tail{padding-bottom:12px}.split .body,.live .body{padding-block:16px}.live .keys{--z:48px}.live .keys button{gap:4px;font-size:15px}.live .top h2{font-size:24px!important}.live .turn{font-size:18px}

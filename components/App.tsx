@@ -15,7 +15,7 @@ import { Replay } from "./Replay";
 import { Result, type Analysis, type Finished } from "./Result";
 import { Timeline } from "./Timeline";
 import { CheckMessage, CopyVoice } from "./Tools";
-import { Icon, Screen, VoiceLine, wide, WideLine } from "./ui";
+import { Icon, Screen, VoiceLine, WideLine } from "./ui";
 
 const MAX_SECONDS = process.env.NODE_ENV === "production" ? 110 : 55; // billed by the whole minute
 const DAILY_LIMIT = 12;
@@ -23,7 +23,6 @@ const DAILY_LIMIT = 12;
 type View =
   | { name: "start" }
   | { name: "code" }
-  | { name: "language" }
   | { name: "profile" }
   | { name: "menu" }
   | { name: "message" }
@@ -120,7 +119,7 @@ export function App() {
       setCode(value);
       setIds(data.ids);
       const cut = interruptedCall();
-      if (!cut) return setView(linked.current.lang ? { name: "profile" } : { name: "language" });
+      if (!cut) return setView({ name: "profile" });
       // The page was reloaded during a call
       await speakIn(cut.lang);
       setProfile(cut.profile);
@@ -138,22 +137,19 @@ export function App() {
   }
 
   // A link can carry ?code=, ?lang=, ?call= and &order=fixed. Other values are ignored.
-  const linked = useRef<{ code: string; lang?: Lang }>({ code: "" });
+  const linkedCode = useRef("");
   const started = useRef(false);
   useEffect(() => {
     if (started.current) return;
     started.current = true;
     const query = new URLSearchParams(location.search);
     fixedOrder.current = query.get("order") === "fixed";
-    linked.current = {
-      code: query.get("code") ?? "",
-      lang: LANGS.find((l) => l === query.get("lang")),
-    };
-    const { code: given, lang: language } = linked.current;
+    linkedCode.current = query.get("code") ?? "";
+    const language = LANGS.find((l) => l === query.get("lang"));
     void Promise.resolve().then(async () => {
       if (language) await speakIn(language);
       setLinkedCall(CALL_TYPES.find((c) => c === query.get("call")) ?? null);
-      return unlock(given);
+      return unlock(linkedCode.current);
     });
   });
 
@@ -198,12 +194,10 @@ export function App() {
     switch (view.name) {
       case "start":
       case "code":
-      case "language":
+      case "profile":
         // Not a page of this app, so it is a real page load
         // eslint-disable-next-line @next/next/no-location-assign-relative-destination
         return location.assign(home);
-      case "profile":
-        return setView({ name: "language" });
       case "menu":
         return setView({ name: "profile" });
       case "message":
@@ -238,9 +232,7 @@ export function App() {
   const storyDay = view.name === "day" ? view.step : inStory ? day : null;
   useEffect(() => {
     if (view.name === "start") return;
-    // A link with a language starts at the profile screen
-    const first = linked.current.lang ? 1 : 0;
-    const want = Math.max(0, depth({ screen: view.name, day: storyDay }) - first);
+    const want = depth({ screen: view.name, day: storyDay });
     let now = at.current ?? (history.state?.step as number | undefined) ?? 0; // kept by a reload
     if (want < now) history.go(want - now);
     while (now < want) history.pushState({ step: ++now }, "");
@@ -364,7 +356,7 @@ export function App() {
             <WideLine />
             <h2 role="status">{t(codeError ?? "thinking")}</h2>
             <div className="sp" />
-            {codeError && <button className="go" onClick={() => void unlock(linked.current.code)}>{t("tryAgain")}</button>}
+            {codeError && <button className="go" onClick={() => void unlock(linkedCode.current)}>{t("tryAgain")}</button>}
           </Screen>
         );
       case "code":
@@ -386,33 +378,6 @@ export function App() {
             <div className="sp" />
           </Screen>
         );
-      case "language":
-        return (
-          <Screen
-            lang={lang}
-            layout="split"
-            name="language"
-            onBack={back}
-            side={
-              <>
-                <div className="hero"><VoiceLine className="fill" lines={16} get={() => ({ a: 0.95, c: wide() ? "#bfeef0" : "#1f7680" })} /></div>
-                <h2>{t("title")}</h2>
-                <p className="lead">{t("lead")}</p>
-              </>
-            }
-          >
-            <p className="warn"><b>{t("warn")}</b> {t("nosave")}</p>
-            <div className="sp" />
-            <div className="langs">
-              {LANGS.map((l) => (
-                <button key={l} className="go alt" lang={l} onClick={async () => { sounds.connect(); await speakIn(l); setView({ name: "profile" }); }}>
-                  {LANGUAGES[l].name}
-                </button>
-              ))}
-            </div>
-            <a className="link" href={home}>{t("about")}</a>
-          </Screen>
-        );
       case "profile":
         return (
           <Screen
@@ -431,7 +396,7 @@ export function App() {
               <>
                 {LANGUAGES[lang].voice !== "own" && <p className="warn">{t(LANGUAGES[lang].voice === "near" ? "nearNote" : "textNote")}</p>}
                 {!isCore(lang) && <p className="warn">{t("mtNote")}</p>}
-                <p className="warn"><b>{t("warn")}</b></p>
+                <p className="warn"><b>{t("warn")}</b> {t("nosave")}</p>
               </>
             }
           >
@@ -636,7 +601,7 @@ export function App() {
 
   // The language screen is a picker itself, and the start screen has no words to change yet
   return (
-    <WithLanguages lang={lang} onPick={(value) => void pickLanguage(value)} off={view.name === "start" || view.name === "language"}>
+    <WithLanguages lang={lang} onPick={(value) => void pickLanguage(value)} off={view.name === "start"}>
       {screen()}
     </WithLanguages>
   );
