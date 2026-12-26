@@ -269,5 +269,8 @@
  "coSent": "ꯅꯍꯥꯛꯀꯤ ꯁ꯭ꯀꯣꯔꯁꯤꯡ ꯈꯛꯇꯃꯛ ꯊꯥꯏ꯫ ꯅꯍꯥꯛꯅ ꯍꯥꯏꯈꯤꯕ ꯑꯗꯨ ꯀꯩꯗꯧꯉꯩꯗꯁꯨ ꯊꯥꯗꯦ꯫",
  "coWait": "ꯅꯍꯥꯛꯀꯤ ꯁ꯭ꯀꯣꯔꯁꯤꯡ ꯑꯗꯨ ꯌꯦꯡꯂꯤ...",
  "coGood": "ꯀꯔꯤ ꯐꯖꯅ ꯆꯠꯂꯤ?",
- "coWork": "ꯃꯁꯤꯗ ꯄꯨꯛꯅꯤꯡ ꯆꯪꯕꯤꯌꯨ"
+ "coWork": "ꯃꯁꯤꯗ ꯄꯨꯛꯅꯤꯡ ꯆꯪꯕꯤꯌꯨ",
+ "goalT": "ꯑꯩꯒꯤ ꯑꯅꯧꯕ ꯆꯍꯤꯒꯤ ꯄꯥꯟꯗꯝ",
+ "goalS": "Score 7 or more on every kind of call",
+ "goalD": "Goal reached. Keep practising with harder calls."
 }
