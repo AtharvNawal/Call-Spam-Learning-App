@@ -43,6 +43,7 @@ export function Result(props: {
   nextLabel: Key;
   onReplay: () => void;
   onNext: () => void;
+  onBack: () => void;
 }) {
   const { lang, code, call } = props;
   const a = call.analysis;
@@ -124,6 +125,7 @@ export function Result(props: {
       lang={lang}
       layout={silent ? "centred" : "split"}
       name="result"
+      onBack={props.onBack}
       side={!silent && verdict}
       bar={
         <>

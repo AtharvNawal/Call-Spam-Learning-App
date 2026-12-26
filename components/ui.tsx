@@ -79,7 +79,6 @@ export function Screen({ lang, layout, name = "", call, hidden, onBack, side, no
       )}
       <div className="side">
         <div className="head">
-          <Practice lang={lang} />
           {onBack && <button className="bk" onClick={onBack}><span className="flip"><Icon name="back" /></span>{tr(lang, "goBack")}</button>}
           {openLanguages && (
             <button className="pick" aria-haspopup="dialog" onClick={openLanguages}>
@@ -89,6 +88,7 @@ export function Screen({ lang, layout, name = "", call, hidden, onBack, side, no
               <span className="hid">{tr(lang, "chl")}</span>
             </button>
           )}
+          <Practice lang={lang} />
         </div>
         {side}
       </div>
