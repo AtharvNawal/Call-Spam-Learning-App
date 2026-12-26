@@ -129,14 +129,14 @@ export async function askJson<T>(prompt: string, timeoutMs = 6000): Promise<T | 
 
 export const jsonPost = (body: unknown) => json(keyHeader(), body);
 
-export async function translate(text: string, from: Lang, to: Lang, gender?: "male" | "female"): Promise<string> {
+export async function translate(text: string, from: Lang, to: Lang, gender?: "male" | "female", formal = false): Promise<string> {
   const response = await sarvam(
     "/translate",
     jsonPost({
       input: text.slice(0, 1900),
       source_language_code: LANGUAGES[from].code,
       target_language_code: LANGUAGES[to].code,
-      model: "sarvam-translate:v1",
+      ...(formal ? { model: "mayura:v1", mode: "formal" } : { model: "sarvam-translate:v1" }),
       ...(gender ? { speaker_gender: gender === "male" ? "Male" : "Female" } : {}),
     }),
   );
