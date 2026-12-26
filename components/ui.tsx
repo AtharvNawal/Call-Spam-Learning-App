@@ -71,7 +71,7 @@ type ScreenProps = {
 export function Screen({ lang, layout, name = "", call, hidden, onBack, side, note, children, tail, bar }: ScreenProps) {
   const openLanguages = use(OpenLanguages);
   return (
-    <main className={`s ${layout} ${name}${call ? " call" : ""}${hidden ? " hide" : ""}`} lang={lang} dir={LANGUAGES[lang].rtl ? "rtl" : undefined}>
+    <main className={`s ${layout} ${name}${call ? " call" : ""}${hidden ? " hide" : ""}`} lang={lang}>
       {call && (
         <div className="sky">
           <i />
