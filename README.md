@@ -19,7 +19,7 @@ Indians reported losing about ₹22,495 crore to cyber fraud in 2025, mainly in 
 
 ## What you can do
 
-1. Choose English or any of the 22 scheduled Indian languages, and practise as a student, shop owner or retired person. A button at the top of every later screen changes the language. During a call, the call rings again in the new one.
+1. Practise as a student, shop owner or retired person. The app starts in English, and a button at the top of every screen changes it to any of the 22 scheduled Indian languages. During a call, the call rings again in the new one.
 2. Take a Bank, Payment, Refund, Delivery or Investment call. The caller may be genuine or a scammer.
 3. Talk. A pretend OTP, payment or QR card appears when the caller asks for it.
 4. Get a score, a quote of your own reply and a better reply you can say aloud.
@@ -105,7 +105,7 @@ One address can make 90 requests in 10 minutes without a code, or 300 with it. T
 
 | Add to the address | Effect |
 |---|---|
-| `?lang=en`, `hi`, `ta` and so on | Skips the language screen. The codes are in [languages.ts](lib/languages.ts). |
+| `?lang=en`, `hi`, `ta` and so on | Starts in that language. The codes are in [languages.ts](lib/languages.ts). |
 | `?call=bank`, `pay`, `ref`, `del` or `inv` | Rings that call once a profile is chosen. `inv` opens day 1 of the investment story. |
 | `?code=...` | Uses the access code |
 | `?order=fixed` | Sets the order of genuine and scam calls |
