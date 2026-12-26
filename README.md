@@ -2,11 +2,15 @@
 
 Practise a suspicious call safely, before a real scammer rings. An AI plays an invented caller, you talk back, and the app shows what you did well, which clues you missed and what to say next time.
 
-**Try it:** https://scamcall.saykart.in. The practice app is at [/app](https://scamcall.saykart.in/app). **Video:** not recorded yet.
+**Try it:** https://scamcall.saykart.in. The practice app is at [/app](https://scamcall.saykart.in/app).
+
+**Watch:** the app demo below (2 minutes, turn the sound on; also in [full quality](https://drive.google.com/file/d/1fd3ex28_YpGMyipFYYotOc42_ysYOu6t/view?usp=sharing)), and the [intro video](https://drive.google.com/file/d/1YliK7EjaklUHCDY9J_VIaEqJa117ypKK/view?usp=sharing).
+
+https://github.com/user-attachments/assets/bd927b55-3ab1-4c85-b787-3aebe29d4ba9
 
 Built for the Sarvam Year-End Hackathon 2026. Track: Learn a New Skill.
 
-> **Status, 25 December 2026:** all calls work using Saaras, Sarvam 105B and Bulbul directly. The Voice Agents path is built but has **not** yet been run with a real agent.
+> **Status, 26 December 2026:** all calls work using Saaras, Sarvam 105B and Bulbul directly. The Voice Agents path is built but has **not** yet been run with a real agent.
 
 ## How a call runs
 
@@ -22,7 +26,7 @@ Indians reported losing about ₹22,495 crore to cyber fraud in 2025, mainly in 
 1. Practise as a student, shop owner or retired person. The app starts in English, and a button at the top of every screen changes it to any of the 22 scheduled Indian languages. During a call, the call rings again in the new one.
 2. Take a Bank, Payment, Refund, Delivery or Investment call. The caller may be genuine or a scammer.
 3. Talk. A pretend OTP, payment or QR card appears when the caller asks for it.
-4. Get a score, a quote of your own reply and a better reply you can say aloud.
+4. Get a score, a quote of your own reply, a better reply you can say aloud and the warning signs of that scam.
 5. Replay the call with its clues marked, and hear any line or the whole call again. The four-call investment story ends with "Where did he get you?".
 6. Share a picture of your score, or send the link to your family.
 
@@ -61,6 +65,18 @@ Cowork is not used. We found no public API for it in [Sarvam's docs](https://doc
 - **Check a message.** Add a picture of a message or letter. The app lists the warning signs it finds and quotes the words that show them. It never says a message is safe.
 - **Hear your voice copied.** Read one line, and a computer says a fixed warning in your voice. You cannot choose the words. You must first confirm that the voice is yours.
 - **Warn your family.** After a call, say what happened. The app writes it as a message you can send.
+
+## What testers said
+
+Five people we know tried the app on 26 December 2026. It is a small group, so take it as a first look and not as proof. Four scored 8 or 9 out of 10. One believed the caller and scored 3. Hindi and Marathi answers are translated.
+
+| Tester | Language | Score | What they said | What we did |
+|---|---|---|---|---|
+| Parent, 50s | Hindi | 9 | "The website is easy to understand. I liked practising calls about bank fraud and OTPs." Asked for bigger, easier instructions. | The first screen now explains the app in larger text. |
+| Parent, 50s | Marathi | 8 | "It was very good that I can practise in Marathi. Sometimes it was hard to tell if a call was real or a scam." Asked for simple warning signs. | The result now lists the warning signs of that scam. |
+| Parent, 50s | Hindi | 3 | "At first I thought a call from the bank must be genuine. I was trusting what the caller said." | The same list says plainly that a bank never asks for your OTP. |
+| Friend, 20s | English | 8 | "It feels more useful than just reading about scams because you actually get to respond to a caller." Asked for more kinds of scam and caller. | Not yet. |
+| Friend, 20s | Marathi | 8 | "At first the call felt real and I almost fell for it. The caller spoke very confidently." Asked for more urgency and pressure. | Not yet. |
 
 ## How the score works
 
