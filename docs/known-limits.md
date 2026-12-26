@@ -4,11 +4,12 @@ The short version is in the [README](../README.md#known-limits).
 
 - Every call type was tested in English and Hindi, and Bank in Marathi, with synthetic voices. Family also had one short call in Tamil. "Harder calls" were tested on Bank and Family only. Real voices have had only a short test, and a noisy room none.
 - In 94 test turns the caller usually started about 3 seconds after the speaker stopped, and one turn in ten took more than 4.
-- The Voice Agents path is untested.
+- The live voice agent has been tested only in Sarvam's text chat: the Bank call in Hindi (refused) and Tamil (OTP read out), with the man's agent. No spoken call from the app has been tested, and the woman's agent has not been tried.
 - Bank was tested in the 8 machine-translated languages with synthetic voices, once handled safely and once not, and Delivery in Telugu. Those voices read translated lines, so real speakers may be understood less well.
 - The wording in every language except English needs a check by native speakers.
 - Sarvam's pay-as-you-go plan allows 60 translations a minute. Each turn in the 8 machine-translated languages uses one, so about 12 people can be in such calls at once.
-- Voice Agents, if set up, is used for English, Hindi and Marathi only.
+- Our code does not check a voice agent's words before they are spoken. Its rules are only in its instructions.
+- Sarvam records every voice agent call, and these calls have no sound in the replay. Sarvam's plan allows a few at once, and when none is free the app makes the call the usual way.
 - "Check a message" can miss a sign or show one that is not there. It was tested with made-up messages only.
 - Bulbul v4 Pro is in limited access and refused some requests when we sent six at once. The caller's voices in Tamil, Telugu, Kannada, Malayalam and Odia work on Flash only, so those calls use Flash throughout. Their advice uses Pro in Tamil, Telugu and Kannada.
 - There is no background call-centre sound.
