@@ -28,6 +28,7 @@ const extra = {
   sayWait: { en: "Checking…", hi: "जाँच रहे हैं…", mr: "तपासत आहोत…" },
   failed: { en: "That did not work. Try again.", hi: "यह नहीं हो पाया। फिर कोशिश करें।", mr: "हे झाले नाही. पुन्हा प्रयत्न करा." },
   cyber: { en: "or visit cybercrime.gov.in", hi: "या cybercrime.gov.in पर जाएँ", mr: "किंवा cybercrime.gov.in ला भेट द्या" },
+  noMic: { en: "Try without a microphone", hi: "बिना माइक के आज़माइए", mr: "माइकशिवाय करून पहा" },
   goBack: { en: "Back", hi: "वापस", mr: "मागे" },
   about: { en: "About this app", hi: "इस ऐप के बारे में", mr: "या ॲपबद्दल" },
   declined: { en: "You didn’t take the call", hi: "आपने कॉल नहीं ली", mr: "तुम्ही कॉल घेतला नाही" },
