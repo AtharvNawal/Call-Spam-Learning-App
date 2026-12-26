@@ -21,7 +21,8 @@ export type CallRequest = {
   openingLine: string;
   seconds: number;
   accessCode: string;
-  /** Used when no Voice Agent is configured. */
+  /** Use a Sarvam Voice Agent, if one is set up. Otherwise the call is direct. */
+  agent: boolean;
   direct: DirectContext;
   onEnd: (result: { lines: Line[]; by: EndedBy }) => void;
   onProblem: (problem: Problem) => void;
@@ -89,8 +90,7 @@ export function useVoiceCall(ids: VoiceIds | null) {
       setMuted(false);
       setState(null);
       try {
-        // The agents are set up for these three languages only
-        const sdk = ids && ["English", "Hindi", "Marathi"].includes(request.language) ? await loadSdk() : null;
+        const sdk = ids && request.agent ? await loadSdk() : null;
         const live = () => current.current?.agent === agent;
         const onLevel = (l: { rms: number; direction: string }) => {
           if (live()) level.current = { value: Math.min(1, l.rms * 5), user: l.direction === "input" };

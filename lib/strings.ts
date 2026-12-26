@@ -89,6 +89,8 @@ const extra = {
   afam: { en: "Call your relative on the number you already have. A voice can be copied.", hi: "रिश्तेदार को उसी नंबर पर कॉल कीजिए जो आपके पास पहले से है। आवाज़ की नकल हो सकती है।", mr: "नातेवाईकाला तुमच्याकडे आधीपासून असलेल्या नंबरवर कॉल करा. आवाजाची नक्कल होऊ शकते." },
   hard: { en: "Harder calls", hi: "मुश्किल कॉल", mr: "अवघड कॉल" },
   hardS: { en: "Scammers push you more", hi: "ठग ज़्यादा दबाव डालेंगे", mr: "फसवणूक करणारे जास्त दबाव टाकतील" },
+  va: { en: "Live voice agent", hi: "लाइव वॉइस एजेंट", mr: "लाइव्ह व्हॉइस एजंट" },
+  vaS: { en: "You can interrupt the caller. Sarvam records these calls.", hi: "आप बीच में भी बोल सकते हैं। Sarvam ये कॉल रिकॉर्ड करता है।", mr: "तुम्ही मध्येच बोलू शकता. Sarvam हे कॉल रेकॉर्ड करते." },
   nextUp: { en: "Practise next", hi: "अब इसका अभ्यास कीजिए", mr: "आता याचा सराव करा" },
   lastS: { en: "Last score", hi: "पिछला स्कोर", mr: "मागचा स्कोअर" },
   scSaved: { en: "Your scores are saved only in this browser.", hi: "आपके स्कोर सिर्फ़ इसी ब्राउज़र में सेव हैं।", mr: "तुमचे स्कोअर फक्त या ब्राउझरमध्ये सेव्ह आहेत." },
