@@ -10,7 +10,7 @@ import { depth } from "@/lib/steps";
 import { isCore, LANGUAGES } from "@/lib/languages";
 import { LANGS, loadLang, tr, type Key, type Lang } from "@/lib/strings";
 import { useVoiceCall, type Problem } from "@/lib/useVoiceCall";
-import { LanguagePicker } from "./LanguagePicker";
+import { WithLanguages } from "./LanguagePicker";
 import { LiveCall, type Taps } from "./LiveCall";
 import { Replay } from "./Replay";
 import { Result, type Analysis, type Finished } from "./Result";
@@ -72,7 +72,7 @@ function interruptedCall(): Ongoing | null {
 export function App() {
   const [view, setView] = useState<View>({ name: "start" });
   const [lang, setLang] = useState<Lang>("en");
-  const [switched, setSwitched] = useState<Lang | null>(null); // the language picked on the menu
+  const [switched, setSwitched] = useState<Lang | null>(null); // a language picked after the profile screen
   const [profile, setProfile] = useState<Profile>(0);
   const [code, setCode] = useState("");
   const [codeError, setCodeError] = useState<Key | null>(null);
@@ -99,6 +99,18 @@ export function App() {
   async function speakIn(value: Lang) {
     await loadLang(value).catch(() => {});
     setLang(value);
+  }
+
+  /** Picks a language and stays on the screen. A caller speaks one language, so a live call rings again in the new one. */
+  async function pickLanguage(value: Lang) {
+    if (value === lang) return;
+    // The profile screen's notes follow the language, so the menu need not repeat them
+    setSwitched(view.name === "profile" ? null : value);
+    if (view.name === "call") {
+      voice.cancel();
+      setView({ name: "ring" });
+    }
+    await speakIn(value);
   }
 
   /** An empty code asks to start without one, which works when the demo is public. */
@@ -257,7 +269,7 @@ export function App() {
     else setView({ name: "menu" });
   }
 
-  async function analyse(callId: CallId, genuine: boolean, lines: Finished["lines"], userEndedCall: boolean) {
+  async function analyse({ callId, genuine, lang, lines, userEndedCall }: Omit<Finished, "analysis">) {
     setView({ name: "checking" });
     const job = ++checking.current;
     const analysis = await api<Analysis>("score", code, {
@@ -269,7 +281,7 @@ export function App() {
       checkedByTap: taps.current.checked,
     }).catch((): Analysis => ({ status: "unscored", fellForIt: taps.current.risky }));
     if (job !== checking.current) return;
-    const call = { callId, genuine, lines, userEndedCall, analysis };
+    const call = { callId, genuine, lang, lines, userEndedCall, analysis };
     setFinished(call);
     if (callId.startsWith("inv")) {
       // Taking a day again replaces it
@@ -314,7 +326,7 @@ export function App() {
       },
       onEnd: ({ lines, by }) => {
         sounds.hangUp();
-        void analyse(callId, genuine, lines, by === "user");
+        void analyse({ callId, genuine, lang, lines, userEndedCall: by === "user" });
       },
       onProblem: (problem) => setView({ name: "problem", problem }),
     });
@@ -334,284 +346,286 @@ export function App() {
     setView({ name: "menu" });
   }
 
-  switch (view.name) {
-    case "start":
-      return (
-        <Screen lang={lang} layout="centred">
-          <div className="sp" />
-          <WideLine />
-          <h2 role="status">{t(codeError ?? "thinking")}</h2>
-          <div className="sp" />
-          {codeError && <button className="go" onClick={() => void unlock(linked.current.code)}>{t("tryAgain")}</button>}
-        </Screen>
-      );
-    case "code":
-      return (
-        <Screen lang={lang} layout="centred">
-          <div className="sp" />
-          <WideLine />
-          <h2>{t("codeAsk")}</h2>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              void unlock(String(new FormData(e.currentTarget).get("code")));
-            }}
+  function screen() {
+    switch (view.name) {
+      case "start":
+        return (
+          <Screen lang={lang} layout="centred">
+            <div className="sp" />
+            <WideLine />
+            <h2 role="status">{t(codeError ?? "thinking")}</h2>
+            <div className="sp" />
+            {codeError && <button className="go" onClick={() => void unlock(linked.current.code)}>{t("tryAgain")}</button>}
+          </Screen>
+        );
+      case "code":
+        return (
+          <Screen lang={lang} layout="centred">
+            <div className="sp" />
+            <WideLine />
+            <h2>{t("codeAsk")}</h2>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void unlock(String(new FormData(e.currentTarget).get("code")));
+              }}
+            >
+              <input name="code" aria-label={t("codeAsk")} autoComplete="off" required />
+              <button className="go">{t("codeGo")}</button>
+            </form>
+            <p role="alert" className="warn">{codeError ? t(codeError) : ""}</p>
+            <div className="sp" />
+          </Screen>
+        );
+      case "language":
+        return (
+          <Screen
+            lang={lang}
+            layout="split"
+            name="language"
+            side={
+              <>
+                <div className="hero"><VoiceLine className="fill" lines={16} get={() => ({ a: 0.95, c: wide() ? "#bfeef0" : "#1f7680" })} /></div>
+                <h2>{t("title")}</h2>
+                <p className="lead">{t("lead")}</p>
+              </>
+            }
           >
-            <input name="code" aria-label={t("codeAsk")} autoComplete="off" required />
-            <button className="go">{t("codeGo")}</button>
-          </form>
-          <p role="alert" className="warn">{codeError ? t(codeError) : ""}</p>
-          <div className="sp" />
-        </Screen>
-      );
-    case "language":
-      return (
-        <Screen
-          lang={lang}
-          layout="split"
-          name="language"
-          side={
-            <>
-              <div className="hero"><VoiceLine className="fill" lines={16} get={() => ({ a: 0.95, c: wide() ? "#bfeef0" : "#1f7680" })} /></div>
-              <h2>{t("title")}</h2>
-              <p className="lead">{t("lead")}</p>
-            </>
-          }
-        >
-          <p className="warn"><b>{t("warn")}</b> {t("nosave")}</p>
-          <div className="sp" />
-          <div className="langs">
-            {LANGS.map((l) => (
-              <button key={l} className="go alt" lang={l} onClick={async () => { sounds.connect(); await speakIn(l); setView({ name: "profile" }); }}>
-                {LANGUAGES[l].name}
+            <p className="warn"><b>{t("warn")}</b> {t("nosave")}</p>
+            <div className="sp" />
+            <div className="langs">
+              {LANGS.map((l) => (
+                <button key={l} className="go alt" lang={l} onClick={async () => { sounds.connect(); await speakIn(l); setView({ name: "profile" }); }}>
+                  {LANGUAGES[l].name}
+                </button>
+              ))}
+            </div>
+            <a className="link" href={`${LANDING_PAGE}/#${lang}`}>{t("about")}</a>
+          </Screen>
+        );
+      case "profile":
+        return (
+          <Screen
+            lang={lang}
+            layout="split"
+            name="profile"
+            onBack={back}
+            side={
+              <>
+                <h2>{t("who")}</h2>
+                <p className="lead">{t("whoS")}</p>
+                <WideLine />
+              </>
+            }
+            tail={
+              <>
+                {LANGUAGES[lang].voice !== "own" && <p className="warn">{t(LANGUAGES[lang].voice === "near" ? "nearNote" : "textNote")}</p>}
+                {!isCore(lang) && <p className="warn">{t("mtNote")}</p>}
+                <p className="warn"><b>{t("warn")}</b></p>
+              </>
+            }
+          >
+            {(["school", "shop", "chair"] as const).map((icon, i) => (
+              <button key={icon} className="row" onClick={() => chooseProfile(i as Profile)}>
+                <Icon name={icon} />
+                <span><b>{t(`p${i}` as Key)}</b><small>{t(`p${i}s` as Key)}</small></span>
+                <span className="flip"><Icon name="chev" /></span>
               </button>
             ))}
-          </div>
-          <a className="link" href={`${LANDING_PAGE}/#${lang}`}>{t("about")}</a>
-        </Screen>
-      );
-    case "profile":
-      return (
-        <Screen
-          lang={lang}
-          layout="split"
-          name="profile"
-          onBack={back}
-          side={
-            <>
-              <h2>{t("who")}</h2>
-              <p className="lead">{t("whoS")}</p>
-              <WideLine />
-            </>
-          }
-          tail={
-            <>
-              {LANGUAGES[lang].voice !== "own" && <p className="warn">{t(LANGUAGES[lang].voice === "near" ? "nearNote" : "textNote")}</p>}
-              {!isCore(lang) && <p className="warn">{t("mtNote")}</p>}
-              <p className="warn"><b>{t("warn")}</b></p>
-              <div className="foot">
-                {/* The notes above follow the language, so the menu need not repeat them */}
-                <LanguagePicker lang={lang} onPick={(value) => void speakIn(value).then(() => setSwitched(null))} />
-              </div>
-            </>
-          }
-        >
-          {(["school", "shop", "chair"] as const).map((icon, i) => (
-            <button key={icon} className="row" onClick={() => chooseProfile(i as Profile)}>
-              <Icon name={icon} />
-              <span><b>{t(`p${i}` as Key)}</b><small>{t(`p${i}s` as Key)}</small></span>
-              <span className="flip"><Icon name="chev" /></span>
-            </button>
-          ))}
-          <div className="sp" />
-        </Screen>
-      );
-    case "menu":
-      return (
-        <Screen
-          lang={lang}
-          layout="split"
-          name="menu"
-          onBack={back}
-          side={
-            <>
-              <h2>{t("menu")}</h2>
-              <WideLine />
-              <p className="lead wide">{t("warn")}</p>
-            </>
-          }
-          tail={
-            <>
-              {/* The profile screen says this too, but a language picked here skips it */}
-              {switched === lang && LANGUAGES[lang].voice !== "own" && <p className="warn">{t(LANGUAGES[lang].voice === "near" ? "nearNote" : "textNote")}</p>}
-              {switched === lang && !isCore(lang) && <p className="warn">{t("mtNote")}</p>}
-              <div className="foot">
-                <LanguagePicker lang={lang} onPick={(value) => void speakIn(value).then(() => setSwitched(value))} />
+            <div className="sp" />
+          </Screen>
+        );
+      case "menu":
+        return (
+          <Screen
+            lang={lang}
+            layout="split"
+            name="menu"
+            onBack={back}
+            side={
+              <>
+                <h2>{t("menu")}</h2>
+                <WideLine />
+                <p className="lead wide">{t("warn")}</p>
+              </>
+            }
+            tail={
+              <>
+                {/* The profile screen says this too, but a language picked here skips it */}
+                {switched === lang && LANGUAGES[lang].voice !== "own" && <p className="warn">{t(LANGUAGES[lang].voice === "near" ? "nearNote" : "textNote")}</p>}
+                {switched === lang && !isCore(lang) && <p className="warn">{t("mtNote")}</p>}
                 <a className="link" href={`${LANDING_PAGE}/#${lang}`}>{t("about")}</a>
-              </div>
-            </>
-          }
-        >
-          {CALL_TYPES.map((type) => (
-            <button key={type} className={type === "inv" ? "row story" : "row type"} onClick={() => choose(type)}>
-              <Icon name={type} />
-              <span><b>{t(type)}</b><small>{t(`${type}S` as Key)}</small></span>
-              {type === "inv" && <span className="chips wide">{DAYS.map((id) => <i key={id}>{t("day")} {DAY_NUMBER[id]}</i>)}</span>}
+              </>
+            }
+          >
+            {CALL_TYPES.map((type) => (
+              <button key={type} className={type === "inv" ? "row story" : "row type"} onClick={() => choose(type)}>
+                <Icon name={type} />
+                <span><b>{t(type)}</b><small>{t(`${type}S` as Key)}</small></span>
+                {type === "inv" && <span className="chips wide">{DAYS.map((id) => <i key={id}>{t("day")} {DAY_NUMBER[id]}</i>)}</span>}
+                <span className="flip"><Icon name="chev" /></span>
+              </button>
+            ))}
+            <b className="ckh">{t("toolsT")}</b>
+            <button className="row" onClick={() => setView({ name: "message" })}>
+              <Icon name="msg" />
+              <span><b>{t("ckT")}</b><small>{t("ckS")}</small></span>
               <span className="flip"><Icon name="chev" /></span>
             </button>
-          ))}
-          <b className="ckh">{t("toolsT")}</b>
-          <button className="row" onClick={() => setView({ name: "message" })}>
-            <Icon name="msg" />
-            <span><b>{t("ckT")}</b><small>{t("ckS")}</small></span>
-            <span className="flip"><Icon name="chev" /></span>
-          </button>
-          <button className="row" onClick={() => setView({ name: "voice" })}>
-            <Icon name="mic" />
-            <span><b>{t("vcT")}</b><small>{t("vcS")}</small></span>
-            <span className="flip"><Icon name="chev" /></span>
-          </button>
-          <div className="sp" />
-        </Screen>
-      );
-    case "message":
-      return <CheckMessage lang={lang} code={code} onBack={back} />;
-    case "voice":
-      return <CopyVoice lang={lang} code={code} onBack={back} />;
-    case "day":
-      return (
-        <Screen
-          lang={lang}
-          layout="split"
-          name="day"
-          onBack={back}
-          side={
-            <>
-              <div className="sp" />
-              <h2 className="big">{t("day")} {DAY_NUMBER[DAYS[view.step]]}</h2>
-              <WideLine />
-            </>
-          }
-        >
-          <div className="days">
-            {DAYS.map((id, i) => (
-              <span key={id} className={i === view.step ? "on" : i < view.step ? "dn" : ""}>{t("day")} {DAY_NUMBER[id]}</span>
-            ))}
-          </div>
-          <p className="lead">{t((["d1t", "laterM", "later", "later"] as const)[view.step])}</p>
-          <div className="sp" />
-          <button className="go" onClick={() => ring(DAYS[view.step])}>{t("take")}</button>
-        </Screen>
-      );
-    case "ring":
-      return (
-        <Screen lang={lang} layout="centred" name="ring" call>
-          <div className="who">
-            <div className="face"><Icon name="user" /></div>
-            <h2>{t(CALLS[current.callId].name)}</h2>
-            <p><bdi dir="ltr">+91 00000 00000</bdi></p>
-            <p>{t("inc")}</p>
-          </div>
-          <div className="sp" />
-          <div className="keys ringing">
-            <button className="no" onClick={() => setView({ name: "declined" })}><span><Icon name="tel" fill /></span>{t("hang")}</button>
-            <button className="yes" onClick={answer}><span><Icon name="tel" fill /></span>{t("ans")}</button>
-          </div>
-        </Screen>
-      );
-    case "declined":
-      return (
-        <Screen lang={lang} layout="centred">
-          <div className="sp" />
-          <WideLine />
-          <h2 role="status">{t("declined")}</h2>
-          <p className="lead">{t("declinedS")}</p>
-          <div className="sp" />
-          <div className="acts">
-            <button className="go" onClick={() => setView(inStory ? beforeCall() : { name: "ring" })}>{t("ringAgain")}</button>
-            <button className="link" onClick={() => setView({ name: "menu" })}>{t("otherCall")}</button>
-          </div>
-        </Screen>
-      );
-    case "call":
-      return (
-        <LiveCall
-          lang={lang}
-          callId={current.callId}
-          genuine={current.genuine}
-          lines={voice.lines}
-          connecting={voice.phase !== "live"}
-          muted={voice.muted}
-          state={voice.state}
-          maxSeconds={MAX_SECONDS}
-          level={voice.level}
-          taps={taps}
-          onMute={voice.toggleMute}
-          onHangUp={hangUp}
-          onFell={() => voice.end("tap")}
-        />
-      );
-    case "checking":
-      return (
-        <Screen lang={lang} layout="centred" name="checking" call>
-          <div className="sp" />
-          <VoiceLine className="voice tall" lines={14} get={() => ({ a: 0.7, c: "#bfeef0" })} />
-          <h2 role="status">{t("chk1")}</h2>
-          <ul className="an">
-            {(["chk2", "chk3", "chk4"] as const).map((k) => (<li key={k}><Icon name="ok" />{t(k)}</li>))}
-          </ul>
-          <div className="sp" />
-        </Screen>
-      );
-    case "result":
-      return (
-        <Result
-          lang={lang}
-          code={code}
-          call={finished!}
-          firstScore={first && first.call !== finished ? first.score : null}
-          nextLabel={!inStory ? "again" : day < DAYS.length - 1 ? "nday" : "story"}
-          onReplay={() => setView({ name: "replay" })}
-          onNext={next}
-        />
-      );
-    case "replay":
-      return <Replay
-          lang={lang}
-          code={code}
-          call={finished!}
-          // Only the last call's sound is kept, so an earlier day in the story has none
-          clips={voice.recording?.lines === finished!.lines ? voice.recording.clips : null}
-          onBack={() => setView({ name: "result" })} />;
-    case "timeline":
-      // Day 2 is the genuine caller, so it is not one of the tricks
-      return <Timeline lang={lang} code={code} calls={story.filter((c) => c.callId !== "inv2")} onDone={leaveTimeline} />;
-    case "problem": {
-      const [title, how]: [Key, Key | null] = (
-        {
-          mic: ["micOff", "micHow"],
-          busy: ["busy", "busyHow"],
-          dropped: ["dropped", null],
-          failed: ["failed", null],
-          limit: ["limit", null],
-        } as const
-      )[view.problem] as [Key, Key | null];
-      return (
-        <Screen lang={lang} layout="centred">
-          <div className="sp" />
-          {view.problem === "mic" ? <span className="micoff wide"><Icon name="mic" /></span> : <WideLine />}
-          <h2 role="alert">{t(title)}</h2>
-          {how && <p className="lead">{t(how)}</p>}
-          {view.problem === "mic" && <ol className="lead steps"><li>{t("micStep1")}</li> <li>{t("micStep2")}</li></ol>}
-          <div className="sp" />
-          <div className="acts">
-            {view.problem !== "limit" && (
-              <button className="go" onClick={() => setView({ name: "ring" })}>{t(view.problem === "dropped" ? "callAgain" : "tryAgain")}</button>
-            )}
-            <button className="link" onClick={() => setView({ name: "menu" })}>{t("menu")}</button>
-          </div>
-        </Screen>
-      );
+            <button className="row" onClick={() => setView({ name: "voice" })}>
+              <Icon name="mic" />
+              <span><b>{t("vcT")}</b><small>{t("vcS")}</small></span>
+              <span className="flip"><Icon name="chev" /></span>
+            </button>
+            <div className="sp" />
+          </Screen>
+        );
+      case "message":
+        return <CheckMessage lang={lang} code={code} onBack={back} />;
+      case "voice":
+        return <CopyVoice lang={lang} code={code} onBack={back} />;
+      case "day":
+        return (
+          <Screen
+            lang={lang}
+            layout="split"
+            name="day"
+            onBack={back}
+            side={
+              <>
+                <div className="sp" />
+                <h2 className="big">{t("day")} {DAY_NUMBER[DAYS[view.step]]}</h2>
+                <WideLine />
+              </>
+            }
+          >
+            <div className="days">
+              {DAYS.map((id, i) => (
+                <span key={id} className={i === view.step ? "on" : i < view.step ? "dn" : ""}>{t("day")} {DAY_NUMBER[id]}</span>
+              ))}
+            </div>
+            <p className="lead">{t((["d1t", "laterM", "later", "later"] as const)[view.step])}</p>
+            <div className="sp" />
+            <button className="go" onClick={() => ring(DAYS[view.step])}>{t("take")}</button>
+          </Screen>
+        );
+      case "ring":
+        return (
+          <Screen lang={lang} layout="centred" name="ring" call>
+            <div className="who">
+              <div className="face"><Icon name="user" /></div>
+              <h2>{t(CALLS[current.callId].name)}</h2>
+              <p><bdi dir="ltr">+91 00000 00000</bdi></p>
+              <p>{t("inc")}</p>
+            </div>
+            <div className="sp" />
+            <div className="keys ringing">
+              <button className="no" onClick={() => setView({ name: "declined" })}><span><Icon name="tel" fill /></span>{t("hang")}</button>
+              <button className="yes" onClick={answer}><span><Icon name="tel" fill /></span>{t("ans")}</button>
+            </div>
+          </Screen>
+        );
+      case "declined":
+        return (
+          <Screen lang={lang} layout="centred">
+            <div className="sp" />
+            <WideLine />
+            <h2 role="status">{t("declined")}</h2>
+            <p className="lead">{t("declinedS")}</p>
+            <div className="sp" />
+            <div className="acts">
+              <button className="go" onClick={() => setView(inStory ? beforeCall() : { name: "ring" })}>{t("ringAgain")}</button>
+              <button className="link" onClick={() => setView({ name: "menu" })}>{t("otherCall")}</button>
+            </div>
+          </Screen>
+        );
+      case "call":
+        return (
+          <LiveCall
+            lang={lang}
+            callId={current.callId}
+            genuine={current.genuine}
+            lines={voice.lines}
+            connecting={voice.phase !== "live"}
+            muted={voice.muted}
+            state={voice.state}
+            maxSeconds={MAX_SECONDS}
+            level={voice.level}
+            taps={taps}
+            onMute={voice.toggleMute}
+            onHangUp={hangUp}
+            onFell={() => voice.end("tap")}
+          />
+        );
+      case "checking":
+        return (
+          <Screen lang={lang} layout="centred" name="checking" call>
+            <div className="sp" />
+            <VoiceLine className="voice tall" lines={14} get={() => ({ a: 0.7, c: "#bfeef0" })} />
+            <h2 role="status">{t("chk1")}</h2>
+            <ul className="an">
+              {(["chk2", "chk3", "chk4"] as const).map((k) => (<li key={k}><Icon name="ok" />{t(k)}</li>))}
+            </ul>
+            <div className="sp" />
+          </Screen>
+        );
+      case "result":
+        return (
+          <Result
+            lang={lang}
+            code={code}
+            call={finished!}
+            firstScore={first && first.call !== finished ? first.score : null}
+            nextLabel={!inStory ? "again" : day < DAYS.length - 1 ? "nday" : "story"}
+            onReplay={() => setView({ name: "replay" })}
+            onNext={next}
+          />
+        );
+      case "replay":
+        return <Replay
+            lang={lang}
+            code={code}
+            call={finished!}
+            // Only the last call's sound is kept, so an earlier day in the story has none
+            clips={voice.recording?.lines === finished!.lines ? voice.recording.clips : null}
+            onBack={() => setView({ name: "result" })} />;
+      case "timeline":
+        // Day 2 is the genuine caller, so it is not one of the tricks
+        return <Timeline lang={lang} code={code} calls={story.filter((c) => c.callId !== "inv2")} onDone={leaveTimeline} />;
+      case "problem": {
+        const [title, how]: [Key, Key | null] = (
+          {
+            mic: ["micOff", "micHow"],
+            busy: ["busy", "busyHow"],
+            dropped: ["dropped", null],
+            failed: ["failed", null],
+            limit: ["limit", null],
+          } as const
+        )[view.problem] as [Key, Key | null];
+        return (
+          <Screen lang={lang} layout="centred">
+            <div className="sp" />
+            {view.problem === "mic" ? <span className="micoff wide"><Icon name="mic" /></span> : <WideLine />}
+            <h2 role="alert">{t(title)}</h2>
+            {how && <p className="lead">{t(how)}</p>}
+            {view.problem === "mic" && <ol className="lead steps"><li>{t("micStep1")}</li> <li>{t("micStep2")}</li></ol>}
+            <div className="sp" />
+            <div className="acts">
+              {view.problem !== "limit" && (
+                <button className="go" onClick={() => setView({ name: "ring" })}>{t(view.problem === "dropped" ? "callAgain" : "tryAgain")}</button>
+              )}
+              <button className="link" onClick={() => setView({ name: "menu" })}>{t("menu")}</button>
+            </div>
+          </Screen>
+        );
+      }
     }
   }
+
+  // The language screen is a picker itself, and the start screen has no words to change yet
+  return (
+    <WithLanguages lang={lang} onPick={(value) => void pickLanguage(value)} off={view.name === "start" || view.name === "language"}>
+      {screen()}
+    </WithLanguages>
+  );
 }
