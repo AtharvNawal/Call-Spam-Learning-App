@@ -64,7 +64,7 @@ h1,h2,p{margin:0}h1,h2{font-weight:640;line-height:1.1;letter-spacing:-.015em;te
 .days{display:flex;gap:6px;margin-top:22px;font-size:16px;font-weight:600;color:var(--soft)}.days span{flex:1;text-align:center;padding:10px 2px 6px;border-top:3px solid var(--line)}.days .on{color:var(--ink);border-color:var(--coral)}.days .dn{border-color:var(--lit)}.big{font-size:92px!important;letter-spacing:-.04em!important;animation:up .7s var(--ease)}
 .tl{display:grid;grid-template-columns:70px 1fr;gap:12px;padding:15px 0;border-top:1px solid var(--line);animation:up .5s var(--ease) both;animation-delay:calc(var(--k)*220ms + .2s)}.tl>b{color:var(--soft);font-size:18px}.tl strong{font-size:20px;line-height:1.25;display:block;font-weight:620}.tl p{color:var(--green);margin-top:3px}.tl p.x{color:var(--red)}.tl q{color:var(--ink);font-size:18px}
 .nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;flex:none}
-@media (max-height:780px){.s{padding:16px 24px 16px}.call{padding-bottom:12px}.call .top{margin-top:6px}.call .top h2{font-size:23px}.call .top small{font-size:14.5px}.call .top time{font-size:19px}.call .voice{height:34px}
+@container phone (max-height:780px){.s{padding:16px 24px 16px}.call{padding-bottom:12px}.call .top{margin-top:6px}.call .top h2{font-size:23px}.call .top small{font-size:14.5px}.call .top time{font-size:19px}.call .voice{height:34px}
 .card{padding:10px 14px 12px;border-radius:18px;margin-bottom:4px}.card header{margin-bottom:1px;font-size:14px}.card strong{font-size:33px}.card svg.qr{width:86px;height:86px;margin:2px auto}.card .two{margin-top:7px}.card button{min-height:44px;font-size:16px;padding-top:7px}.card .two b{font-size:19px}
 .log{gap:8px}.l{font-size:18px;line-height:1.3}.l small{font-size:13.5px}.say{gap:6px;margin-bottom:9px;min-height:94px}.say button{min-height:44px;font-size:16.5px;padding:8px 14px 5px!important;border-radius:13px}
 .top~.keys{font-size:14.5px}.top~.keys button{gap:3px}.top~.keys span{--z:46px}.top~.keys .no span{--z:54px}.top~.keys svg{width:22px;height:22px}.who{margin-top:44px}.hero{height:150px;margin-bottom:14px}.s h2{font-size:31px}.big{font-size:76px!important}.row{padding:12px 0}.sc{margin-top:8px}.pt li{padding:7px 0}}
@@ -73,7 +73,7 @@ h1,h2,p{margin:0}h1,h2{font-weight:640;line-height:1.1;letter-spacing:-.015em;te
 /* Live app */
 .turn{flex:none;min-height:22px;text-align:center;font-size:15px;font-weight:600;color:#fff}
 body{min-height:100dvh;display:flex;justify-content:center}
-main.s{position:relative;inset:auto;width:100%;max-width:430px;height:100dvh;background:var(--paper);color:var(--ink)}
+main.s{position:relative;inset:auto;width:100%;height:100%;background:var(--paper);color:var(--ink)}
 main.s.call{color:#fff;background:var(--deep)}
 .hero .fill{width:100%;height:100%}
 .voice.tall{height:150px}
@@ -136,3 +136,46 @@ a:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
 .pick select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font:inherit;color:var(--ink);cursor:pointer}
 .pick:focus-within{outline:3px solid var(--coral);outline-offset:-3px;border-radius:12px}
 .s>.warn{flex-shrink:0}
+
+/* A real phone shows only the app */
+.stage{width:100%;display:flex;justify-content:center}
+.phone{width:100%;max-width:430px;height:100dvh}
+.glass{position:relative;height:100%;overflow:hidden;container:phone/size}
+.side,.bar{display:none}
+
+/* A large screen draws a phone, with help beside it. Keep the same as FRAMED in Stage.tsx. */
+@media (min-width:700px) and (min-height:560px){
+.stage{display:grid;height:100dvh;padding:0 28px;gap:0 32px;grid-template:"intro phone" auto "signs phone" 1fr/minmax(0,1fr) auto;align-items:center}
+.phone{grid-area:phone;position:relative;width:392px;height:min(100dvh - 32px,844px);padding:9px;border-radius:52px;background:#04161a;box-shadow:0 0 0 1.5px #3f6d73,0 30px 70px #02101399}
+.phone::before,.phone::after{content:"";position:absolute;right:-4.5px;width:3px;border-radius:0 3px 3px 0;background:#3f6d73}
+.phone::before{top:150px;height:92px}.phone::after{top:266px;height:58px}
+.glass{border-radius:43px}
+.bar{position:absolute;inset:0 0 auto;z-index:3;height:42px;padding:4px 26px 0;display:flex;align-items:center;justify-content:space-between;background:var(--paper);color:var(--ink);font-size:15px;font-weight:620;font-variant-numeric:tabular-nums;pointer-events:none}
+.bar:has(~.call){background:none;color:#fff}
+.bar time{padding-top:.2em;min-width:44px}.bar svg{width:44px;height:14px;fill:currentColor}
+.bar i{position:absolute;top:13px;left:50%;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#04161a}
+.glass .s{padding-top:48px;scrollbar-width:none}
+.glass .dup{display:none}
+.side{display:block;min-height:0;color:#cfe2e3}
+.side h1,.side h2{color:#fff}
+.side a{color:#fff;display:inline-block;padding:4px 0;text-decoration:underline;text-underline-offset:3px}
+.intro{grid-area:intro;min-height:auto;padding-top:36px}.intro h1{font-size:32px}.intro p{margin-top:12px}
+.intro .lost{display:none}.lost b{font-size:20px}
+.signs{grid-area:signs;align-self:stretch;margin:22px 0 20px;overflow-y:auto;scrollbar-width:none}
+.signs h2{font-size:20px;padding-bottom:8px}
+.signs ul{list-style:none;margin:0;padding:0}
+.signs li{display:flex;gap:11px;padding:7px 0 5px;border-top:1px solid #ffffff24;line-height:1.3}
+.signs svg.i{width:20px;height:20px;color:#f0937c}
+.side:not(:lang(en)):not(:lang(hi)):not(:lang(mr)) :is(h1,h2){line-height:1.3;letter-spacing:0}
+.intro:not(:lang(en)):not(:lang(hi)):not(:lang(mr)) h1{font-size:26px}
+}
+@media (min-width:1080px) and (min-height:560px){
+.stage{gap:0 clamp(48px,6vw,104px);grid-template:"intro phone signs" 1fr/minmax(0,1fr) auto minmax(0,1fr)}
+.intro,.signs{align-self:center;margin:0;padding:0;max-height:100dvh}
+.intro{justify-self:end;max-width:380px}.signs{justify-self:start;width:100%;max-width:360px}
+.intro h1{font-size:clamp(44px,4.2vw,60px);line-height:1.05}.intro:not(:lang(en)):not(:lang(hi)):not(:lang(mr)) h1{font-size:40px}.intro p{font-size:19px;margin-top:18px}.intro .lost{display:block;margin-top:34px;font-size:17px}
+.signs h2{font-size:26px;padding-bottom:14px}.signs li{padding:13px 0 10px;font-size:18px}
+}
+/* A short phone fits the whole call list */
+@container phone (max-height:800px){.glass .row{padding:9px 0}.glass .ckh{margin-top:12px}.glass .bk{margin-top:0}}
+@container phone (max-height:740px){.glass .row{padding:6px 0}.glass .ckh{margin-top:10px}}
