@@ -1,0 +1,108 @@
+"use client";
+
+import { useEffect, useRef, type ReactNode } from "react";
+import { LANGUAGES } from "@/lib/languages";
+import { tr, type Lang } from "@/lib/strings";
+
+const PATHS = {
+  chev: "M9 6l6 6l-6 6",
+  down: "M6 9l6 6l6 -6",
+  globe: "M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0 M3.6 9h16.8 M3.6 15h16.8 M11.5 3a17 17 0 0 0 0 18 M12.5 3a17 17 0 0 1 0 18",
+  school: "M22 9l-10 -4l-10 4l10 4l10 -4v6 M6 10.6v5.4a6 3 0 0 0 12 0v-5.4",
+  shop: "M3 21h18 M3 7v1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1h-18l2 -4h14l2 4 M5 21v-10 M19 21v-10 M9 21v-4a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v4",
+  chair: "M5 11a2 2 0 0 1 2 2v2h10v-2a2 2 0 1 1 4 0v4a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-4a2 2 0 0 1 2 -2 M5 11v-5a3 3 0 0 1 3 -3h8a3 3 0 0 1 3 3v5 M6 19v2 M18 19v2",
+  back: "M15 6l-6 6l6 6",
+  bank: "M3 21h18 M3 10h18 M5 6l7 -3l7 3 M4 10v11 M20 10v11 M8 14v3 M12 14v3 M16 14v3",
+  pay: "M7 15h-3a1 1 0 0 1 -1 -1v-8a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v3 M7 10a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v8a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1z M12 14a2 2 0 1 0 4 0a2 2 0 0 0 -4 0",
+  ref: "M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16l-3 -2l-2 2l-2 -2l-2 2l-2 -2l-3 2 M15 14v-2a2 2 0 0 0 -2 -2h-4l2 -2m0 4l-2 -2",
+  del: "M12 3l8 4.5v9l-8 4.5l-8 -4.5v-9z M12 12l8 -4.5 M12 12v9 M12 12l-8 -4.5 M16 5.25l-8 4.5",
+  inv: "M4 19h16 M4 15l4 -6l4 2l4 -5l4 4",
+  user: "M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0 M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2",
+  tel: "M9 3a1 1 0 0 1 .9 .6l2 5a1 1 0 0 1 -.4 1.2l-1.7 1a10 10 0 0 0 3.2 3.2l1 -1.7a1 1 0 0 1 1.2 -.4l5 2a1 1 0 0 1 .6 .9v4c0 1.7 -1.3 3 -3 3c-8.6 -.5 -15.4 -7.4 -16 -16a3 3 0 0 1 2.8 -3z",
+  mic: "M9 5a3 3 0 0 1 6 0v5a3 3 0 0 1 -6 0z M5 10a7 7 0 0 0 14 0 M8 21h8 M12 17v4",
+  vol: "M15 8a5 5 0 0 1 0 8 M17.7 5a9 9 0 0 1 0 14 M6 15h-2a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h2l3.5 -4.5a.8 .8 0 0 1 1.5 .5v14a.8 .8 0 0 1 -1.5 .5l-3.5 -4.5",
+  play: "M7 4v16l13 -8z",
+  stop: "M6 6h12v12h-12z",
+  share: "M12 15v-11 M8 8l4 -4l4 4 M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-5",
+  heart: "M19.5 12.6l-7.5 7.4l-7.5 -7.4a5 5 0 1 1 7.5 -6.6a5 5 0 1 1 7.5 6.6",
+  msg: "M8 9h8 M8 13h6 M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3z",
+  ok: "M5 12l5 5l10 -10",
+  bad: "M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0 M12 8v4 M12 16h.01",
+};
+export type IconName = keyof typeof PATHS;
+
+export function Icon({ name, fill }: { name: IconName; fill?: boolean }) {
+  return (
+    <svg className={fill ? "i f" : "i"} viewBox="0 0 24 24" aria-hidden="true">
+      <path d={PATHS[name]} />
+    </svg>
+  );
+}
+
+export function Practice({ lang }: { lang: Lang }) {
+  return <div className="pr">{tr(lang, "practice")}</div>;
+}
+
+export function Screen({ lang, call, children, hidden, onBack }: { lang: Lang; call?: boolean; hidden?: boolean; onBack?: () => void; children: ReactNode }) {
+  return (
+    <main className={`s${call ? " call" : ""}${hidden ? " hide" : ""}`} lang={lang} dir={LANGUAGES[lang].rtl ? "rtl" : undefined}>
+      {call && (
+        <div className="sky">
+          <i />
+          <i />
+        </div>
+      )}
+      <Practice lang={lang} />
+      {onBack && <button className="bk" onClick={onBack}><span className="flip"><Icon name="back" /></span>{tr(lang, "goBack")}</button>}
+      {children}
+    </main>
+  );
+}
+
+/** The moving voice line. `get` returns how loud it is now (0 to 1) and its colour. */
+export function VoiceLine({ get, className = "voice", lines = 11 }: { get: () => { a: number; c: string }; className?: string; lines?: number }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const source = useRef(get);
+  useEffect(() => {
+    source.current = get;
+  });
+  useEffect(() => {
+    const canvas = ref.current!;
+    const x = canvas.getContext("2d")!;
+    const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
+    let amp = still ? 0.5 : 0.1;
+    let t = 0;
+    let frame = 0;
+    const draw = () => {
+      const ratio = Math.min(devicePixelRatio || 1, 2);
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (canvas.width !== w * ratio) {
+        canvas.width = w * ratio;
+        canvas.height = h * ratio;
+      }
+      x.setTransform(ratio, 0, 0, ratio, 0, 0);
+      x.clearRect(0, 0, w, h);
+      const { a, c } = source.current();
+      amp += (a - amp) * 0.08;
+      t += 0.045;
+      for (let k = 0; k < lines; k++) {
+        x.beginPath();
+        for (let i = 0; i <= w; i += 4) {
+          const u = i / w;
+          const y = h / 2 + Math.sin(Math.PI * u) ** 2 * amp * h * 0.42 * Math.sin(u * (7 + k * 0.55) + t * (1 + k * 0.05) + k * 0.32) * Math.cos(u * 3 - t * 0.6 + k * 0.12);
+          if (i) x.lineTo(i, y);
+          else x.moveTo(i, y);
+        }
+        x.strokeStyle = c;
+        x.globalAlpha = 0.16 + 0.6 * (1 - Math.abs(k / lines - 0.5) * 1.6);
+        x.lineWidth = 1.3;
+        x.stroke();
+      }
+      if (!still) frame = requestAnimationFrame(draw);
+    };
+    draw();
+    return () => cancelAnimationFrame(frame);
+  }, [lines]);
+  return <canvas ref={ref} className={className} aria-hidden="true" />;
+}

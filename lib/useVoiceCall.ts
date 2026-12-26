@@ -1,0 +1,192 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { ConversationAgent } from "@sarvam/voice-agents-sdk/browser";
+import type { VoiceIds } from "./proxy";
+import { DirectAgent, type CallState, type DirectContext } from "./directAgent";
+import { addLine, type Line } from "./transcript";
+
+export type Phase = "idle" | "connecting" | "live";
+export type EndedBy = "user" | "caller" | "timeout" | "tap";
+export type Problem = "mic" | "busy" | "dropped" | "failed";
+
+/** One clip per transcript line, held in memory only. */
+export type Recording = { lines: Line[]; clips: (Blob | null)[] };
+
+export type CallRequest = {
+  voice: "male" | "female";
+  /** In English, for example "Hindi". */
+  language: string;
+  variables: Record<string, string>;
+  openingLine: string;
+  seconds: number;
+  accessCode: string;
+  /** Used when no Voice Agent is configured. */
+  direct: DirectContext;
+  onEnd: (result: { lines: Line[]; by: EndedBy }) => void;
+  onProblem: (problem: Problem) => void;
+};
+
+type Agent = Pick<ConversationAgent, "start" | "stop" | "waitForConnect" | "mute" | "unmute" | "isMuted">;
+type Sdk = typeof import("@sarvam/voice-agents-sdk/browser");
+const loadSdk = (): Promise<Sdk> => {
+  // Lets browser tests stand in a fake caller. Never used in a production build.
+  const fake = (globalThis as { __testSdk?: Sdk }).__testSdk;
+  if (process.env.NODE_ENV !== "production" && fake) return Promise.resolve(fake);
+  return import("@sarvam/voice-agents-sdk/browser");
+};
+
+function classify(error: unknown): Problem {
+  const name = error instanceof Error ? error.name : "";
+  const text = error instanceof Error ? error.message : String(error);
+  if (name === "NotAllowedError" || name === "NotFoundError" || /permission|denied/i.test(text)) return "mic";
+  return name === "RateLimitError" || /429|rate limit/i.test(text) ? "busy" : "failed";
+}
+
+export function useVoiceCall(ids: VoiceIds | null) {
+  const [phase, setPhase] = useState<Phase>("idle");
+  const [lines, setLines] = useState<Line[]>([]);
+  const [muted, setMuted] = useState(false);
+  const [state, setState] = useState<CallState | null>(null);
+  const [recording, setRecording] = useState<Recording | null>(null);
+  const level = useRef({ value: 0, user: false });
+  const current = useRef<{ agent: Agent; request: CallRequest; lines: Line[]; clips: (Blob | null)[]; timer?: ReturnType<typeof setTimeout> } | null>(null);
+
+  // Loaded early so that the Answer tap can start audio without waiting
+  useEffect(() => void loadSdk(), []);
+
+  const close = useCallback(() => {
+    const call = current.current;
+    if (!call) return null;
+    current.current = null; // later callbacks from this call are ignored
+    clearTimeout(call.timer);
+    call.agent.stop().catch(() => {});
+    level.current = { value: 0, user: false };
+    setPhase("idle");
+    return call;
+  }, []);
+
+  const end = useCallback(
+    (by: EndedBy) => {
+      const call = close();
+      if (call?.clips.some(Boolean)) setRecording({ lines: call.lines, clips: call.clips });
+      call?.request.onEnd({ lines: call.lines, by });
+    },
+    [close],
+  );
+
+  const fail = useCallback(
+    (problem: Problem) => close()?.request.onProblem(problem),
+    [close],
+  );
+
+  const answer = useCallback(
+    async (request: CallRequest) => {
+      if (current.current) return;
+      setPhase("connecting");
+      setLines([]);
+      setRecording(null); // the last call's sound goes when a new call starts
+      setMuted(false);
+      setState(null);
+      try {
+        // The agents are set up for these three languages only
+        const sdk = ids && ["English", "Hindi", "Marathi"].includes(request.language) ? await loadSdk() : null;
+        const live = () => current.current?.agent === agent;
+        const onLevel = (l: { rms: number; direction: string }) => {
+          if (live()) level.current = { value: Math.min(1, l.rms * 5), user: l.direction === "input" };
+        };
+        const onLine = (line: Line, clip?: Blob | null) => {
+          if (!live()) return;
+          const call = current.current!;
+          if (clip !== undefined) {
+            // A line with its own clip is final, so it is never merged
+            call.lines = [...call.lines, line];
+            call.clips.push(clip);
+          } else call.lines = addLine(call.lines, line);
+          setLines(call.lines);
+        };
+        // The caller ended the call: let the goodbye finish playing
+        const onCallerEnd = () => {
+          if (live()) setTimeout(() => live() && end("caller"), 2500);
+        };
+        const agent: Agent =
+          ids && sdk
+            ? new sdk.ConversationAgent({
+                apiKey: "", // the proxy adds it
+                baseUrl: "/api/sarvam/",
+                customHeaders: { "x-access-code": request.accessCode },
+                platform: "browser",
+                config: {
+                  org_id: ids.orgId,
+                  workspace_id: ids.workspaceId,
+                  app_id: request.voice === "male" ? ids.maleAppId : ids.femaleAppId,
+                  user_identifier: crypto.randomUUID(),
+                  user_identifier_type: "custom",
+                  interaction_type: sdk.InteractionType.CALL,
+                  input_sample_rate: 16000,
+                  output_sample_rate: 16000,
+                  initial_language_name: request.language as never,
+                  agent_variables: request.variables,
+                  initial_bot_message: request.openingLine,
+                },
+                audioInterface: new sdk.BrowserAudioInterface(16000),
+                audioLevelCallback: onLevel,
+                transcriptCallback: async (message) =>
+                  onLine({ role: message.role as Line["role"], content: message.content }),
+                endCallback: async () => onCallerEnd(),
+                telemetryCallback: (event) => {
+                  const properties = event.properties ?? {};
+                  const by = "initiatedBy" in properties ? properties.initiatedBy : undefined;
+                  if (live() && event.name === "session_ended" && (by === "network" || by === "error"))
+                    fail("dropped");
+                },
+              })
+            : new DirectAgent({
+                context: request.direct,
+                accessCode: request.accessCode,
+                onState: (value) => live() && setState(value),
+                transcriptCallback: onLine,
+                audioLevelCallback: onLevel,
+                endCallback: onCallerEnd,
+                onDropped: (problem) => live() && fail(problem),
+              });
+        current.current = { agent, request, lines: [], clips: [] };
+        await agent.start();
+        if (!live()) return void agent.stop(); // hung up while connecting
+        if (!(await agent.waitForConnect(10))) throw new Error("timeout");
+        if (!live()) return void agent.stop();
+        setPhase("live");
+        current.current!.timer = setTimeout(() => end("timeout"), request.seconds * 1000);
+      } catch (error) {
+        if (current.current) fail(classify(error));
+        else {
+          setPhase("idle");
+          request.onProblem(classify(error));
+        }
+      }
+    },
+    [ids, end, fail],
+  );
+
+  const toggleMute = useCallback(() => {
+    const agent = current.current?.agent;
+    if (!agent) return;
+    if (agent.isMuted()) agent.unmute();
+    else agent.mute();
+    setMuted(agent.isMuted());
+  }, []);
+
+  useEffect(() => {
+    const leave = () => {
+      close();
+      setRecording(null);
+    };
+    window.addEventListener("pagehide", leave);
+    return () => {
+      window.removeEventListener("pagehide", leave);
+      leave();
+    };
+  }, [close]);
+
+  return { phase, state, lines, recording, muted, level, answer, end, cancel: close, toggleMute };
+}

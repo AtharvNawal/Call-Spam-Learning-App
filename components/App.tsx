@@ -1,0 +1,558 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { api } from "@/lib/api";
+import { CALL_TYPES, CALLS, DAY_NUMBER, DAYS, isCallId, pickGenuine, type CallId, type CallType, type Profile } from "@/lib/calls";
+import type { VoiceIds } from "@/lib/proxy";
+import { LANDING_PAGE } from "@/lib/share";
+import { sounds } from "@/lib/sound";
+import { depth } from "@/lib/steps";
+import { isCore, LANGUAGES } from "@/lib/languages";
+import { LANGS, loadLang, tr, type Key, type Lang } from "@/lib/strings";
+import { useVoiceCall, type Problem } from "@/lib/useVoiceCall";
+import { LiveCall, type Taps } from "./LiveCall";
+import { Replay } from "./Replay";
+import { Result, type Analysis, type Finished } from "./Result";
+import { Timeline } from "./Timeline";
+import { CheckMessage, CopyVoice } from "./Tools";
+import { Icon, Screen, VoiceLine } from "./ui";
+
+const MAX_SECONDS = process.env.NODE_ENV === "production" ? 110 : 55; // billed by the whole minute
+const DAILY_LIMIT = 12;
+
+type View =
+  | { name: "start" }
+  | { name: "code" }
+  | { name: "language" }
+  | { name: "profile" }
+  | { name: "menu" }
+  | { name: "message" }
+  | { name: "voice" }
+  | { name: "day"; step: number }
+  | { name: "ring" }
+  | { name: "declined" }
+  | { name: "call" }
+  | { name: "checking" }
+  | { name: "result" }
+  | { name: "replay" }
+  | { name: "timeline" }
+  | { name: "problem"; problem: Problem | "limit" };
+
+/** Counts today's calls in this browser. A courtesy limit, easy to bypass. */
+function takeCall(): boolean {
+  try {
+    const today = new Date().toDateString();
+    const saved = JSON.parse(localStorage.getItem("calls") ?? "{}");
+    const count = saved.day === today ? saved.count : 0;
+    if (count >= DAILY_LIMIT) return false;
+    localStorage.setItem("calls", JSON.stringify({ day: today, count: count + 1 }));
+  } catch {}
+  return true;
+}
+
+type Ongoing = { callId: CallId; genuine: boolean; lang: Lang; profile: Profile; day: number };
+
+/** Notes that a call is running, so a reload can say what happened. This tab only, and never what was said. */
+function noteCall(call: Ongoing | null) {
+  try {
+    if (call) sessionStorage.setItem("call", JSON.stringify(call));
+    else sessionStorage.removeItem("call");
+  } catch {}
+}
+function interruptedCall(): Ongoing | null {
+  try {
+    const call = JSON.parse(sessionStorage.getItem("call") ?? "null");
+    return call && isCallId(call.callId) && LANGS.includes(call.lang) ? call : null;
+  } catch {
+    return null;
+  }
+}
+
+export function App() {
+  const [view, setView] = useState<View>({ name: "start" });
+  const [lang, setLang] = useState<Lang>("en");
+  const [switched, setSwitched] = useState<Lang | null>(null); // the language picked on the menu
+  const [profile, setProfile] = useState<Profile>(0);
+  const [code, setCode] = useState("");
+  const [codeError, setCodeError] = useState<Key | null>(null);
+  const [ids, setIds] = useState<VoiceIds | null>(null);
+  const [current, setCurrent] = useState<{ callId: CallId; genuine: boolean }>({ callId: "bank", genuine: false });
+  const [finished, setFinished] = useState<Finished | null>(null);
+  const [story, setStory] = useState<Finished[]>([]);
+  const [day, setDay] = useState(0);
+  const [first, setFirst] = useState<{ score: number; call: Finished } | null>(null);
+  const [linkedCall, setLinkedCall] = useState<CallType | null>(null);
+  const singles = useRef(0);
+  const taps = useRef<Taps>({ risky: false, checked: false });
+  const fixedOrder = useRef(false);
+  const voice = useVoiceCall(ids);
+  const checking = useRef(0);
+  const inStory = current.callId.startsWith("inv");
+  const t = (key: Key) => tr(lang, key);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
+  /** Shows the app in a language once its words have loaded. */
+  async function speakIn(value: Lang) {
+    await loadLang(value).catch(() => {});
+    setLang(value);
+  }
+
+  /** An empty code asks to start without one, which works when the demo is public. */
+  async function unlock(value: string) {
+    setCodeError(null);
+    try {
+      const data = await api<{ ids: VoiceIds | null }>("config", value);
+      setCode(value);
+      setIds(data.ids);
+      const cut = interruptedCall();
+      if (!cut) return setView(linked.current.lang ? { name: "profile" } : { name: "language" });
+      // The page was reloaded during a call
+      await speakIn(cut.lang);
+      setProfile(cut.profile);
+      setDay(cut.day);
+      setCurrent({ callId: cut.callId, genuine: cut.genuine });
+      setLinkedCall(null);
+      setView({ name: "problem", problem: "dropped" });
+    } catch (error) {
+      const reason = (error as Error).message;
+      if (reason === "off" || reason === "setup") setCodeError(reason);
+      else if (reason !== "code") return setCodeError(reason === "limit" ? "busyHow" : "failed");
+      else if (value) setCodeError("codeBad");
+      setView({ name: "code" });
+    }
+  }
+
+  // A link can carry ?code=, ?lang=, ?call= and &order=fixed. Other values are ignored.
+  const linked = useRef<{ code: string; lang?: Lang }>({ code: "" });
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    const query = new URLSearchParams(location.search);
+    fixedOrder.current = query.get("order") === "fixed";
+    linked.current = {
+      code: query.get("code") ?? "",
+      lang: LANGS.find((l) => l === query.get("lang")),
+    };
+    const { code: given, lang: language } = linked.current;
+    void Promise.resolve().then(async () => {
+      if (language) await speakIn(language);
+      setLinkedCall(CALL_TYPES.find((c) => c === query.get("call")) ?? null);
+      return unlock(given);
+    });
+  });
+
+  useEffect(() => {
+    if (!["call", "start", "code"].includes(view.name)) noteCall(null);
+  }, [view.name]);
+
+  // Ring until answered
+  useEffect(() => {
+    if (view.name !== "ring") return;
+    sounds.ring();
+    const timer = setInterval(sounds.ring, 2300);
+    return () => clearInterval(timer);
+  }, [view.name]);
+
+  // Keep the screen awake during a call
+  useEffect(() => {
+    if (view.name !== "call") return;
+    const lock = navigator.wakeLock?.request("screen").catch(() => null);
+    return () => void lock?.then((l) => l?.release());
+  }, [view.name]);
+
+  // Before the first call of a chain: the day screen in the story, or the menu
+  const beforeCall = (): View => (inStory ? { name: "day", step: day } : { name: "menu" });
+
+  function hangUp() {
+    if (voice.phase === "live" && voice.lines.length) return voice.end("user");
+    voice.cancel(); // nothing was said yet, so there is nothing to check
+    setView({ name: "declined" });
+  }
+
+  function back() {
+    switch (view.name) {
+      case "profile":
+        return setView({ name: "language" });
+      case "menu":
+        return setView({ name: "profile" });
+      case "message":
+      case "voice":
+        return setView({ name: "menu" });
+      case "day": {
+        const earlier = story.find((c) => c.callId === DAYS[view.step - 1]);
+        if (!earlier) return setView({ name: "menu" });
+        setDay(view.step - 1);
+        setFinished(earlier);
+        setCurrent({ callId: earlier.callId, genuine: earlier.genuine });
+        return setView({ name: "result" });
+      }
+      case "call":
+        return hangUp();
+      case "replay":
+      case "timeline":
+        return setView({ name: "result" });
+      case "checking":
+        checking.current += 1; // drop the result that is on its way
+        return setView(beforeCall());
+      case "ring":
+      case "declined":
+      case "result":
+      case "problem":
+        return setView(beforeCall());
+    }
+  }
+
+  // Keep one browser history entry per step, so the browser's Back button goes back one step
+  const at = useRef<number | null>(null);
+  const storyDay = view.name === "day" ? view.step : inStory ? day : null;
+  useEffect(() => {
+    if (view.name === "start") return;
+    // A link with a language starts at the profile screen
+    const first = linked.current.lang ? 1 : 0;
+    const want = Math.max(0, depth({ screen: view.name, day: storyDay }) - first);
+    let now = at.current ?? (history.state?.step as number | undefined) ?? 0; // kept by a reload
+    if (want < now) history.go(want - now);
+    while (now < want) history.pushState({ step: ++now }, "");
+    at.current = want;
+  }, [view.name, storyDay]);
+  useEffect(() => {
+    const onPop = (event: PopStateEvent) => {
+      const to: number = event.state?.step ?? 0;
+      if (at.current === null || to === at.current) return;
+      if (to > at.current) return history.go(at.current - to); // Forward does nothing
+      at.current = to;
+      back();
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  });
+
+  function ring(callId: CallId) {
+    const genuine = pickGenuine(callId, singles.current, fixedOrder.current);
+    setCurrent({ callId, genuine });
+    setView({ name: "ring" });
+  }
+
+  function choose(type: CallType) {
+    if (type !== "inv") return ring(type);
+    setStory([]);
+    setDay(0);
+    setView({ name: "day", step: 0 });
+  }
+
+  function chooseProfile(value: Profile) {
+    setProfile(value);
+    setLinkedCall(null); // the link rings its call once
+    if (linkedCall) choose(linkedCall);
+    else setView({ name: "menu" });
+  }
+
+  async function analyse(callId: CallId, genuine: boolean, lines: Finished["lines"], userEndedCall: boolean) {
+    setView({ name: "checking" });
+    const job = ++checking.current;
+    const analysis = await api<Analysis>("score", code, {
+      callId,
+      genuine,
+      lines,
+      userEndedCall,
+      tappedRisky: taps.current.risky,
+      checkedByTap: taps.current.checked,
+    }).catch((): Analysis => ({ status: "unscored", fellForIt: taps.current.risky }));
+    if (job !== checking.current) return;
+    const call = { callId, genuine, lines, userEndedCall, analysis };
+    setFinished(call);
+    if (callId.startsWith("inv")) {
+      // Taking a day again replaces it
+      const later = (a: Finished, b: Finished) => DAYS.indexOf(a.callId) - DAYS.indexOf(b.callId);
+      setStory((old) => [...old.filter((c) => c.callId !== callId), call].sort(later));
+    }
+    else singles.current += 1;
+    const { status } = analysis;
+    if (status === "scored" && analysis.score !== null) {
+      const score = analysis.score;
+      setFirst((old) => old ?? { score, call });
+    }
+    setView({ name: "result" });
+  }
+
+  function answer() {
+    if (!takeCall()) return setView({ name: "problem", problem: "limit" });
+    const { callId, genuine } = current;
+    const spec = CALLS[callId];
+    const version = genuine ? spec.genuine! : spec.scam!;
+    const language = LANGUAGES[lang].english;
+    taps.current = { risky: false, checked: false };
+    sounds.connect();
+    void document.documentElement.requestFullscreen?.().catch(() => {});
+    noteCall({ callId, genuine, lang, profile, day });
+    setView({ name: "call" });
+    void voice.answer({
+      voice: spec.voice,
+      language,
+      accessCode: code,
+      direct: { callId, genuine, lang, profile },
+      seconds: MAX_SECONDS,
+      openingLine: t(version.opening),
+      variables: {
+        language,
+        caller_name: tr("en", spec.name),
+        firm: spec.firm,
+        scene: version.scene,
+        goal: version.goal,
+        clues: genuine ? "None. This is a genuine caller." : spec.scam!.clues.map((c) => c.meaning).join(" "),
+        profile_detail: spec.detail[profile],
+      },
+      onEnd: ({ lines, by }) => {
+        sounds.hangUp();
+        void analyse(callId, genuine, lines, by === "user");
+      },
+      onProblem: (problem) => setView({ name: "problem", problem }),
+    });
+  }
+
+  function next() {
+    if (!inStory) return setView({ name: "menu" });
+    if (day < DAYS.length - 1) {
+      setDay(day + 1);
+      setView({ name: "day", step: day + 1 });
+    } else setView({ name: "timeline" });
+  }
+
+  function leaveTimeline() {
+    setStory([]); // transcripts are cleared once the timeline has been shown
+    setFinished(null);
+    setView({ name: "menu" });
+  }
+
+  switch (view.name) {
+    case "start":
+      return (
+        <Screen lang={lang}>
+          <div className="sp" />
+          <h2 role="status">{t(codeError ?? "thinking")}</h2>
+          <div className="sp" />
+          {codeError && <button className="go" onClick={() => void unlock(linked.current.code)}>{t("tryAgain")}</button>}
+        </Screen>
+      );
+    case "code":
+      return (
+        <Screen lang={lang}>
+          <div className="sp" />
+          <h2>{t("codeAsk")}</h2>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void unlock(String(new FormData(e.currentTarget).get("code")));
+            }}
+          >
+            <input name="code" aria-label={t("codeAsk")} autoComplete="off" required />
+            <button className="go">{t("codeGo")}</button>
+          </form>
+          <p role="alert" className="warn">{codeError ? t(codeError) : ""}</p>
+          <div className="sp" />
+        </Screen>
+      );
+    case "language":
+      return (
+        <Screen lang={lang}>
+          <div className="hero"><VoiceLine className="fill" lines={16} get={() => ({ a: 0.95, c: "#1f7680" })} /></div>
+          <h2>{t("title")}</h2>
+          <p className="lead">{t("lead")}</p>
+          <p className="warn" style={{ marginTop: 14 }}><b>{t("warn")}</b> {t("nosave")}</p>
+          <div className="sp" />
+          <div className="langs">
+            {LANGS.map((l) => (
+              <button key={l} className="go alt" lang={l} onClick={async () => { sounds.connect(); await speakIn(l); setView({ name: "profile" }); }}>
+                {LANGUAGES[l].name}
+              </button>
+            ))}
+          </div>
+          <a className="link" href={`${LANDING_PAGE}/#${lang}`}>{t("about")}</a>
+        </Screen>
+      );
+    case "profile":
+      return (
+        <Screen lang={lang} onBack={back}>
+          <h2 style={{ marginTop: 28 }}>{t("who")}</h2>
+          <p className="lead" style={{ marginBottom: 14 }}>{t("whoS")}</p>
+          {(["school", "shop", "chair"] as const).map((icon, i) => (
+            <button key={icon} className="row" onClick={() => chooseProfile(i as Profile)}>
+              <Icon name={icon} />
+              <span><b>{t(`p${i}` as Key)}</b><small>{t(`p${i}s` as Key)}</small></span>
+              <span className="flip"><Icon name="chev" /></span>
+            </button>
+          ))}
+          <div className="sp" />
+          {LANGUAGES[lang].voice !== "own" && <p className="warn">{t(LANGUAGES[lang].voice === "near" ? "nearNote" : "textNote")}</p>}
+          {!isCore(lang) && <p className="warn">{t("mtNote")}</p>}
+          <p className="warn"><b>{t("warn")}</b></p>
+        </Screen>
+      );
+    case "menu":
+      return (
+        <Screen lang={lang} onBack={back}>
+          <h2 style={{ margin: "28px 0 10px" }}>{t("menu")}</h2>
+          {CALL_TYPES.map((type) => (
+            <button key={type} className="row" onClick={() => choose(type)}>
+              <Icon name={type} />
+              <span><b>{t(type)}</b><small>{t(`${type}S` as Key)}</small></span>
+              <span className="flip"><Icon name="chev" /></span>
+            </button>
+          ))}
+          <b className="ckh">{t("toolsT")}</b>
+          <button className="row" onClick={() => setView({ name: "message" })}>
+            <Icon name="msg" />
+            <span><b>{t("ckT")}</b><small>{t("ckS")}</small></span>
+            <span className="flip"><Icon name="chev" /></span>
+          </button>
+          <button className="row" onClick={() => setView({ name: "voice" })}>
+            <Icon name="mic" />
+            <span><b>{t("vcT")}</b><small>{t("vcS")}</small></span>
+            <span className="flip"><Icon name="chev" /></span>
+          </button>
+          <div className="sp" />
+          {/* The profile screen says this too, but a language picked here skips it */}
+          {switched === lang && LANGUAGES[lang].voice !== "own" && <p className="warn">{t(LANGUAGES[lang].voice === "near" ? "nearNote" : "textNote")}</p>}
+          {switched === lang && !isCore(lang) && <p className="warn">{t("mtNote")}</p>}
+          <div className="foot">
+            <label className="link pick">
+              <Icon name="globe" />
+              <span>{LANGUAGES[lang].name}</span>
+              <Icon name="down" />
+              <select aria-label={t("chl")} value={lang} onChange={(e) => { const value = e.target.value as Lang; void speakIn(value).then(() => setSwitched(value)); }}>
+                {LANGS.map((l) => <option key={l} value={l} lang={l}>{LANGUAGES[l].name}</option>)}
+              </select>
+            </label>
+            <a className="link" href={`${LANDING_PAGE}/#${lang}`}>{t("about")}</a>
+          </div>
+        </Screen>
+      );
+    case "message":
+      return <CheckMessage lang={lang} code={code} onBack={back} />;
+    case "voice":
+      return <CopyVoice lang={lang} code={code} onBack={back} />;
+    case "day":
+      return (
+        <Screen lang={lang} onBack={back}>
+          <div className="days">
+            {DAYS.map((id, i) => (
+              <span key={id} className={i === view.step ? "on" : i < view.step ? "dn" : ""}>{t("day")} {DAY_NUMBER[id]}</span>
+            ))}
+          </div>
+          <div className="sp" />
+          <h2 className="big">{t("day")} {DAY_NUMBER[DAYS[view.step]]}</h2>
+          <p className="lead">{t((["d1t", "laterM", "later", "later"] as const)[view.step])}</p>
+          <div className="sp" />
+          <button className="go" onClick={() => ring(DAYS[view.step])}>{t("take")}</button>
+        </Screen>
+      );
+    case "ring":
+      return (
+        <Screen lang={lang} call>
+          <div className="who">
+            <div className="face"><Icon name="user" /></div>
+            <h2>{t(CALLS[current.callId].name)}</h2>
+            <p><bdi dir="ltr">+91 00000 00000</bdi></p>
+            <p>{t("inc")}</p>
+          </div>
+          <div className="sp" />
+          <div className="keys ringing">
+            <button className="no" onClick={() => setView({ name: "declined" })}><span><Icon name="tel" fill /></span>{t("hang")}</button>
+            <button className="yes" onClick={answer}><span><Icon name="tel" fill /></span>{t("ans")}</button>
+          </div>
+        </Screen>
+      );
+    case "declined":
+      return (
+        <Screen lang={lang}>
+          <div className="sp" />
+          <h2 role="status">{t("declined")}</h2>
+          <p className="lead">{t("declinedS")}</p>
+          <div className="sp" />
+          <button className="go" onClick={() => setView(inStory ? beforeCall() : { name: "ring" })}>{t("ringAgain")}</button>
+          <button className="link" onClick={() => setView({ name: "menu" })}>{t("otherCall")}</button>
+        </Screen>
+      );
+    case "call":
+      return (
+        <LiveCall
+          lang={lang}
+          callId={current.callId}
+          genuine={current.genuine}
+          lines={voice.lines}
+          connecting={voice.phase !== "live"}
+          muted={voice.muted}
+          state={voice.state}
+          maxSeconds={MAX_SECONDS}
+          level={voice.level}
+          taps={taps}
+          onMute={voice.toggleMute}
+          onHangUp={hangUp}
+          onFell={() => voice.end("tap")}
+        />
+      );
+    case "checking":
+      return (
+        <Screen lang={lang} call>
+          <div className="sp" />
+          <VoiceLine className="voice tall" lines={14} get={() => ({ a: 0.7, c: "#bfeef0" })} />
+          <h2 role="status" style={{ textAlign: "center", marginTop: 26 }}>{t("chk1")}</h2>
+          <ul className="an">
+            {(["chk2", "chk3", "chk4"] as const).map((k) => (<li key={k}><Icon name="ok" />{t(k)}</li>))}
+          </ul>
+          <div className="sp" />
+        </Screen>
+      );
+    case "result":
+      return (
+        <Result
+          lang={lang}
+          code={code}
+          call={finished!}
+          firstScore={first && first.call !== finished ? first.score : null}
+          nextLabel={!inStory ? "again" : day < DAYS.length - 1 ? "nday" : "story"}
+          onReplay={() => setView({ name: "replay" })}
+          onNext={next}
+        />
+      );
+    case "replay":
+      return <Replay
+          lang={lang}
+          code={code}
+          call={finished!}
+          // Only the last call's sound is kept, so an earlier day in the story has none
+          clips={voice.recording?.lines === finished!.lines ? voice.recording.clips : null}
+          onBack={() => setView({ name: "result" })} />;
+    case "timeline":
+      // Day 2 is the genuine caller, so it is not one of the tricks
+      return <Timeline lang={lang} code={code} calls={story.filter((c) => c.callId !== "inv2")} onDone={leaveTimeline} />;
+    case "problem": {
+      const [title, how]: [Key, Key | null] = (
+        {
+          mic: ["micOff", "micHow"],
+          busy: ["busy", "busyHow"],
+          dropped: ["dropped", null],
+          failed: ["failed", null],
+          limit: ["limit", null],
+        } as const
+      )[view.problem] as [Key, Key | null];
+      return (
+        <Screen lang={lang}>
+          <div className="sp" />
+          <h2 role="alert">{t(title)}</h2>
+          {how && <p className="lead">{t(how)}</p>}
+          {view.problem === "mic" && <p className="lead">{t("micStep1")}. {t("micStep2")}.</p>}
+          <div className="sp" />
+          {view.problem !== "limit" && (
+            <button className="go" onClick={() => setView({ name: "ring" })}>{t(view.problem === "dropped" ? "callAgain" : "tryAgain")}</button>
+          )}
+          <button className="link" onClick={() => setView({ name: "menu" })}>{t("menu")}</button>
+        </Screen>
+      );
+    }
+  }
+}
