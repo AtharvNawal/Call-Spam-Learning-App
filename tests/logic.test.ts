@@ -69,9 +69,9 @@ test("hanging up without a word is safe; not being heard is silent", () => {
 });
 
 test("every step forward is one step deeper", () => {
-  const single = ["language", "profile", "menu", "ring", "call"].map((screen) => depth({ screen, day: null }));
-  assert.deepEqual(single, [0, 1, 2, 3, 4]);
-  assert.equal(depth({ screen: "day", day: 0 }), 3);
+  const single = ["profile", "menu", "ring", "call"].map((screen) => depth({ screen, day: null }));
+  assert.deepEqual(single, [0, 1, 2, 3]);
+  assert.equal(depth({ screen: "day", day: 0 }), 2);
   for (const day of [0, 1, 2]) assert.equal(depth({ screen: "day", day: day + 1 }), depth({ screen: "result", day }) + 1);
 });
 
