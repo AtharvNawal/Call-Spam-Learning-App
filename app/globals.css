@@ -25,7 +25,7 @@ h1,h2,p{margin:0}h1,h2{font-weight:640;line-height:1.1;letter-spacing:-.015em;te
 .go.alt{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px #b8c8c8}.go.alt:hover{background:#eff4f3}
 .langs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.langs .go{min-height:50px;font-size:17px;padding:4px 6px;line-height:1.3}
 .row{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;text-align:left;width:100%;padding:15px 0;border-bottom:1px solid var(--line);transition:padding .25s var(--ease),color .2s;animation:up .5s var(--ease) both;animation-delay:calc(var(--k)*45ms)}
-.row:not(:disabled):hover{padding-left:7px;color:var(--lit)}.row b{display:block;font-size:20px;font-weight:620;line-height:1.25}.row small{font-size:16px;color:var(--soft)}.row:disabled{cursor:default}.row:disabled b,.row:disabled svg{color:var(--soft)}
+.row:not(:disabled):hover{padding-inline-start:7px;color:var(--lit)}.row b{display:block;font-size:20px;font-weight:620;line-height:1.25}.row small{font-size:16px;color:var(--soft)}.row:disabled{cursor:default}.row:disabled b,.row:disabled svg{color:var(--soft)}
 @keyframes up{from{transform:translateY(14px);opacity:0}}
 .warn{border-top:1px solid var(--line);padding-top:14px;font-size:16.5px;color:var(--soft)}.warn b{color:var(--ink)}
 .link{align-self:center;color:var(--soft);font-weight:600;padding:0 14px}
@@ -35,7 +35,7 @@ h1,h2,p{margin:0}h1,h2{font-weight:640;line-height:1.1;letter-spacing:-.015em;te
 @keyframes drift{to{transform:translate(70px,60px) scale(1.15)}}
 .who{text-align:center;margin-top:70px}.face{width:112px;height:112px;border-radius:50%;margin:0 auto 24px;display:grid;place-items:center;background:#ffffff22;position:relative}.face svg{width:50px;height:50px}
 .face::before,.face::after{content:"";position:absolute;inset:0;border-radius:50%;border:1.5px solid #ffffff77;animation:ring 2.4s ease-out infinite}.face::after{animation-delay:1.2s}
-@keyframes ring{to{transform:scale(2);opacity:0}}
+@keyframes ring{to{transform:scale(1.5);opacity:0}}
 .who h2{font-size:38px}.who p{color:#cfe2e3;font-size:18px;margin-top:5px}
 .keys{display:flex;justify-content:space-around;align-items:flex-end;text-align:center;font-size:16px;font-weight:550;flex:none}
 .keys button{display:grid;justify-items:center;gap:7px;min-width:88px}.keys span{width:var(--z,58px);height:var(--z,58px);border-radius:50%;display:grid;place-items:center;background:#ffffff24;transition:transform .15s,background .2s,color .2s}.keys button:hover span{filter:brightness(1.12)}.keys button:active span{transform:scale(.9)}.keys svg{width:26px;height:26px}
@@ -77,7 +77,7 @@ main.s{position:relative;inset:auto;width:100%;max-width:430px;height:100dvh;bac
 main.s.call{color:#fff;background:var(--deep)}
 .hero .fill{width:100%;height:100%}
 .voice.tall{height:150px}
-.keys.ring{--z:76px;margin-bottom:24px}
+.keys.ringing{--z:76px;margin-bottom:24px}
 .card button:disabled{opacity:.5}
 form{display:grid;gap:10px;margin-top:14px}
 input{font:inherit;min-height:54px;border-radius:14px;border:1.5px solid #b8c8c8;padding:6px 14px;background:#fff;color:var(--ink)}
@@ -125,3 +125,9 @@ a:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
 .go:disabled{opacity:.55}
 .s>.agree,.s>.ckh,.s>.row{flex-shrink:0}
 .s h2{overflow-wrap:break-word}
+
+/* The letters sit high in their line, so move them level with the icons beside them */
+.row>span:not(.flip){position:relative;top:.2em}
+.bk .flip{margin-top:-.35em}
+.agree input{min-height:0;padding:0;margin:-.15em 0 0}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;margin:2px -14px 0;flex:none}
