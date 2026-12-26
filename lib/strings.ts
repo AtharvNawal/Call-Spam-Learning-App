@@ -44,8 +44,6 @@ const extra = {
   familyMsg: { en: "Practise spotting a scam call before a real one comes:", hi: "असली ठग की कॉल आने से पहले पहचानने का अभ्यास कीजिए:", mr: "खरा फसवणुकीचा कॉल येण्याआधी तो ओळखायचा सराव करा:" },
   familyCopied: { en: "Message copied. Paste it in a chat.", hi: "मैसेज कॉपी हो गया। इसे चैट में पेस्ट कीजिए।", mr: "मेसेज कॉपी झाला. तो चॅटमध्ये पेस्ट करा." },
   mtNote: { en: "A computer translated the words in this language, so some may sound odd.", hi: "इस भाषा के शब्दों का अनुवाद कंप्यूटर ने किया है, इसलिए कुछ शब्द अटपटे लग सकते हैं।", mr: "या भाषेतील शब्दांचे भाषांतर संगणकाने केले आहे, त्यामुळे काही शब्द विचित्र वाटू शकतात." },
-  nearNote: { en: "The caller’s accent may sound different.", hi: "कॉलर का उच्चारण अलग लग सकता है।", mr: "कॉलरचे उच्चार वेगळे वाटू शकतात." },
-  textNote: { en: "You speak aloud. The caller’s words appear as text.", hi: "आप बोलकर जवाब दीजिए। कॉलर की बात स्क्रीन पर लिखी दिखेगी।", mr: "तुम्ही बोलून उत्तर द्या. कॉलरचे बोलणे स्क्रीनवर मजकूर म्हणून दिसेल." },
   toolsT: { en: "Beyond the call", hi: "कॉल के अलावा", mr: "कॉलशिवाय" },
   ckT: { en: "Check a message", hi: "मैसेज जाँचिए", mr: "मेसेज तपासा" },
   ckS: { en: "A screenshot or letter", hi: "स्क्रीनशॉट या चिट्ठी", mr: "स्क्रीनशॉट किंवा पत्र" },

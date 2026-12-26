@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { CALLS, type CallId, type Prop } from "@/lib/calls";
-import { LANGUAGES } from "@/lib/languages";
 import { mentions } from "@/lib/detect";
 import { sounds } from "@/lib/sound";
 import { tr, type Key, type Lang } from "@/lib/strings";
@@ -145,7 +144,7 @@ export function LiveCall(p: Props) {
         <div className="keys">
           <button onClick={p.onMute} aria-pressed={p.muted}><span><Icon name="mic" /></span>{t("mute")}</button>
           <button className="no" onClick={p.onHangUp}><span><Icon name="tel" fill /></span>{t("hang")}</button>
-          <button disabled={LANGUAGES[lang].voice === "text"} onClick={() => setHideText(!hideText)} aria-pressed={!hideText}><span><Icon name="msg" /></span>{t(hideText ? "showText" : "hideText")}</button>
+          <button onClick={() => setHideText(!hideText)} aria-pressed={!hideText}><span><Icon name="msg" /></span>{t(hideText ? "showText" : "hideText")}</button>
         </div>
       }
     >
