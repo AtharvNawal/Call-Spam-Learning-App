@@ -24,6 +24,8 @@ export type CallRequest = {
   /** Use a Sarvam Voice Agent, if one is set up. Otherwise the call is direct. */
   agent: boolean;
   direct: DirectContext;
+  /** The caller has begun to speak, so this is a call that counts. */
+  onStart: () => void;
   onEnd: (result: { lines: Line[]; by: EndedBy }) => void;
   onProblem: (problem: Problem) => void;
 };
@@ -99,11 +101,16 @@ export function useVoiceCall(ids: VoiceIds | null) {
       try {
         const sdk = ids && request.agent ? await loadSdk() : null;
         const live = () => current.current?.agent === agent;
+        const begin = () => {
+          if (!spoke) request.onStart();
+          spoke = true;
+        };
         const onLevel = (l: { rms: number; direction: string }) => {
           if (!live()) return;
           level.current = { value: Math.min(1, l.rms * 5), user: l.direction === "input" };
-          if (l.direction === "output") spoke ||= l.rms > 0.004;
-          else if (!heard && l.rms > 0.012) {
+          if (l.direction === "output") {
+            if (l.rms > 0.004) begin();
+          } else if (!heard && l.rms > 0.012) {
             heard = true;
             setUnheard(false);
           }
@@ -117,6 +124,7 @@ export function useVoiceCall(ids: VoiceIds | null) {
           const call = current.current!;
           if (clip !== undefined) {
             // A line with its own clip is final, so it is never merged
+            if (line.role === "bot") begin(); // also when its sound could not be made
             call.lines = [...call.lines, line];
             call.clips.push(clip);
           } else call.lines = addLine(call.lines, line);

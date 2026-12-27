@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { CALL_TYPES, CALLS, DAY_NUMBER, DAYS, HARDER, isCallId, pickGenuine, type CallId, type CallType, type Profile } from "@/lib/calls";
 import { goalMet, lastScore, loadPast, practiseNext, readBeat, savePast, type Past } from "@/lib/progress";
+import { callsLeft, countCall } from "@/lib/limit";
 import type { VoiceIds } from "@/lib/proxy";
 import type { Line } from "@/lib/transcript";
 import { sounds } from "@/lib/sound";
@@ -23,7 +24,6 @@ import { Coach } from "./Coach";
 import { Icon, Screen, VoiceLine, WideLine } from "./ui";
 
 const MAX_SECONDS = process.env.NODE_ENV === "production" ? 110 : 55; // billed by the whole minute
-const DAILY_LIMIT = 12;
 
 type View =
   | { name: "start" }
@@ -42,18 +42,6 @@ type View =
   | { name: "replay" }
   | { name: "timeline" }
   | { name: "problem"; problem: Problem | "limit" };
-
-/** Counts today's calls in this browser. A courtesy limit, easy to bypass. */
-function takeCall(): boolean {
-  try {
-    const today = new Date().toDateString();
-    const saved = JSON.parse(localStorage.getItem("calls") ?? "{}");
-    const count = saved.day === today ? saved.count : 0;
-    if (count >= DAILY_LIMIT) return false;
-    localStorage.setItem("calls", JSON.stringify({ day: today, count: count + 1 }));
-  } catch {}
-  return true;
-}
 
 type Ongoing = { callId: CallId; genuine: boolean; lang: Lang; profile: Profile; day: number };
 
@@ -278,6 +266,7 @@ export function App() {
   }
 
   function choose(type: CallType) {
+    if (!callsLeft()) return setView({ name: "problem", problem: "limit" });
     if (type !== "inv") return ring(type);
     setStory([]);
     setDay(0);
@@ -333,9 +322,8 @@ export function App() {
 
   /** `withAgent` false calls directly, also when an agent could not be reached. */
   function answer(withAgent = agent) {
-    const instead = agent && !withAgent;
-    if (!instead && !takeCall()) return setView({ name: "problem", problem: "limit" });
-    setUsual(instead);
+    if (!callsLeft()) return setView({ name: "problem", problem: "limit" });
+    setUsual(agent && !withAgent);
     const { callId, genuine } = current;
     const spec = CALLS[callId];
     const version = genuine ? spec.genuine! : spec.scam!;
@@ -361,6 +349,7 @@ export function App() {
         clues: genuine ? "None. This is a genuine caller." : spec.scam!.clues.map((c) => c.meaning).join(" "),
         profile_detail: spec.detail[profile],
       },
+      onStart: () => countCall(),
       onEnd: ({ lines, by }) => {
         sounds.hangUp();
         void analyse({ callId, genuine, lang, lines, userEndedCall: by === "user" });
@@ -479,6 +468,12 @@ export function App() {
               </>
             }
           >
+            {!callsLeft() && (
+              <div className="warnmic" role="alert">
+                <Icon name="tel" fill />
+                <span><b>{t("limit")}</b><small>{t("limitHow")}</small></span>
+              </div>
+            )}
             {mic === "denied" && (
               <div className="warnmic" role="alert">
                 <Icon name="mic" />
@@ -664,7 +659,7 @@ export function App() {
             busy: ["busy", "busyHow"],
             dropped: ["dropped", null],
             failed: ["failed", null],
-            limit: ["limit", null],
+            limit: ["limit", "limitHow"],
           } as const
         )[view.problem] as [Key, Key | null];
         // Once blocked, only the browser's own button or its settings can turn the microphone on.
