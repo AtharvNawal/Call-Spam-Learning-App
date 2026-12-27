@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CALL_IDS, CALL_TYPES, CALLS, FEELINGS, HARDER, isTake, part, pickGenuine, pickTake, SENIOR_AFTER, shift, surprise, TAKES } from "../lib/calls.ts";
+import { insideAnApp } from "../lib/browser.ts";
 import { TurnEnd } from "../lib/turnEnd.ts";
 import { asCallerHears, codeGiven, mentions, saidOtp } from "../lib/detect.ts";
 import { isUnsafe, namesRealCompany } from "../lib/safety.ts";
@@ -449,4 +450,24 @@ test("official advice links go to official sites, and the README lists each one"
     assert.ok(official.some((site) => new URL(url).hostname.endsWith(site)), url);
     assert.ok(readme.includes(url), `README: ${url}`);
   }
+});
+
+test("a page inside another app is told from a real browser", () => {
+  const phone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko)";
+  const android = "Mozilla/5.0 (Linux; Android 15; Pixel 8";
+  const inside = [
+    `${phone} Mobile/15E148 Instagram 390.0.0.28.85`,
+    `${phone} Mobile/15E148 [FBAN/FBIOS;FBAV/530.0]`,
+    `${phone} Mobile/15E148`,
+    `${android}; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/143.0.0.0 Mobile Safari/537.36`,
+  ];
+  const real = [
+    `${phone} Version/18.5 Mobile/15E148 Safari/604.1`,
+    `${phone} CriOS/143.0.0.0 Mobile/15E148 Safari/604.1`,
+    `${android}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36`,
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:140.0) Gecko/20100101 Firefox/140.0",
+  ];
+  for (const agent of inside) assert.ok(insideAnApp(agent, false), agent);
+  for (const agent of real) assert.ok(!insideAnApp(agent, false), agent);
+  assert.ok(!insideAnApp(`${phone} Mobile/15E148`, true)); // our own icon on the home screen
 });

@@ -32,7 +32,7 @@ export function AllowMic({ lang, onAllowed }: { lang: Lang; onAllowed: () => voi
   if (native) return <span ref={place} className="micplace" />;
 
   const ask = () =>
-    navigator.mediaDevices.getUserMedia({ audio: true }).then(
+    navigator.mediaDevices?.getUserMedia({ audio: true }).then(
       (stream) => {
         stream.getTracks().forEach((track) => track.stop());
         onAllowed();
