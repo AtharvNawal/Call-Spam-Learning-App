@@ -151,7 +151,7 @@ export function useVoiceCall(ids: VoiceIds | null) {
                 onDropped: (problem) => live() && fail(problem),
               });
         current.current = { agent, request, lines: [], clips: [] };
-        // The SDK gives no error for a blocked microphone: the caller would talk and never hear the user
+        // The SDK gives no error for a blocked microphone: the call would only stay silent
         const mic = sdk ? await navigator.mediaDevices.getUserMedia({ audio: true }) : null;
         try {
           if (!live()) return; // hung up while the browser was asking
