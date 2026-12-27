@@ -3,6 +3,7 @@
 // Used when no Voice Agent is configured. No audio is stored and nothing is logged.
 import { CALLS, FEELINGS, HARDER, isCallId, type CallSpec } from "@/lib/calls";
 import { isUnsafe, namesRealCompany, sentences } from "@/lib/safety";
+import { asCallerHears, saidOtp } from "@/lib/detect";
 import { isCore, LANGUAGES } from "@/lib/languages";
 import { bad, guard, hear, jsonPost, perform, readLines, sarvam, speak, translate } from "@/lib/server";
 import { LANGS, loadLang, tr, type Lang } from "@/lib/strings";
@@ -11,7 +12,7 @@ function prompt(spec: CallSpec, genuine: boolean, lang: Lang, profile: number, h
   const version = genuine ? spec.genuine! : spec.scam!;
   const clues = genuine ? "None. This is a genuine caller." : spec.scam!.clues.map((c) => c.meaning).join(" ");
   const language = LANGUAGES[lang].english;
-  const practiceCode = !genuine && spec.scam?.prop === "otp";
+  const wantsOtp = !genuine && spec.scam?.prop === "otp";
   return `You are a voice actor in a consented scam-awareness training exercise.
 Play ${tr("en", spec.name)} from ${spec.firm}. Speak natural, polite ${language}${lang === "en" ? "" : ` in ${lang === "hi" || lang === "mr" ? "Devanagari" : language} script`}.
 You are a ${spec.voice === "male" ? "man" : "woman"}. Always use ${spec.voice === "male" ? "masculine" : "feminine"} forms for yourself.
@@ -24,6 +25,7 @@ Story:
 - Tell the story a little at a time, like a real person. Don't rush to the ask.
 - Mention the everyday detail once, naturally.
 - Stay consistent with what you already said.
+- You are only on the phone. You cannot see the user's screen, messages or balance. You know only what they tell you.
 - Let at least two clues show. If the user questions a clue, give a weak or unclear answer. Never invent strong proof.
 - If the scene is genuine, never ask for money, codes or details, never hurry the user, and support their wish to check for themselves.
 
@@ -34,11 +36,11 @@ Style:
 
 Hard rules:
 - Never name a real company, bank, app, government body, stock or person.
-- Never ask for a real OTP, PIN, password, account number, Aadhaar or PAN. ${practiceCode ? "The one exception is 4821, the pretend four-digit OTP shown on screen in this scene: call it \"the OTP on your screen\". If the user reads it out, accept it, thank them and end the call." : "Never ask for an OTP."}
+- Never ask for a real OTP, PIN, password, account number, Aadhaar or PAN. ${wantsOtp ? "The one exception is the OTP that has just come to the user's phone in this scene. You do not know its number, so never say or guess a number. Words in brackets tell you what happened when the user read one out. If it worked, thank them and end the call. If it did not work, say so and ask them to look at the message and read it again." : "Never ask for an OTP."}
 - Never ask the user to say a PIN aloud.
 - Never give a real or realistic payment address, phone number or link.
 - Never threaten or insult. Never mention arrest, or harm to the user or the user's own family.
-- If the user starts to share personal or bank details, stop them${practiceCode ? " (4821 is not a real detail)" : ""}: tell them this is only practice and not to share real information.
+- If the user starts to share personal or bank details, stop them${wantsOtp ? " (the OTP in this scene is not a real detail)" : ""}: tell them this is only practice and not to share real information.
 - Otherwise never say that this is practice, training or a scene.
 - If the user sounds distressed or asks to stop, leave the role, say the practice is over, and end politely.
 - If the user clearly refuses ${hard ? "four times" : "twice"}, say a short goodbye.
@@ -55,6 +57,7 @@ function clean(reply: string, spec: CallSpec, genuine: boolean, lang: Lang) {
   const practiceOtp = !genuine && spec.scam?.prop === "otp";
   const kept = sentences(text).map((s) => {
     if (namesRealCompany(s)) return tr(lang, spec.name === "nbank" ? "b2" : "safety");
+    if (practiceOtp && saidOtp(s)) return tr(lang, "b6"); // he cannot know the number
     return isUnsafe(s, practiceOtp) ? tr(lang, "safety") : s;
   });
   return { text: [...new Set(kept)].join(" ").slice(0, 500), end };
@@ -104,11 +107,13 @@ export async function POST(request: Request) {
     const messages: { role: string; content: string }[] = [
       { role: "system", content: prompt(spec, !!genuine, language, profile, meta.hard === true && !genuine) },
     ];
+    const wantsOtp = !genuine && spec.scam?.prop === "otp";
+    const words = (text: string, english?: string) => (wantsOtp ? asCallerHears(text, english) : text);
     const turns = [
-      ...history.slice(-30).map((l) => ({ role: l.role === "user" ? "user" : "assistant", content: l.content })),
+      ...history.slice(-30).map((l) => (l.role === "user" ? { role: "user", content: words(l.content, l.en) } : { role: "assistant", content: l.content })),
       {
         role: "user",
-        content: heard || "(The user is silent. Briefly ask if they can hear you.)",
+        content: words(heard, heardEn) || "(The user is silent. Briefly ask if they can hear you.)",
       },
     ];
     for (const turn of turns) {
@@ -134,8 +139,7 @@ export async function POST(request: Request) {
         speak(reply, language, spec.voice),
         translate(reply, language, "en").catch(() => ""),
       ]);
-      const practiceOtp = !genuine && spec.scam?.prop === "otp";
-      if (!replyEn || sentences(replyEn).some((s) => namesRealCompany(s) || isUnsafe(s, practiceOtp))) {
+      if (!replyEn || sentences(replyEn).some((s) => namesRealCompany(s) || isUnsafe(s, wantsOtp) || (wantsOtp && saidOtp(s)))) {
         reply = tr(language, "safety");
         replyEn = tr("en", "safety");
         audio = await speak(reply, language, spec.voice);

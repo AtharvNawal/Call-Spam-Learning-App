@@ -124,6 +124,6 @@ cp .env.example .env.local   # then fill it in
 npm run dev
 ```
 
-To start, fill in `SARVAM_API_KEY` and set `DEMO_PUBLIC=true`. `npm test` runs the 36 automatic tests, and GitHub runs them on every change. Keys, links into the app and hosting are in [setup.md](docs/setup.md).
+To start, fill in `SARVAM_API_KEY` and set `DEMO_PUBLIC=true`. `npm test` runs the automatic tests, and GitHub runs them on every change. Keys, links into the app and hosting are in [setup.md](docs/setup.md).
 
 If you have lost money to a scam in India, call 1930 or visit https://cybercrime.gov.in.
