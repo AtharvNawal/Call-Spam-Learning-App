@@ -10,6 +10,7 @@ import { sounds } from "@/lib/sound";
 import { depth } from "@/lib/steps";
 import { isCore, LANGUAGES } from "@/lib/languages";
 import { LANGS, loadLang, tr, type Key, type Lang } from "@/lib/strings";
+import { useMic } from "@/lib/useMic";
 import { useVoiceCall, type Problem } from "@/lib/useVoiceCall";
 import { WithLanguages } from "./LanguagePicker";
 import { LiveCall, type Taps } from "./LiveCall";
@@ -88,11 +89,16 @@ export function App() {
   const [rival, setRival] = useState<{ type: CallType; score: number } | null>(null); // from a challenge link
   const [hard, setHard] = useState(false);
   const [agent, setAgent] = useState(false); // a Sarvam Voice Agent runs the call
+  const [usual, setUsual] = useState(false); // the agent did not connect, so this is the usual call
   const [past, setPast] = useState<Past[]>([]);
   const singles = useRef(0);
   const taps = useRef<Taps>({ risky: false, checked: false });
   const fixedOrder = useRef(false);
   const voice = useVoiceCall(ids);
+  const mic = useMic(() => {
+    // The user has just turned it on, so the phone rings again
+    if (view.name === "problem" && view.problem === "mic") setView({ name: "ring" });
+  });
   const checking = useRef(0);
   const inStory = current.callId.startsWith("inv");
   const t = (key: Key) => tr(lang, key);
@@ -325,7 +331,9 @@ export function App() {
 
   /** `withAgent` false calls directly, also when an agent could not be reached. */
   function answer(withAgent = agent) {
-    if (!takeCall()) return setView({ name: "problem", problem: "limit" });
+    const instead = agent && !withAgent;
+    if (!instead && !takeCall()) return setView({ name: "problem", problem: "limit" });
+    setUsual(instead);
     const { callId, genuine } = current;
     const spec = CALLS[callId];
     const version = genuine ? spec.genuine! : spec.scam!;
@@ -470,6 +478,12 @@ export function App() {
               </>
             }
           >
+            {mic === "denied" && (
+              <div className="warnmic" role="alert">
+                <Icon name="mic" />
+                <span><b>{t("micOff")}</b><small>{t("micStep1")}. {t("micStep2")}.</small></span>
+              </div>
+            )}
             <div className="goal">
               <p><b>{t("goalT")}</b><small>{t(met.length === CALL_TYPES.length ? "goalD" : "goalS")}</small></p>
               <bdi dir="ltr">{met.length}/{CALL_TYPES.length}</bdi>
@@ -592,6 +606,8 @@ export function App() {
             lines={voice.lines}
             connecting={voice.phase !== "live"}
             muted={voice.muted}
+            unheard={voice.unheard}
+            note={usual ? t("vaNo") : null}
             state={voice.state}
             maxSeconds={MAX_SECONDS}
             level={voice.level}
