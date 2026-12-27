@@ -8,7 +8,7 @@ Practise a suspicious call safely, before a real scammer rings. An AI plays an i
 
 **Watch:** the app demo below (under 3 minutes, turn the sound on; also [on our site](https://scamcall.saykart.in/demo.mp4)), and the [intro video](https://drive.google.com/file/d/1YliK7EjaklUHCDY9J_VIaEqJa117ypKK/view?usp=sharing).
 
-https://github.com/user-attachments/assets/ad424c17-41c6-4f68-8ef1-96589f9ce906
+https://github.com/user-attachments/assets/8ace361d-0297-400a-9cc0-3a2371ff6b61
 
 ![Four phone screens: the list of calls with the call to practise next, a live bank call showing a pretend OTP, a result of 10 out of 10 with the warning signs, and the coach's advice](docs/app-screens.png)
 
@@ -107,11 +107,11 @@ They asked for more pressure, more kinds of caller and simple warning signs. We 
 
 ## Known limits
 
-- The caller usually starts about 3 seconds after you stop speaking. With Live voice agent on it took about 1.5 seconds in our last two calls.
+- The caller starts about 2 seconds after you stop speaking: 1.4 to 1.9 seconds in 12 turns on the live site, in English and Hindi. A slow connection takes longer.
 - Most tests used synthetic voices. One full call was tested on an Android phone, and an iPhone has not been tested.
 - The wording in every language except English needs a check by native speakers.
 
-The full list is in [known-limits.md](docs/known-limits.md). Next we want to test with more older people, answer faster, and run it as a short class with a bank, college or senior citizens' group.
+The full list is in [known-limits.md](docs/known-limits.md). Next we want to test with more older people, and run it as a short class with a bank, college or senior citizens' group.
 
 ## Run it yourself
 
