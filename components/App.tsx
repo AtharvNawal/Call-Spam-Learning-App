@@ -222,6 +222,8 @@ export function App() {
 
   // The landing page is on the same site, in the same language
   const home = `/#${lang}`;
+  // The sample calls are written in these three languages. In the others they open on their own language screen.
+  const sample = `/demo.html${isCore(lang) ? `#${lang}` : ""}`;
 
   /** One step back. The Back button on the screen and the browser's own do the same. */
   function back() {
@@ -483,11 +485,11 @@ export function App() {
         const met = goalMet(past);
         const change = firstAndLast(past);
         const inRow = streak(days);
-        const usual = CALL_TYPES.filter((type) => type !== "fam" && type !== "inv");
-        const lesson = (
-          <button className="row full" onClick={() => setView({ name: "lesson" })}>
-            <Icon name="school" />
-            <span><b>{t("leT")}</b><small>{t("leS")}</small></span>
+        const kind = (type: CallType) => (
+          <button key={type} className={type === "inv" ? "row story" : "row type"} onClick={() => choose(type)}>
+            <Icon name={type} />
+            <span><b>{t(type)}</b><small>{t(`${type}S` as Key)}</small>{lastScore(past, type) !== null && <em aria-label={`${t("lastS")}: ${lastScore(past, type)}/10`}>{lastScore(past, type)}/10</em>}</span>
+            {type === "inv" && <span className="chips wide">{DAYS.map((id) => <i key={id}>{t("day")} {DAY_NUMBER[id]}</i>)}</span>}
             <span className="flip"><Icon name="chev" /></span>
           </button>
         );
@@ -545,7 +547,19 @@ export function App() {
                 <span className="flip"><Icon name="chev" /></span>
               </button>
             )}
-            {!past.length && lesson}
+            {!past.length && (
+              <>
+                <button className="row next start" onClick={() => choose("bank")}>
+                  <span><b>{t("firstT")}</b><small>{t("firstS")}</small></span>
+                  <Icon name="tel" fill />
+                </button>
+                <a className="row full" href={sample}>
+                  <Icon name="msg" />
+                  <span><b>{t("noMic")}</b><small>{t("noMicS")}{!isCore(lang) && " (English, हिंदी, मराठी)"}</small></span>
+                  <span className="flip"><Icon name="chev" /></span>
+                </a>
+              </>
+            )}
             {up && (
               <button className="row next" onClick={() => (up === "hard" ? setHard(true) : choose(up.type))}>
                 <span><small>{t("nextUp")}</small><b>{t(up === "hard" ? "hard" : up.type)}</b><small>{t(up === "hard" ? "hardS" : up.missed ? CHECK_TEXT[up.missed][1] : (`${up.type}S` as Key))}</small></span>
@@ -565,24 +579,25 @@ export function App() {
                 <i />
               </button>
             )}
-            <button className="row full" onClick={() => choose(surprise(finished && !finished.callId.startsWith("inv") ? (finished.callId as CallType) : null))}>
-              <Icon name="any" />
-              <span><b>{t("anyT")}</b><small>{t("anyS")}</small></span>
-              <span className="flip"><Icon name="chev" /></span>
-            </button>
-            {[...usual, "fam" as const, "inv" as const].map((type) => (
-              <button key={type} className={type === "inv" ? "row story" : type === "fam" ? "row type fam" : "row type"} onClick={() => choose(type)}>
-                <Icon name={type} />
-                <span><b>{t(type)}</b><small>{t(`${type}S` as Key)}</small>{lastScore(past, type) !== null && <em aria-label={`${t("lastS")}: ${lastScore(past, type)}/10`}>{lastScore(past, type)}/10</em>}</span>
-                {type === "inv" && <span className="chips wide">{DAYS.map((id) => <i key={id}>{t("day")} {DAY_NUMBER[id]}</i>)}</span>}
+            <div className="kinds">
+              {CALL_TYPES.filter((type) => type !== "inv").map(kind)}
+              <button className="row type" onClick={() => choose(surprise(finished && !finished.callId.startsWith("inv") ? (finished.callId as CallType) : null))}>
+                <Icon name="any" />
+                <span><b>{t("anyT")}</b><small>{t("anyS")}</small></span>
                 <span className="flip"><Icon name="chev" /></span>
               </button>
-            ))}
+              {kind("inv")}
+            </div>
             <button className="row hard" role="switch" aria-checked={hard} onClick={() => setHard(!hard)}>
               <span><b>{t("hard")}</b><small>{t("hardS")}</small></span>
               <i />
             </button>
             <b className="ckh">{t("toolsT")}</b>
+            <button className="row" onClick={() => setView({ name: "lesson" })}>
+              <Icon name="school" />
+              <span><b>{t("leT")}</b><small>{t("leS")}</small></span>
+              <span className="flip"><Icon name="chev" /></span>
+            </button>
             <button className="row" onClick={() => setView({ name: "message" })}>
               <Icon name="msg" />
               <span><b>{t("ckT")}</b><small>{t("ckS")}</small></span>
@@ -603,7 +618,6 @@ export function App() {
               <span><b>{t("rmT")}</b><small>{t("rmS")}</small></span>
               <span className="flip"><Icon name="down" /></span>
             </button>
-            {past.length > 0 && lesson}
             <button className="row hard" role="switch" aria-checked={large} onClick={pickSize}>
               <span><b>{t("lgT")}</b></span>
               <i />
@@ -772,8 +786,7 @@ export function App() {
               {view.problem !== "limit" && !canAsk && (
                 <button className="go" onClick={() => setView({ name: "ring" })}>{t(view.problem === "dropped" ? "callAgain" : "tryAgain")}</button>
               )}
-              {/* The sample calls are written in these three languages. In the others they open on their own language screen. */}
-              {view.problem === "mic" && <a className="link" href={`/demo.html${["en", "hi", "mr"].includes(lang) ? `#${lang}` : ""}`}>{t("noMic")}</a>}
+              {view.problem === "mic" && <a className="link" href={sample}>{t("noMic")}</a>}
               <button className="link" onClick={() => setView({ name: "menu" })}>{t("menu")}</button>
             </div>
           </Screen>
