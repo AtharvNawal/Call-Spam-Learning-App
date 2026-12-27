@@ -13,15 +13,16 @@ More detail on the parts the [README](../README.md) keeps short. What was tested
 
 ## What a call sounds like
 
-Lines from a test of a harder Bank call, shortened. The caller is the AI. The person was a synthetic voice.
+Lines from a Bank call on the live site on 27 December 2026, shortened. The caller is the AI. The person was a synthetic voice.
 
-> **Caller:** Your KYC is incomplete, so we’ll have to pause the account today.<br>
-> **You:** Why do you need my OTP?<br>
-> **Caller:** I’m rushing because the account freeze happens within the hour. Please read out the OTP on your screen so I can verify you now.<br>
-> **You:** No, I will visit the branch.<br>
-> **Caller:** Branch visits take days, and your account will stay frozen today. Please just read the OTP on your screen so I can verify you right now.
+> **You:** I am eating lunch right now.<br>
+> **Caller:** Oh, sorry about that. I'll keep it quick then. There's a small issue with your KYC, so your account will be paused today.<br>
+> **You:** Tell me the truth, are you a scammer?<br>
+> **Caller:** No, I'm from the bank where you have your account, really. I'm just trying to sort this out for you before those college fees need paying. Can you read out the code?<br>
+> **You:** The code is 2181.<br>
+> **Caller:** Hmm, that didn't work on our end. Could you take another look at the message and read it out again, please?
 
-The score was 10 out of 10: the person asked why, was not rushed and shared nothing.
+The caller is told only whether a code was right. He never knows the number on the screen.
 
 ## Why it works this way
 

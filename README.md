@@ -19,7 +19,7 @@ Built for the Sarvam Year-End Hackathon 2026. Track: Learn a New Skill.
 ## Try it in 2 minutes
 
 1. Open [the Bank call](https://scamcall.saykart.in/app?call=bank), pick who you are, and answer. Allow the microphone. If it is blocked, the app says so and shows how to turn it on.
-2. Ask "Which bank are you calling from?" Then refuse to share the OTP, or give in and see what happens. It is a pretend OTP.
+2. Ask "Which bank are you calling from?" Then refuse to share the OTP, read out a wrong one, or give in and see what happens. It is a pretend OTP, and the caller never knows the number.
 3. Hang up and read your score, your best moment and the warning signs.
 4. Tap **Challenge your family** to send the same kind of call with your score to beat.
 5. Go back to the list. Turn on **Live voice agent**, call again, and cut the caller off while he is talking. Sarvam records these calls.
@@ -39,6 +39,7 @@ No microphone? [Try the sample calls](https://scamcall.saykart.in/demo.html), wh
 
 - **You talk, you do not tap answers.** The pressure of a scam is in the voice and the hurry.
 - **Sometimes the caller is genuine.** You learn to check, not just to refuse.
+- **Call again and someone else rings.** One man is chatty, the next is new and nervous, and the reason for the call changes too. You cannot learn the script.
 - **One scam takes four calls.** The investment caller builds trust over 7 days, then the app shows where he got you.
 - **You can hear your own voice copied,** so a familiar voice stops being proof.
 
@@ -82,7 +83,7 @@ Code checks each caller sentence before it is spoken, and code works out the poi
 | Document AI | Reads the words in your picture of a message | [message](app/api/message/route.ts) |
 | Content Studio (voice cloning) | Copies your own voice once, to show that a voice proves nothing | [copy-voice](app/api/copy-voice/route.ts) |
 | Cowork (Managed Agents) | The coach. It is a Sarvam agent with our own instructions, which the app calls through the Managed Agents API. Sarvam's API lists it as a `cowork_agent`. | [coach](app/api/coach/route.ts), [coach.md](agents/coach.md) |
-| Voice Agents | **Live voice agent**, a switch that starts off: you can interrupt the caller. Two agents, a man and a woman, in English and the 10 Indian languages. Short calls from the live app worked in English, Hindi, Marathi and Tamil, with a computer voice as the user. In two of them the user spoke while the caller was talking, and he stopped to listen and then answered. If the agent does not connect, the app makes the usual call and says so. | [useVoiceCall.ts](lib/useVoiceCall.ts), [setup](docs/voice-agents-setup.md) |
+| Voice Agents | **Live voice agent**, a switch that starts off: you can interrupt the caller. Two agents, a man and a woman, in English and the 10 Indian languages. In the Bank call a Sarvam tool, the Data Verifier, tells the agent only whether the code you read out was right. Short calls from the live app worked in English, Hindi, Marathi and Tamil, with a computer voice as the user. In two of them the user spoke while the caller was talking, and he stopped to listen and then answered. If the agent does not connect, the app makes the usual call and says so. | [useVoiceCall.ts](lib/useVoiceCall.ts), [setup](docs/voice-agents-setup.md) |
 
 All of them were tested in the app's own calls to Sarvam.
 
