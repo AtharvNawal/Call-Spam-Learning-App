@@ -76,6 +76,8 @@ These are the languages that Sarvam's voice model, Bulbul, speaks itself. An ear
 
 Doing the risky thing caps the score at 4 out of 10. In the Bank call that means reading out the code on the screen, checked in code ([detect.ts](../lib/detect.ts)). A made-up code gives the scammer nothing, so it is not counted as sharing the OTP. A check Prism is unsure about is left out. Hanging up on a scammer safely is worth 10 out of 10, even without a word. Genuine calls get feedback and no score. The points are worked out in [scoring.ts](../lib/scoring.ts).
 
+**Official advice.** After a scam call the warning signs end with a link to a public body's own page, such as RBI or SEBI. The links are in [sources.ts](../lib/sources.ts), and a test checks that the README lists the same ones.
+
 ## What testers said
 
 Five people we know tried the app on 26 December 2026. It is a small group, so take it as a first look and not as proof. Four scored 8 or 9 out of 10. One believed the caller and scored 3. Hindi and Marathi answers are translated.

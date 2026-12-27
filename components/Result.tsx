@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { CALLS, type CallId, type CallType } from "@/lib/calls";
+import { SOURCES } from "@/lib/sources";
 import { drawCard, shareCard, shareChallenge, shareLink } from "@/lib/share";
 import type { Check } from "@/lib/scoring";
 import { tr, type Key, type Lang } from "@/lib/strings";
@@ -91,6 +92,7 @@ export function Result(props: {
   const quote = a.status === "scored" || a.status === "genuine" ? a.quote : null;
   // What gives this scam away, whether or not the user noticed. The replay shows where each one came up.
   const signs = call.genuine || a.status === "silent" ? [] : CALLS[call.callId].scam!.clues;
+  const source = SOURCES[call.callId.startsWith("inv") ? "inv" : (call.callId as CallType)];
   const R = 48;
   const C = 2 * Math.PI * R;
 
@@ -166,6 +168,7 @@ export function Result(props: {
         <div className="mo">
           <b>{t("ckFound")}</b>
           <ul className="signs">{signs.map(({ key }) => <li key={key}><Icon name="bad" /><span>{t(key)}</span></li>)}</ul>
+          {source && <a className="src" href={source.url} target="_blank" rel="noreferrer">{t("offic")}: <bdi>{source.who}</bdi></a>}
         </div>
       )}
       {a.status !== "silent" && (
