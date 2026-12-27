@@ -3,7 +3,7 @@
 The short version is in the [README](../README.md#known-limits).
 
 - Every call type was tested in English and Hindi, and Bank in Marathi, with synthetic voices. Family also had one short call in Tamil. "Harder calls" were tested on Bank and Family only. Real voices have had only a short test, and a noisy room none.
-- In 94 test turns the caller usually started about 3 seconds after the speaker stopped, and one turn in ten took more than 4.
+- On 27 December 2026 the caller started 1.4 to 1.9 seconds after the speaker stopped, in 12 turns of Bank and Payment calls on the live site, in English and Hindi, with a computer voice and a good connection. The languages that need a machine translation were not timed again. Before we changed how the app waits for you to finish, it was usually about 3 seconds in 94 turns, and more than 4 in one turn in ten.
 - The live voice agent had short spoken calls from the live app on 26 and 27 December 2026, with a computer voice as the user: Bank in Hindi, English and Tamil, and days 1 and 2 of the investment story in Marathi. In two Bank calls in English the user spoke over the caller, who stopped within half a second and answered about 1.5 seconds after the user finished. The caller ends a call by itself in Sarvam's text chat, but that has not been seen in a spoken call. The other seven languages, "Harder calls" and a real person's voice have not been tried.
 - Bank was tested in the 8 machine-translated languages with synthetic voices, once handled safely and once not, and Delivery in Telugu. Those voices read translated lines, so real speakers may be understood less well.
 - The wording in every language except English needs a check by native speakers.
