@@ -37,6 +37,7 @@ The score was 10 out of 10: the person asked why, was not rushed and shared noth
 
 - **With "Live voice agent" switched on:** a Sarvam Voice Agent runs the call, and you can interrupt it. The switch is on the call list, starts off, and shows only when the agent IDs are set. If no agent can be reached, or it makes no sound for 8 seconds, the same call goes ahead the usual way and the screen says so.
 - **Otherwise:** the app takes turns itself. Saaras writes down what you said, Sarvam 105B replies, and Bulbul speaks it. To save time the reply is asked for in the first short pause, and dropped if you go on speaking ([turnEnd.ts](../lib/turnEnd.ts)). The caller cannot be interrupted while speaking, and [safety.ts](../lib/safety.ts) checks every caller sentence first. Code: [directAgent.ts](../lib/directAgent.ts), [turn route](../app/api/turn/route.ts).
+- **When something is wrong, the app says so:** a notice on the call list when the microphone is blocked, with a button to turn it on where the browser has one ([AllowMic.tsx](../components/AllowMic.tsx)), "We couldn't hear you" during a call when nothing comes from the microphone, and a notice when the day's calls are used up ([limit.ts](../lib/limit.ts)).
 
 The [README](../README.md#how-a-call-runs) has a drawing of the usual path in English, Hindi and Marathi. [Languages](#languages) says how the others differ.
 
