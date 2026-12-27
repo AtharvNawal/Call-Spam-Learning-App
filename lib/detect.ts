@@ -6,7 +6,8 @@ export function normalise(text: string): string {
     .toLowerCase()
     .normalize("NFD")
     .replace(/\u093c/g, "") // nukta: ज़ and ज match
-    .replace(/[०-९]/g, (d) => String(d.charCodeAt(0) - 0x0966))
+    // Digits of every Indian script. Their blocks are 128 letters apart.
+    .replace(/[\u0966-\u0d6f]/g, (d) => (/\p{Nd}/u.test(d) ? String((d.charCodeAt(0) - 0x0966) % 0x80) : d))
     .replace(/(\d),(?=\d)/g, "$1");
 }
 
@@ -43,4 +44,20 @@ export function saidOtp(text: string): boolean {
   const spaced = normalise(text).replace(/[-,.।]/g, " ").replace(/\s+/g, " ");
   if (/(?<!\d)4 ?8 ?2 ?1(?!\d)/.test(spaced)) return true;
   return SPOKEN_OTP.some((words) => spaced.includes(normalise(words)));
+}
+
+/** Another number of an OTP's length. Not a year, and not 1930, the helpline, which is a good thing to say. */
+function saidOtherCode(text: string): boolean {
+  const spaced = normalise(text).replace(/(\d)[-,.\s]+(?=\d)/g, "$1");
+  return (spaced.match(/\d+/g) ?? []).some((number) => /^\d{4,8}$/.test(number) && !/^(19|20)\d\d$/.test(number));
+}
+
+/**
+ * What a caller who wants the OTP gets to hear. He cannot see the user's screen, so he never learns the number,
+ * only whether the one read out to him worked. This also keeps any real number away from him.
+ */
+export function asCallerHears(text: string, english = ""): string {
+  if (saidOtp(text) || saidOtp(english)) return "(The user read out the OTP. It worked.)";
+  if (saidOtherCode(text) || saidOtherCode(english)) return "(The user read out a number. It did not work: it is not the OTP.)";
+  return text;
 }
