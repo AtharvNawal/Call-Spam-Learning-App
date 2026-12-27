@@ -152,6 +152,15 @@ test("a call practised again has another person, another story and another first
     for (let i = 0; i < TAKES; i++) assert.equal(part(id, true, i).scene.split("Your manner")[1], part(id, false, i).scene.split("Your manner")[1]);
 });
 
+test("a scammer is told to keep his secret, and a genuine caller has none", () => {
+  for (const id of CALL_IDS)
+    for (let take = 0; take < TAKES; take++) {
+      if (CALLS[id].scam) assert.match(part(id, false, take).scene, /Never admit that your story is untrue/);
+      if (CALLS[id].genuine) assert.doesNotMatch(part(id, true, take).scene, /secret|admit|invented|pretend/i);
+      if (CALLS[id].scam) assert.doesNotMatch(part(id, false, take).scene, /invented|pretend|looks like/i);
+    }
+});
+
 test("nothing a caller is told could make him break the safety rules", () => {
   for (const id of CALL_IDS)
     for (const version of [CALLS[id].scam, CALLS[id].genuine])
