@@ -10,6 +10,8 @@ export type CallState = "listening" | "thinking" | "speaking";
 
 type Options = {
   context: DirectContext;
+  /** Someone at work, so a faint hum of the line is heard while he speaks. */
+  office?: boolean;
   accessCode: string;
   onState: (state: CallState) => void;
   /** The clip is the sound of that line, if it has one. It stays in this browser. */
@@ -195,6 +197,20 @@ export class DirectAgent {
     this.options.transcriptCallback(line, clip);
   }
 
+  /** Soft brown noise, only while the caller speaks, so the microphone never listens over it. */
+  private hum(context: AudioContext, seconds: number) {
+    const noise = context.createBuffer(1, Math.ceil(context.sampleRate * seconds), context.sampleRate);
+    const samples = noise.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < samples.length; i++) samples[i] = last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02;
+    const source = context.createBufferSource();
+    const gain = context.createGain();
+    source.buffer = noise;
+    gain.gain.value = 0.12;
+    source.connect(gain).connect(context.destination);
+    source.start();
+  }
+
   private async play(sound: ArrayBuffer) {
     const context = this.context!;
     const buffer = await context.decodeAudioData(sound);
@@ -202,6 +218,7 @@ export class DirectAgent {
     node.buffer = buffer;
     const analyser = context.createAnalyser();
     node.connect(analyser).connect(context.destination);
+    if (this.options.office) this.hum(context, buffer.duration);
     const samples = new Float32Array(analyser.fftSize);
     const meter = setInterval(() => {
       analyser.getFloatTimeDomainData(samples);

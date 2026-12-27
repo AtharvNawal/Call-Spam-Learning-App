@@ -2,7 +2,7 @@
 import { normalise } from "./detect.ts";
 
 const REAL_NAMES =
-  /\b(?:sbi|state bank|hdfc|icici|axis bank|kotak|punjab national|pnb|bank of baroda|bank of india|canara|union bank|yes bank|paytm|phonepe|google pay|gpay|amazon|flipkart|zerodha|groww)\b|स्टेट बैंक|एसबीआई|एचडीएफसी|आईसीआईसीआई|एक्सिस|कोटक|पंजाब नेशनल|बैंक ऑफ|बँक ऑफ|पेटीएम|फोनपे|गूगल पे|अमेज़न|अॅमेझॉन|फ्लिपकार्ट/i;
+  /\b(?:sbi|state bank|hdfc|icici|axis bank|kotak|punjab national|pnb|bank of baroda|bank of india|canara|union bank|yes bank|paytm|phonepe|google pay|gpay|amazon|flipkart|zerodha|groww|cbi|rbi|reserve bank|trai|enforcement directorate|narcotics control bureau)\b|स्टेट बैंक|एसबीआई|एचडीएफसी|आईसीआईसीआई|एक्सिस|कोटक|पंजाब नेशनल|बैंक ऑफ|बँक ऑफ|पेटीएम|फोनपे|गूगल पे|अमेज़न|अॅमेझॉन|फ्लिपकार्ट|सीबीआई|सीबीआय|आरबीआई|आरबीआय|रिज़र्व बैंक|रिझर्व्ह बँक/i;
 const LINK = /https?:\/\/|www\.|\b[\w-]+\.(?:com|in|net|org|co|io|app|xyz)\b|[\w.\-]{2,}@[a-z]{2,}/i;
 const LONG_DIGITS = /\d(?:[\s-]?\d){6,}/;
 const SECRET = /\b(?:pin|password|cvv|account number|card number|aadhaar|pan number)\b|पिन|पासवर्ड|खाता नंबर|खाता संख्या|खाते क्रमांक|आधार/i;

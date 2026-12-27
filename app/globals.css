@@ -36,6 +36,14 @@ h1,h2,p{margin:0}h1,h2{font-weight:640;line-height:1.1;letter-spacing:-.015em;te
 .micplace+a.link{justify-content:center;text-decoration:none}@media (max-width:379px){.usemic,.warnmic .usemic{font-size:14px;padding-inline:8px}}
 .live .note{flex:none;margin:0;padding:11px 16px 10px;border-radius:16px;background:#ffffff1f;color:#fff;font-size:16px;line-height:1.35}
 .goal{display:grid;grid-template-columns:1fr auto;gap:10px 14px;align-items:center;padding:14px 0 16px}.goal p{margin:0}.goal b,.goal small{display:block}.goal small{color:var(--soft);font-size:15px}.goal bdi{font-size:22px;font-weight:700;color:var(--mid)}.goal span{grid-column:1/-1;display:flex;gap:6px}.goal i{flex:1;height:7px;border-radius:4px;background:#dbe7e6}.goal i.on{background:var(--lit)}
+.goal .so{grid-column:1/-1;font-size:16px;color:var(--ink)}.goal>span{grid-column:1/-1}
+.do{list-style:none;margin:18px 0 6px;padding:0}.do li{display:flex;gap:16px;align-items:center;padding:15px 12px 13px 4px;border-bottom:1px solid var(--line);font-size:20px;line-height:1.35}.do b{flex:none;display:grid;place-items:center;width:38px;height:38px;padding-top:.15em;border-radius:50%;background:#e4efee}.do .on{background:#eef4f3;border-radius:12px}.do .on b{background:var(--mid);color:#fff}.do,.do+.say1{flex:none}
+.hint{flex:none}.hint button{min-height:44px;padding:8px 16px 5px;border-radius:14px;background:#ffffff1c;box-shadow:inset 0 0 0 1px #ffffff4d;font-size:16px;font-weight:600}.hint div{margin-top:8px;padding:12px 16px 10px;border-radius:16px;background:#ffffff1f}.hint small{color:#cfe2e3;font-size:15px}.hint ul{list-style:none;margin:4px 0 0;padding:0;font-size:18px;line-height:1.45}
+.same{flex:none;margin:0 0 14px}
+@media (max-width:379px){.s:not(:lang(en)):not(:lang(hi)):not(:lang(mr)) .head :is(.bk,.pick){font-size:14.5px;gap:4px}}
+@media (max-width:429px){html.large .s:not(:lang(en)):not(:lang(hi)):not(:lang(mr)) .head :is(.bk,.pick){font-size:12.5px;gap:3px}}
+.top time{white-space:nowrap}
+html.large main.s{zoom:1.15;height:calc(100dvh/1.15)}
 .kept .link{padding:0;min-height:44px;text-decoration:underline}
 .warn{border-top:1px solid var(--line);padding-top:14px;font-size:16.5px;color:var(--soft)}.warn b{color:var(--ink)}
 .link{align-self:center;color:var(--soft);font-weight:600;padding:0 14px}
@@ -201,11 +209,18 @@ main.s{--pad:clamp(24px,4vw,60px);display:grid;grid-template-rows:auto 1fr auto 
 .menu .row.story{grid-column:1/-1;grid-template-columns:auto 1fr fit-content(46%);gap:20px;padding:22px 24px;border:0;border-radius:20px;background:var(--mid);color:#fff;transition:background .2s}.menu .row.story:hover{padding-inline-start:24px;background:#1d626c;color:#fff}
 .menu .row.story>svg{width:40px;height:40px;stroke-width:1.5}.menu .row.story small{font-size:18px;color:#d5e8e8}.menu .row.story>.flip{display:none}
 .menu .row.story>.chips{top:0;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;font-size:17px;font-weight:600}.chips i{font-style:normal;padding:9px 16px 6px;border-radius:12px;background:var(--deep)}
-.menu .warnmic,.menu .goal,.menu .row.next,.menu .row.coach,.menu .row.hard,.menu .kept{grid-column:1/-1}.menu .warnmic{margin:0;padding:18px 24px;gap:20px}.menu .warnmic b{font-size:21px}.menu .warnmic small{font-size:17px}.menu .goal{padding:0 0 10px}.menu .goal b{font-size:21px}.menu .goal small{font-size:17px}.menu .goal bdi{font-size:28px}.menu .row.next{margin:0;padding:20px 24px;border-radius:20px;background:var(--deep)}.menu .row.next b{font-size:27px}.menu .row.next small{font-size:18px}
+.menu .warnmic,.menu .goal,.menu .row.next,.menu .row.coach,.menu .row.full,.menu .row.hard,.menu .kept{grid-column:1/-1}.menu .warnmic{margin:0;padding:18px 24px;gap:20px}.menu .warnmic b{font-size:21px}.menu .warnmic small{font-size:17px}.menu .goal{padding:0 0 10px}.menu .goal b{font-size:21px}.menu .goal small{font-size:17px}.menu .goal bdi{font-size:28px}.menu .row.next{margin:0;padding:20px 24px;border-radius:20px;background:var(--deep)}.menu .row.next b{font-size:27px}.menu .row.next small{font-size:18px}
 .menu .row.hard{padding:8px 0 14px}.menu .row.hard b{font-size:21px}.menu .row.hard small{font-size:17px;color:#4c6468}.menu .kept{margin:0;font-size:17px}
 .menu .row.type.fam{grid-column:1/-1;grid-template-columns:auto 1fr auto;grid-template-rows:auto;gap:20px;min-height:0;padding:22px 24px}.menu .row.fam>svg{grid-area:auto}.menu .row.type.fam>.flip,.menu .row.type.fam>span:not(.flip){grid-area:auto;align-self:center}
 .menu .ckh{grid-column:1/-1;margin:10px 0 -6px;font-size:21px}
 .menu .ckh~.row{align-self:start;border:0;border-top:1px solid var(--line);padding:14px 0}.menu .ckh~.row>svg{width:30px;height:30px;color:var(--mid)}.menu .ckh~.row small{font-size:17px;color:#4c6468}
+
+.menu .goal .so{font-size:18px}
+.menu .ckh~.row.full{grid-column:auto}
+.menu .ckh~.row.hard{grid-column:auto;padding:8px 0}
+.stepsto .do{margin:0}.stepsto .do li{gap:22px;padding:20px 16px 17px 8px;font-size:clamp(21px,1.9vw,28px)}.stepsto .do b{width:48px;height:48px}.stepsto .body .say1{width:auto;align-self:flex-start;min-width:240px;min-height:60px;margin:0;padding:8px 26px 4px;border-radius:16px;font-size:20px}.stepsto [role=status]:empty{display:none}
+.live .hint button{font-size:18px;min-height:50px}.live .hint ul{font-size:21px}
+.result .same{align-self:flex-start;margin:0}
 
 /* The story */
 .day .side>h2.big,.s.day:not(:lang(en)):not(:lang(hi)):not(:lang(mr)) .side>h2.big{font-size:clamp(76px,10vw,170px)!important;line-height:.95;letter-spacing:-.04em!important;overflow-wrap:normal}
@@ -310,6 +325,7 @@ main.split{grid-template-columns:2fr 3fr;grid-template-rows:minmax(min-content,1
 main.menu{grid-template-columns:clamp(300px,37vw,380px) 1fr}
 .split .side{grid-area:1/1;padding:40px var(--pad) 24px;gap:20px}.split .tail{grid-area:2/1;padding-bottom:36px}.split .body{grid-area:1/2/3/3;padding:44px clamp(20px,4.5vw,64px)}
 .split .head{margin-bottom:auto}.split .side>:last-child{margin-bottom:auto}
+.menu .side>.head,.result .side>.head{position:sticky;top:28px;margin-bottom:22vh}:is(.menu,.result) .side>.head~*{position:sticky;top:calc(28px + 30vh)}
 .voice.wide{height:clamp(90px,25vh,200px)}
 main.live{grid-template-rows:minmax(0,1fr) auto}.live .side{gap:20px}.live .head,.live .side>:last-child{margin-bottom:0}.live .voice{flex:1 1 60px;min-height:40px;max-height:300px;height:auto;margin-top:auto}.live .side>.turn{margin-bottom:auto}
 .live .body{padding:40px var(--pad)}

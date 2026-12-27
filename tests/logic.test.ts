@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CALL_IDS, CALL_TYPES, CALLS, FEELINGS, HARDER, isTake, part, pickGenuine, pickTake, TAKES } from "../lib/calls.ts";
+import { CALL_IDS, CALL_TYPES, CALLS, FEELINGS, HARDER, isTake, part, pickGenuine, pickTake, SENIOR_AFTER, shift, surprise, TAKES } from "../lib/calls.ts";
 import { TurnEnd } from "../lib/turnEnd.ts";
 import { asCallerHears, codeGiven, mentions, saidOtp } from "../lib/detect.ts";
 import { isUnsafe, namesRealCompany } from "../lib/safety.ts";
 import { coachMessage, readAdvice } from "../lib/coach.ts";
-import { lastScore, practiseNext, goalMet, readBeat, readPast } from "../lib/progress.ts";
+import { firstAndLast, lastScore, practiseNext, goalMet, readBeat, readPast, streak } from "../lib/progress.ts";
 import { authorize, checkAccess } from "../lib/proxy.ts";
 import { pickQuote, scoreScam, withoutSpeech } from "../lib/scoring.ts";
 import { readSigns, SIGNS } from "../lib/signs.ts";
@@ -391,11 +391,50 @@ test("the daily limit: counts calls, stops at the limit and starts again the nex
   const kept = new Map<string, string>();
   const store = { getItem: (key: string) => kept.get(key) ?? null, setItem: (key: string, value: string) => void kept.set(key, value) };
   const today = new Date(2026, 11, 27, 23, 50);
-  assert.equal(DAILY_LIMIT, 18, "nine calls, each of them twice");
+  assert.equal(DAILY_LIMIT, 26, "thirteen calls, each of them twice");
   assert.equal(callsLeft(store, today), DAILY_LIMIT);
   for (let i = 0; i < DAILY_LIMIT; i++) countCall(store, today);
   assert.equal(callsLeft(store, today), 0);
   assert.equal(callsLeft(store, new Date(2026, 11, 28, 0, 10)), DAILY_LIMIT);
   kept.set("calls", "not ours");
   assert.equal(callsLeft(store, today), DAILY_LIMIT);
+});
+
+test("a senior takes over only in a harder scam call from an office", () => {
+  assert.deepEqual([2, 3, 4, 7].map((n) => shift("bank", false, true, n)), ["same", "handover", "senior", "senior"]);
+  assert.equal(SENIOR_AFTER, 4);
+  for (const said of [3, 4]) {
+    assert.equal(shift("bank", true, true, said), "same", "a genuine caller never hands over");
+    assert.equal(shift("bank", false, false, said), "same");
+    for (const id of ["pay", "fam", "inv1", "inv7"] as const) assert.equal(shift(id, false, true, said), "same", id);
+  }
+});
+
+test("a surprise call is never the last kind, and never the story", () => {
+  for (const last of [null, "bank", "fam", "win"] as const)
+    for (let i = 0; i < 40; i++) assert.ok(![last, "inv"].includes(surprise(last, () => i / 40)));
+  assert.equal(new Set(Array.from({ length: 90 }, (_, i) => surprise(null, () => i / 90))).size, CALL_TYPES.length - 1);
+});
+
+test("days in a row: today may still be missing, a gap starts again", () => {
+  const now = new Date(2027, 0, 2, 0, 5);
+  assert.equal(streak(["2026-12-31", "2027-1-1", "2027-1-2"], now), 3);
+  assert.equal(streak(["2026-12-31", "2027-1-1"], now), 2);
+  assert.equal(streak(["2026-12-29", "2026-12-31"], now), 0);
+  assert.equal(streak(["2026-12-30", "2027-1-2"], now), 1);
+  assert.equal(streak([], now), 0);
+});
+
+test("first and last score show only once there are two", () => {
+  const at = (score: number) => ({ type: "bank" as const, score, missed: null });
+  assert.equal(firstAndLast([at(3)]), null);
+  assert.deepEqual(firstAndLast([at(3), at(5), at(9)]), [3, 9]);
+});
+
+test("the officer call names no office and threatens nothing", () => {
+  const { scam, genuine } = CALLS.case;
+  assert.equal(genuine, undefined);
+  assert.doesNotMatch(JSON.stringify(scam), /arrest|jail|prison|warrant|police will/i);
+  for (const name of ["I am from the CBI.", "मैं सीबीआई से हूँ।", "This is the Enforcement Directorate."]) assert.ok(namesRealCompany(name), name);
+  for (const lang of ["en", "hi", "mr"] as const) for (const key of ["cs1", "csx", "acase"] as const) assert.ok(!namesRealCompany(STRINGS[key][lang]));
 });
