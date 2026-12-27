@@ -1,6 +1,6 @@
 // Server only: every call that needs the Sarvam key. Nothing about a call is logged.
 import { checkAccess } from "./proxy";
-import type { Line } from "./transcript";
+import { spoken, type Line } from "./transcript";
 import { LANGUAGES, type Lang } from "./languages";
 
 const BASE = "https://api.sarvam.ai";
@@ -144,7 +144,7 @@ export async function hear(audio: Blob, lang: Lang, english = false): Promise<st
   if (english) upload.set("mode", "translate");
   upload.set("file", audio, "turn.wav");
   const response = await sarvam("/speech-to-text", { method: "POST", headers: keyHeader(), body: upload });
-  return String((await response.json()).transcript ?? "").trim();
+  return spoken(String((await response.json()).transcript ?? ""));
 }
 
 /** These callers' voices work on Bulbul v4 Flash only. Three of the languages have a Pro narrator for the advice. */
