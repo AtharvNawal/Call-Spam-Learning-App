@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, use, useEffect, useRef, type ReactNode } from "react";
+import { createContext, use, useEffect, useRef, type ReactNode, type WheelEvent } from "react";
 import { LANGUAGES } from "@/lib/languages";
 import { tr, type Lang } from "@/lib/strings";
 
@@ -34,6 +34,8 @@ const PATHS = {
   heart: "M19.5 12.6l-7.5 7.4l-7.5 -7.4a5 5 0 1 1 7.5 -6.6a5 5 0 1 1 7.5 6.6",
   msg: "M8 9h8 M8 13h6 M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3z",
   ok: "M5 12l5 5l10 -10",
+  cal: "M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z M16 3v4 M8 3v4 M4 11h16",
+  size: "M3 7v-2h13v2 M10 5v14 M12 19h-4 M15 13v-1h6v1 M18 12v7 M17 19h2",
   bad: "M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0 M12 8v4 M12 16h.01",
 };
 export type IconName = keyof typeof PATHS;
@@ -73,10 +75,18 @@ type ScreenProps = {
   bar?: ReactNode;
 };
 
+/** On a laptop only the right side scrolls. The wheel moves it from over the teal panel too. */
+function scrollBody(event: WheelEvent<HTMLElement>) {
+  const page = event.currentTarget;
+  const body = page.querySelector(":scope > .body");
+  if (!body || body.contains(event.target as Node) || page.scrollHeight > page.clientHeight + 1) return;
+  body.scrollBy(0, event.deltaMode ? event.deltaY * 30 : event.deltaY);
+}
+
 export function Screen({ lang, layout, name = "", call, hidden, onBack, side, note, children, tail, bar }: ScreenProps) {
   const openLanguages = use(OpenLanguages);
   return (
-    <main className={`s ${layout} ${name}${call ? " call" : ""}${hidden ? " hide" : ""}`} lang={lang}>
+    <main className={`s ${layout} ${name}${call ? " call" : ""}${hidden ? " hide" : ""}`} lang={lang} onWheel={layout === "split" ? scrollBody : undefined}>
       {call && (
         <div className="sky">
           <i />
