@@ -1,10 +1,34 @@
+<div align="center">
+
+<img src="docs/logo.png" width="112" alt="Scam Call Practice logo: a white phone with a coral dot">
+
 # Scam Call Practice
 
-[![Tests](https://github.com/AtharvNawal/Call-Spam-Learning-App/actions/workflows/test.yml/badge.svg)](https://github.com/AtharvNawal/Call-Spam-Learning-App/actions/workflows/test.yml)
+**Practise the call before a scammer makes it.**
 
-**Practise the call before a scammer makes it.** An AI caller rings you and you talk back. Then you see what you did well, which clues you missed and what to say next time.
+An AI caller rings you and you talk back. Then you see which clues you missed and what to say next time.<br>
+Works in English and 10 Indian languages, built on Sarvam from the first ring to the score.
 
-**[Open the app](https://scamcall.saykart.in/app)** · **[Try without a microphone](https://scamcall.saykart.in/demo.html)** · **[Watch the 3-minute demo](https://scamcall.saykart.in/demo.mp4)** · [Website](https://scamcall.saykart.in)
+**[Open the app](https://scamcall.saykart.in/app)** · **[Try without a microphone](https://scamcall.saykart.in/demo.html)** · **[Watch the 3-minute demo](https://scamcall.saykart.in/demo.mp4)**<br>
+[Website](https://scamcall.saykart.in) · [How a call runs](#how-a-call-runs) · [How Sarvam is used](#sarvam-products)
+
+<a href="#sarvam-products"><img src="docs/badges/105b.svg" height="22" alt="Sarvam 105B: plays the caller"></a>
+<a href="#sarvam-products"><img src="docs/badges/saaras.svg" height="22" alt="Saaras v4: hears you"></a>
+<a href="#sarvam-products"><img src="docs/badges/bulbul.svg" height="22" alt="Bulbul v4: speaks to you"></a>
+<a href="#sarvam-products"><img src="docs/badges/prism.svg" height="22" alt="Prism: checks your replies"></a><br>
+<a href="#sarvam-products"><img src="docs/badges/voice-agents.svg" height="22" alt="Voice Agents: let you cut in"></a>
+<a href="#sarvam-products"><img src="docs/badges/cowork.svg" height="22" alt="Cowork: coaches you"></a>
+<a href="#sarvam-products"><img src="docs/badges/document-ai.svg" height="22" alt="Document AI: reads messages"></a>
+<a href="#sarvam-products"><img src="docs/badges/more.svg" height="22" alt="and 4 more: Sarvam products"></a>
+
+<a href="https://github.com/AtharvNawal/Call-Spam-Learning-App/actions/workflows/test.yml"><img src="https://github.com/AtharvNawal/Call-Spam-Learning-App/actions/workflows/test.yml/badge.svg?branch=main" height="22" alt="Tests"></a>
+<img src="docs/badges/next.svg" height="22" alt="Next.js: 16">
+<img src="docs/badges/typescript.svg" height="22" alt="TypeScript: 5">
+<img src="docs/badges/node.svg" height="22" alt="Node: 22.18+">
+<img src="docs/badges/languages.svg" height="22" alt="languages: 11">
+<a href="https://scamcall.saykart.in/app"><img src="docs/badges/live.svg" height="22" alt="Vercel: live"></a>
+
+</div>
 
 ![Four phone screens: the start screen, a live bank call with a pretend OTP, a result of 10 out of 10 with the warning signs, and the coach's advice](docs/app-screens.png)
 
