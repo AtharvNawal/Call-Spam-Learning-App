@@ -30,6 +30,8 @@ export type CallRequest = {
 
 type Agent = Pick<ConversationAgent, "start" | "stop" | "waitForConnect" | "mute" | "unmute" | "isMuted">;
 type Sdk = typeof import("@sarvam/voice-agents-sdk/browser");
+const NO_SOUND = 8000; // an agent that has not made a sound by then is not coming
+const NOT_HEARD = 12_000; // the opening line is over by then
 const loadSdk = (): Promise<Sdk> => {
   // Lets browser tests stand in a fake caller. Never used in a production build.
   const fake = (globalThis as { __testSdk?: Sdk }).__testSdk;
@@ -49,6 +51,8 @@ export function useVoiceCall(ids: VoiceIds | null) {
   const [lines, setLines] = useState<Line[]>([]);
   const [muted, setMuted] = useState(false);
   const [state, setState] = useState<CallState | null>(null);
+  /** The call is on, but nothing has come from the user's microphone. */
+  const [unheard, setUnheard] = useState(false);
   const [recording, setRecording] = useState<Recording | null>(null);
   const level = useRef({ value: 0, user: false });
   const current = useRef<{ agent: Agent; request: CallRequest; lines: Line[]; clips: (Blob | null)[]; timer?: ReturnType<typeof setTimeout> } | null>(null);
@@ -89,14 +93,27 @@ export function useVoiceCall(ids: VoiceIds | null) {
       setRecording(null); // the last call's sound goes when a new call starts
       setMuted(false);
       setState(null);
+      setUnheard(false);
+      let spoke = false; // the caller made a sound
+      let heard = false; // so did the user
       try {
         const sdk = ids && request.agent ? await loadSdk() : null;
         const live = () => current.current?.agent === agent;
         const onLevel = (l: { rms: number; direction: string }) => {
-          if (live()) level.current = { value: Math.min(1, l.rms * 5), user: l.direction === "input" };
+          if (!live()) return;
+          level.current = { value: Math.min(1, l.rms * 5), user: l.direction === "input" };
+          if (l.direction === "output") spoke ||= l.rms > 0.004;
+          else if (!heard && l.rms > 0.012) {
+            heard = true;
+            setUnheard(false);
+          }
         };
         const onLine = (line: Line, clip?: Blob | null) => {
           if (!live()) return;
+          if (line.role === "user") {
+            heard = true;
+            setUnheard(false);
+          }
           const call = current.current!;
           if (clip !== undefined) {
             // A line with its own clip is final, so it is never merged
@@ -170,6 +187,9 @@ export function useVoiceCall(ids: VoiceIds | null) {
           setLines(call.lines);
         }
         current.current!.timer = setTimeout(() => end("timeout"), request.seconds * 1000);
+        // Never leave the user in a silent call: say so, or make the call the usual way
+        if (sdk) setTimeout(() => live() && !spoke && fail("failed"), NO_SOUND);
+        setTimeout(() => live() && !heard && setUnheard(true), NOT_HEARD);
       } catch (error) {
         if (current.current) fail(classify(error));
         else {
@@ -201,5 +221,5 @@ export function useVoiceCall(ids: VoiceIds | null) {
     };
   }, [close]);
 
-  return { phase, state, lines, recording, muted, level, answer, end, cancel: close, toggleMute };
+  return { phase, state, lines, recording, muted, unheard, level, answer, end, cancel: close, toggleMute };
 }
