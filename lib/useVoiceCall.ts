@@ -151,7 +151,14 @@ export function useVoiceCall(ids: VoiceIds | null) {
                 onDropped: (problem) => live() && fail(problem),
               });
         current.current = { agent, request, lines: [], clips: [] };
-        await agent.start();
+        // The SDK gives no error for a blocked microphone: the call would only stay silent
+        const mic = sdk ? await navigator.mediaDevices.getUserMedia({ audio: true }) : null;
+        try {
+          if (!live()) return; // hung up while the browser was asking
+          await agent.start();
+        } finally {
+          mic?.getTracks().forEach((track) => track.stop()); // the agent has its own by now
+        }
         if (!live()) return void agent.stop(); // hung up while connecting
         if (!(await agent.waitForConnect(10))) throw new Error("timeout");
         if (!live()) return void agent.stop();
