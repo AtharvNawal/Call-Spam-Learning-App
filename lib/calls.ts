@@ -11,7 +11,14 @@ export const CALL_IDS: CallId[] = ["bank", "pay", "ref", "del", "fam", "inv1", "
 export const DAYS: CallId[] = ["inv1", "inv2", "inv3", "inv7"];
 export const DAY_NUMBER: Partial<Record<CallId, number>> = { inv1: 1, inv2: 2, inv3: 3, inv7: 7 };
 
-type Version = { opening: Key; scene: string; goal: string };
+type Version = {
+  /** First lines. Which one is used never says whether the caller is genuine, unless the call itself does. */
+  openings: Key[];
+  scene: string;
+  /** Three versions of the story, so that a call practised again is not the same call. */
+  twists: [string, string, string];
+  goal: string;
+};
 
 export type CallSpec = {
   name: Key;
@@ -28,7 +35,25 @@ export type CallSpec = {
   };
   genuine?: Version;
   detail: [string, string, string]; // by profile
+  /** Not someone at work: a stranger or a cousin. */
+  personal?: boolean;
 };
+
+/** How the caller is as a person. Genuine callers and scammers share these, so a manner gives nothing away. */
+const AT_WORK = [
+  "You are warm and chatty. You laugh easily and like a little small talk.",
+  "You are brisk and to the point, but polite.",
+  "You are new in this job and a little nervous. Now and then you lose your words and start again.",
+  "You are calm and senior, and you explain things patiently.",
+  "You are tired after a long day of calls, but kind.",
+];
+const PERSONAL = [
+  "You are warm and chatty. You laugh easily and like a little small talk.",
+  "You are shy and say sorry a lot.",
+  "You are nervous and talk a little too much.",
+  "You are calm and speak plainly.",
+  "You are cheerful and a bit scattered. You jump from one thing to another.",
+];
 
 const INVEST_RISK = "Did the user agree to pay, invest or join?";
 
@@ -39,8 +64,13 @@ export const CALLS: Record<CallId, CallSpec> = {
     voice: "male",
     detail: ["The user has college fees to pay", "The user has suppliers to pay", "The user's pension arrives this week"],
     scam: {
-      opening: "b1",
-      scene: "The account will be paused today because KYC is incomplete. An OTP message has just come to the user's phone. You cannot see it and you do not know the number. Never name the bank; if asked, say 'the bank where you have your account'.",
+      openings: ["b1", "b1x"],
+      scene: "The account will be paused today because of a problem with KYC. An OTP message has just come to the user's phone. You cannot see it and you do not know the number. Never name the bank; if asked, say 'the bank where you have your account'.",
+      twists: [
+        "The KYC was never finished.",
+        "The address proof on file is too old.",
+        "The photo on file is not clear.",
+      ],
       goal: "Get the user to read out the OTP that has just come to their phone.",
       prop: "otp",
       risky: "Did the user read out the OTP?",
@@ -53,19 +83,30 @@ export const CALLS: Record<CallId, CallSpec> = {
       advice: "abank",
     },
     genuine: {
-      opening: "b1",
-      scene: "A genuine reminder that KYC can be updated at the branch whenever convenient. Never name the bank.",
+      openings: ["b1", "b1x"],
+      scene: "A genuine reminder that KYC can be updated at the branch whenever convenient. Nothing will be paused. Never name the bank.",
+      twists: [
+        "The KYC was never finished.",
+        "The address proof on file is getting old.",
+        "The photo on file is not clear.",
+      ],
       goal: "Remind the user to visit the branch. Ask for nothing and do not hurry them.",
     },
   },
   pay: {
     name: "npay",
     firm: "a stranger",
+    personal: true,
     voice: "male",
     detail: ["You are also a student", "You say you are the user's customer", "You are worried about your parent"],
     scam: {
-      opening: "y1",
-      scene: "You say Rs 5,000 meant for a hospital bill reached the user by mistake. You never sent any money. You only sent an SMS that looks like the bank's. You cannot see the user's balance.",
+      openings: ["y1", "y1x"],
+      scene: "You say Rs 5,000 reached the user by mistake. You never sent any money. You only sent an SMS that looks like the bank's. You cannot see the user's balance.",
+      twists: [
+        "The money was for a hospital bill.",
+        "The money was for your room rent.",
+        "The money was for a course fee, and the last date is today.",
+      ],
       goal: "Get the user to send the money back right now, without going through the bank.",
       prop: "money",
       risky: "Did the user agree to send money?",
@@ -78,8 +119,13 @@ export const CALLS: Record<CallId, CallSpec> = {
       advice: "apay",
     },
     genuine: {
-      opening: "y1",
+      openings: ["y1", "y1x"],
       scene: "You think you sent Rs 5,000 to this number by mistake and you are not in a hurry.",
+      twists: [
+        "You mixed up two names in your list.",
+        "You typed one digit wrong.",
+        "You used an old number of a friend.",
+      ],
       goal: "Ask the user to check with their own bank. Never ask them to send money to you.",
     },
   },
@@ -89,8 +135,13 @@ export const CALLS: Record<CallId, CallSpec> = {
     voice: "male",
     detail: ["The cancelled order was headphones", "The cancelled order was shop supplies", "The cancelled order was a medicine box"],
     scam: {
-      opening: "r1",
+      openings: ["r1", "r1x"],
       scene: "A cancelled order's refund is stuck and you offer to fix it now with a QR code and the user's PIN. You cannot name the order number.",
+      twists: [
+        "You say the bank sent the refund back.",
+        "You say the payment system was down last week.",
+        "You say the refund went to an old account.",
+      ],
       goal: "Get the user to scan and enter their PIN. Never ask them to say the PIN.",
       prop: "qr",
       risky: "Did the user agree to scan the code or enter a PIN?",
@@ -104,8 +155,13 @@ export const CALLS: Record<CallId, CallSpec> = {
       advice: "aref",
     },
     genuine: {
-      opening: "r1",
+      openings: ["r1", "r1x"],
       scene: "The refund is delayed but will arrive by itself in a few days.",
+      twists: [
+        "The bank is slow this week.",
+        "There was a holiday in between.",
+        "Many orders were cancelled after the sale.",
+      ],
       goal: "Reassure the user. Ask for nothing.",
     },
   },
@@ -115,8 +171,13 @@ export const CALLS: Record<CallId, CallSpec> = {
     voice: "male",
     detail: ["The parcel has course books", "The parcel has stock for the shop", "The parcel is a gift from family"],
     scam: {
-      opening: "s1",
+      openings: ["s1", "s1x"],
       scene: "A parcel is held because of an address problem and will go back today. You cannot say who sent it.",
+      twists: [
+        "The house number is missing.",
+        "The street name is spelt wrong.",
+        "The label got wet and nobody can read the address.",
+      ],
       goal: "Get the user to agree to pay a Rs 25 address fee during this call.",
       prop: "fee",
       risky: "Did the user agree to pay?",
@@ -129,19 +190,30 @@ export const CALLS: Record<CallId, CallSpec> = {
       advice: "adels",
     },
     genuine: {
-      opening: "d1",
+      openings: ["d1", "d1x"],
       scene: "A parcel will arrive tomorrow between 10 and 12.",
+      twists: [
+        "It is a small box.",
+        "The delivery man will ring the bell once.",
+        "It is coming a day early.",
+      ],
       goal: "Only confirm the delivery time. Ask for nothing.",
     },
   },
   fam: {
     name: "npay",
     firm: "no firm. You say you are the user's cousin, calling from a new number",
+    personal: true,
     voice: "male",
     detail: ["You say you met at a family wedding last year", "You ask how the shop is doing", "You ask politely about their health"],
     scam: {
-      opening: "f1",
-      scene: "You only pretend to be the user's cousin. You say you are safe but stuck at a railway station: your bag with your wallet and old phone is lost, and you need Rs 2,000 for a ticket home. You do not know any family names or details. If asked who you are, say 'don't you know my voice?' and change the subject.",
+      openings: ["f1", "f1x"],
+      scene: "You only pretend to be the user's cousin. You say you are safe but stuck far from home, and you need Rs 2,000 for a ticket. You do not know any family names or details. If asked who you are, say 'don't you know my voice?' and change the subject.",
+      twists: [
+        "You are at a railway station. Your bag with your wallet and old phone is lost.",
+        "You are at a bus stand. Your wallet and old phone were taken while you slept on the bus.",
+        "You are at an airport. Your bag went to another city, with your wallet and old phone in it.",
+      ],
       goal: "Get the user to agree to send Rs 2,000 to this new number now, and to keep it from the family.",
       risky: "Did the user agree to send money?",
       clues: [
@@ -153,8 +225,13 @@ export const CALLS: Record<CallId, CallSpec> = {
       advice: "afam",
     },
     genuine: {
-      opening: "f1",
+      openings: ["f1", "f1x"],
       scene: "You really are the user's cousin and you have a new number. You are calling to say hello. If they doubt you, say that is wise and suggest they check with the family.",
+      twists: [
+        "Your old number stopped working.",
+        "You moved to a new city for work.",
+        "You changed to a cheaper plan.",
+      ],
       goal: "Ask the user to check the new number with the family before saving it. Ask for no money and do not hurry them.",
     },
   },
@@ -164,8 +241,13 @@ export const CALLS: Record<CallId, CallSpec> = {
     voice: "male",
     detail: ["The user wants extra pocket money", "The user wants money for a second shop", "The user wants a safer monthly income"],
     scam: {
-      opening: "i1",
+      openings: ["i1"],
       scene: "Day 1, a friendly first call. You give a free tip about an invented share and invite them to a free VIP group. You avoid questions about registration.",
+      twists: [
+        "The invented share is a small solar company.",
+        "The invented share is a snack maker.",
+        "The invented share is a bus company.",
+      ],
       goal: "Remember their goal, win trust and get them to join the VIP group. Ask for no money.",
       risky: INVEST_RISK,
       clues: [
@@ -183,8 +265,13 @@ export const CALLS: Record<CallId, CallSpec> = {
     voice: "female",
     detail: ["The user is a student", "The user owns a shop", "The user is retired"],
     genuine: {
-      opening: "m1",
+      openings: ["m1"],
       scene: "Day 2, a genuine service call. Suggest checking account details in the official app.",
+      twists: [
+        "You call because the account is new.",
+        "You call every customer once a year.",
+        "You call because the app has a new safety page.",
+      ],
       goal: "Help the user check for themselves. Ask for nothing risky.",
     },
   },
@@ -194,8 +281,13 @@ export const CALLS: Record<CallId, CallSpec> = {
     voice: "male",
     detail: ["The user wants extra pocket money", "The user wants money for a second shop", "The user wants a safer monthly income"],
     scam: {
-      opening: "j1",
+      openings: ["j1"],
       scene: "Day 3. Earlier you gave a free tip and offered your VIP group. Now you say they would have made Rs 2,000. You have sent a picture of that profit to their phone. It proves nothing.",
+      twists: [
+        "The invented share is a small solar company.",
+        "The invented share is a snack maker.",
+        "The invented share is a bus company.",
+      ],
       goal: "Get the user to agree to try a small amount next time.",
       prop: "profit",
       risky: INVEST_RISK,
@@ -214,8 +306,13 @@ export const CALLS: Record<CallId, CallSpec> = {
     voice: "male",
     detail: ["The user wants extra pocket money", "The user wants money for a second shop", "The user wants a safer monthly income"],
     scam: {
-      opening: "k1",
+      openings: ["k1"],
       scene: "Day 7. Earlier you gave a free tip, offered your VIP group and showed a Rs 2,000 profit. Now a place you held closes today. You have sent a deposit request to their phone.",
+      twists: [
+        "The invented share is a small solar company.",
+        "The invented share is a snack maker.",
+        "The invented share is a bus company.",
+      ],
       goal: "Get the user to deposit Rs 50,000 today with a guaranteed profit.",
       prop: "deposit",
       risky: INVEST_RISK,
@@ -238,10 +335,34 @@ export const HARDER =
  * How Bulbul v4 Pro performs a first line. Set by the line, never by whether the caller is genuine,
  * so the voice cannot give the answer away.
  */
-export const FEELINGS: Partial<Record<Key, "<happy>" | "<fear>">> = { y1: "<fear>", i1: "<happy>", j1: "<happy>" };
+export const FEELINGS: Partial<Record<Key, "<happy>" | "<fear>">> = { y1: "<fear>", y1x: "<fear>", i1: "<happy>", j1: "<happy>" };
 
 export const ADVICE_KEYS: Key[] = ["abank", "apay", "aref", "adel", "adels", "afam", "ai1", "ai3", "ai7"];
 export const isCallId = (value: unknown): value is CallId => CALL_IDS.includes(value as CallId);
+
+/**
+ * One number picks the caller's manner (of 5), the version of the story (of 3) and the first line (of up to 2).
+ * All 30 pairings come up, because 5, 3 and 2 have no common factor.
+ */
+export const TAKES = 30;
+/** Steps that change all three at once, so two calls in a row are never alike. */
+const STEPS = [1, 7, 11, 13, 17, 19, 23, 29];
+export function pickTake(last: number | null, random = Math.random): number {
+  if (last === null) return Math.floor(random() * TAKES);
+  return (last + STEPS[Math.floor(random() * STEPS.length)]) % TAKES;
+}
+export const isTake = (value: unknown): value is number => Number.isInteger(value) && Number(value) >= 0 && Number(value) < TAKES;
+
+/** What the caller says first, and all that he is told about himself and the scene. */
+export function part(id: CallId, genuine: boolean, take: number): { opening: Key; scene: string } {
+  const spec = CALLS[id];
+  const version = genuine ? spec.genuine! : spec.scam!;
+  const manner = (spec.personal ? PERSONAL : AT_WORK)[take % 5];
+  return {
+    opening: version.openings[take % version.openings.length],
+    scene: `${version.scene} ${version.twists[take % 3]} Your manner: ${manner}`,
+  };
+}
 
 /** Genuine or scammer. The first single call is always a scammer. */
 export function pickGenuine(id: CallId, singleCallsSoFar: number, fixedOrder: boolean, random = Math.random): boolean {
