@@ -1,16 +1,19 @@
 <div align="center">
 
-<img src="docs/logo.png" width="112" alt="Scam Call Practice logo: a white phone with a coral dot">
+<a href="https://scamcall.saykart.in/app?lang=en&call=bank"><img src="docs/readme/call.svg" width="100%" alt="A practice call plays by itself. Bank KYC Team rings and says: your account will stop today, please tell me the OTP. You ask which bank it is and say you will not share it. You stayed safe, 10 out of 10."></a>
 
-# Scam Call Practice
+<h1><img src="docs/logo.png" width="36" alt="" align="top"> Scam Call Practice</h1>
 
 **Practise the call before a scammer makes it.**
 
 An AI caller rings you and you talk back. Then you see which clues you missed and what to say next time.<br>
 Works in English and 10 Indian languages, built on Sarvam from the first ring to the score.
 
-**[Open the app](https://scamcall.saykart.in/app)** · **[Try without a microphone](https://scamcall.saykart.in/demo.html)** · **[Watch the 3-minute demo](https://scamcall.saykart.in/demo.mp4)**<br>
-[Website](https://scamcall.saykart.in) · [How a call runs](#how-a-call-runs) · [How Sarvam is used](#sarvam-products)
+<a href="https://scamcall.saykart.in/app?lang=en&call=bank"><img src="docs/readme/answer.svg" height="55" alt="Answer the call"></a>
+<a href="https://scamcall.saykart.in/demo.html"><img src="docs/readme/no-mic.svg" height="55" alt="Try without a microphone"></a>
+<a href="https://scamcall.saykart.in/demo.mp4"><img src="docs/readme/watch.svg" height="55" alt="Watch the demo"></a>
+
+[Website](https://scamcall.saykart.in) · [How a call runs](#how-a-call-runs) · [How Sarvam is used](#sarvam-products) · [What testers said](#what-testers-said)
 
 <a href="#sarvam-products"><img src="docs/badges/105b.svg" height="22" alt="Sarvam 105B: plays the caller"></a>
 <a href="#sarvam-products"><img src="docs/badges/saaras.svg" height="22" alt="Saaras v4: hears you"></a>
@@ -29,6 +32,51 @@ Works in English and 10 Indian languages, built on Sarvam from the first ring to
 <a href="https://scamcall.saykart.in/app"><img src="docs/badges/live.svg" height="22" alt="Vercel: live"></a>
 
 </div>
+
+## Would you spot it?
+
+Three lines from our sample calls. Guess "scam" or "genuine" first, then click.
+
+<details>
+<summary><b>"Your account will stop today. Please tell me the OTP."</b></summary>
+<br>
+
+**Scam.** A bank never asks for your OTP, and he is rushing you. Ask which bank it is. He will not say.
+
+</details>
+
+<details>
+<summary><b>"There is nothing to pay. You can check it in your app."</b></summary>
+<br>
+
+**Genuine.** He asks for no money, code or details, and he is happy for you to check. In the app some callers are genuine, so you learn to check and not just to refuse.
+
+</details>
+
+<details>
+<summary><b>"Scan this code and enter your PIN to get the money."</b></summary>
+<br>
+
+**Scam.** You never need a PIN to receive money. Scanning a code and entering your PIN is how you pay.
+
+</details>
+
+Reading it is easy. Saying it to a friendly voice in a hurry is the hard part. **Pick who calls you:**
+
+<p align="center">
+<a href="https://scamcall.saykart.in/app?lang=en&call=bank"><img src="docs/readme/call-bank.svg" height="47" alt="Bank call"></a>
+<a href="https://scamcall.saykart.in/app?lang=en&call=pay"><img src="docs/readme/call-pay.svg" height="47" alt="Payment call"></a>
+<a href="https://scamcall.saykart.in/app?lang=en&call=ref"><img src="docs/readme/call-ref.svg" height="47" alt="Refund call"></a>
+<a href="https://scamcall.saykart.in/app?lang=en&call=del"><img src="docs/readme/call-del.svg" height="47" alt="Delivery call"></a>
+<a href="https://scamcall.saykart.in/app?lang=en&call=job"><img src="docs/readme/call-job.svg" height="47" alt="Job offer call"></a><br>
+<a href="https://scamcall.saykart.in/app?lang=en&call=case"><img src="docs/readme/call-case.svg" height="47" alt="Officer call"></a>
+<a href="https://scamcall.saykart.in/app?lang=en&call=pow"><img src="docs/readme/call-pow.svg" height="47" alt="Electricity call"></a>
+<a href="https://scamcall.saykart.in/app?lang=en&call=win"><img src="docs/readme/call-win.svg" height="47" alt="Prize call"></a>
+<a href="https://scamcall.saykart.in/app?lang=en&call=fam"><img src="docs/readme/call-fam.svg" height="47" alt="Family call"></a>
+<a href="https://scamcall.saykart.in/app?lang=en&call=inv"><img src="docs/readme/call-inv.svg" height="47" alt="Investment call"></a>
+</p>
+
+## What it looks like
 
 ![Four phone screens: the start screen, a live bank call with a pretend OTP, a result of 10 out of 10 with the warning signs, and the coach's advice](docs/app-screens.png)
 
