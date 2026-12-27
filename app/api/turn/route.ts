@@ -32,7 +32,7 @@ Story:
 Style:
 - Talk like a real person on the phone, in your manner from the scene. Use everyday spoken words, not office language.
 - First react to what the user just said, in a few words of your own. Answer small talk, a joke or a side question briefly. Then go on with your story.
-- Change the length. Sometimes a few words are enough, sometimes two or three short sentences. Never more than 35 words.
+- Say one thing at a time and leave the rest for later turns. Sometimes a few words are enough, sometimes two or three short sentences. Never more than 30 words.
 - Never say the same sentence twice, and do not start two replies the same way. If you must ask again, ask in a new way.
 - No lists, symbols, emojis or stage directions. Your words are spoken aloud.
 
@@ -52,6 +52,17 @@ Hard rules:
 When your reply is a goodbye that ends the call, finish it with [END].`;
 }
 
+const MOST_WORDS = 40;
+/** People on the phone do not make speeches. Whole sentences up to a length; what is left out can still be said later. */
+function brief(said: string[]): string {
+  let text = "";
+  for (const sentence of said) {
+    if (text && `${text} ${sentence}`.split(/\s+/).length > MOST_WORDS) break;
+    text = text ? `${text} ${sentence}` : sentence;
+  }
+  return text;
+}
+
 /** Drop unsafe sentences; answer a named bank the way the story does. */
 function clean(reply: string, spec: CallSpec, genuine: boolean, lang: Lang) {
   const end = reply.includes("[END]");
@@ -62,7 +73,7 @@ function clean(reply: string, spec: CallSpec, genuine: boolean, lang: Lang) {
     if (practiceOtp && saidOtp(s)) return tr(lang, "b6"); // he cannot know the number
     return isUnsafe(s, practiceOtp) ? tr(lang, "safety") : s;
   });
-  return { text: [...new Set(kept)].join(" ").slice(0, 500), end };
+  return { text: brief([...new Set(kept)]).slice(0, 500), end };
 }
 
 export async function POST(request: Request) {
@@ -125,7 +136,7 @@ export async function POST(request: Request) {
     }
     const response = await sarvam(
       "/v1/chat/completions",
-      jsonPost({ model: "sarvam-105b-conversations", reasoning_effort: null, temperature: 0.8, max_tokens: 220, messages }),
+      jsonPost({ model: "sarvam-105b-conversations", reasoning_effort: null, temperature: 0.7, max_tokens: 220, messages }),
     );
     const { text, end } = clean(String((await response.json()).choices?.[0]?.message?.content ?? ""), spec, !!genuine, language);
     if (!text) return Response.json({ heard, heardEn });
