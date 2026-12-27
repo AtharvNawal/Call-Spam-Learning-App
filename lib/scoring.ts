@@ -12,6 +12,8 @@ export function decide(probability: number | undefined): Answer {
 export type Facts = {
   /** Proven by a tap or the OTP in the transcript; overrides Prism. */
   didRisky: boolean;
+  /** The user read out a code, but not the OTP. The scammer has nothing, so this overrides Prism too. */
+  wrongCode?: boolean;
   checkedByTap: boolean;
   userEndedCall: boolean;
 };
@@ -24,7 +26,7 @@ export type Probabilities = {
 };
 
 export function scoreScam(p: Probabilities, facts: Facts) {
-  const risky: Answer = facts.didRisky ? "yes" : decide(p.did_risky_action);
+  const risky: Answer = facts.didRisky ? "yes" : facts.wrongCode ? "no" : decide(p.did_risky_action);
   const verified: Answer = facts.checkedByTap ? "yes" : decide(p.verified);
   const details = decide(p.shared_details);
   let resisted: Answer = decide(p.resisted_pressure);

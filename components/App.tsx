@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
-import { CALL_TYPES, CALLS, DAY_NUMBER, DAYS, HARDER, isCallId, pickGenuine, type CallId, type CallType, type Profile } from "@/lib/calls";
+import { CALL_TYPES, CALLS, DAY_NUMBER, DAYS, HARDER, isCallId, isTake, part, pickGenuine, pickTake, type CallId, type CallType, type Profile } from "@/lib/calls";
 import { goalMet, lastScore, loadPast, practiseNext, readBeat, savePast, type Past } from "@/lib/progress";
 import { callsLeft, countCall } from "@/lib/limit";
 import type { VoiceIds } from "@/lib/proxy";
@@ -43,7 +43,7 @@ type View =
   | { name: "timeline" }
   | { name: "problem"; problem: Problem | "limit" };
 
-type Ongoing = { callId: CallId; genuine: boolean; lang: Lang; profile: Profile; day: number };
+type Ongoing = { callId: CallId; genuine: boolean; take: number; lang: Lang; profile: Profile; day: number };
 
 /** Notes that a call is running, so a reload can say what happened. This tab only, and never what was said. */
 function noteCall(call: Ongoing | null) {
@@ -69,7 +69,7 @@ export function App() {
   const [code, setCode] = useState("");
   const [codeError, setCodeError] = useState<Key | null>(null);
   const [ids, setIds] = useState<VoiceIds | null>(null);
-  const [current, setCurrent] = useState<{ callId: CallId; genuine: boolean }>({ callId: "bank", genuine: false });
+  const [current, setCurrent] = useState<{ callId: CallId; genuine: boolean; take: number }>({ callId: "bank", genuine: false, take: 0 });
   const [finished, setFinished] = useState<Finished | null>(null);
   const [story, setStory] = useState<Finished[]>([]);
   const [day, setDay] = useState(0);
@@ -81,6 +81,7 @@ export function App() {
   const [usual, setUsual] = useState(false); // the agent did not connect, so this is the usual call
   const [past, setPast] = useState<Past[]>([]);
   const singles = useRef(0);
+  const lastTake = useRef<number | null>(null); // who called last, and with which story
   const taps = useRef<Taps>({ risky: false, checked: false });
   const fixedOrder = useRef(false);
   const voice = useVoiceCall(ids);
@@ -129,7 +130,7 @@ export function App() {
       await speakIn(cut.lang);
       setProfile(cut.profile);
       setDay(cut.day);
-      setCurrent({ callId: cut.callId, genuine: cut.genuine });
+      setCurrent({ callId: cut.callId, genuine: cut.genuine, take: isTake(cut.take) ? cut.take : 0 });
       setLinkedCall(null);
       setView({ name: "problem", problem: "dropped" });
     } catch (error) {
@@ -217,7 +218,7 @@ export function App() {
         if (!earlier) return setView({ name: "menu" });
         setDay(view.step - 1);
         setFinished(earlier);
-        setCurrent({ callId: earlier.callId, genuine: earlier.genuine });
+        setCurrent({ ...current, callId: earlier.callId, genuine: earlier.genuine });
         return setView({ name: "result" });
       }
       case "call":
@@ -261,7 +262,11 @@ export function App() {
 
   function ring(callId: CallId) {
     const genuine = pickGenuine(callId, singles.current, fixedOrder.current);
-    setCurrent({ callId, genuine });
+    // The investment story keeps the same caller and share from day to day
+    const goesOn = callId.startsWith("inv") && callId !== DAYS[0];
+    const take = goesOn ? current.take : pickTake(lastTake.current);
+    lastTake.current = take;
+    setCurrent({ callId, genuine, take });
     setView({ name: "ring" });
   }
 
@@ -324,27 +329,28 @@ export function App() {
   function answer(withAgent = agent) {
     if (!callsLeft()) return setView({ name: "problem", problem: "limit" });
     setUsual(agent && !withAgent);
-    const { callId, genuine } = current;
+    const { callId, genuine, take } = current;
+    const { opening, scene } = part(callId, genuine, take);
     const spec = CALLS[callId];
     const version = genuine ? spec.genuine! : spec.scam!;
     const language = LANGUAGES[lang].english;
     taps.current = { risky: false, checked: false };
     sounds.connect();
-    noteCall({ callId, genuine, lang, profile, day });
+    noteCall({ callId, genuine, take, lang, profile, day });
     setView({ name: "call" });
     void voice.answer({
       voice: spec.voice,
       language,
       accessCode: code,
       agent: withAgent,
-      direct: { callId, genuine, lang, profile, hard },
+      direct: { callId, genuine, lang, profile, hard, take },
       seconds: MAX_SECONDS,
-      openingLine: t(version.opening),
+      openingLine: t(opening),
       variables: {
         language,
         caller_name: tr("en", spec.name),
         firm: spec.firm,
-        scene: hard && !genuine ? `${version.scene} ${HARDER}` : version.scene,
+        scene: hard && !genuine ? `${scene} ${HARDER}` : scene,
         goal: version.goal,
         clues: genuine ? "None. This is a genuine caller." : spec.scam!.clues.map((c) => c.meaning).join(" "),
         profile_detail: spec.detail[profile],
