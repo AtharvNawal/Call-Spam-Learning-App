@@ -12,6 +12,7 @@ import { readSigns, SIGNS } from "../lib/signs.ts";
 import { depth } from "../lib/steps.ts";
 import { readFileSync } from "node:fs";
 import { isCore, LANGS, LANGUAGES } from "../lib/languages.ts";
+import { callsLeft, countCall, DAILY_LIMIT } from "../lib/limit.ts";
 import { STRINGS, type Key } from "../lib/strings.ts";
 import { addLine } from "../lib/transcript.ts";
 
@@ -301,4 +302,17 @@ test("the reply is prepared in a pause, and dropped if the user goes on", () => 
   assert.deepEqual(steps([[true, 5], [false, 3], [true, 5]]), [], "a short pause changes nothing");
   assert.deepEqual(steps([[true, 5], [false, 6], [true, 2], [false, 10]]), ["prepare", "drop", "prepare", "end"]);
   assert.deepEqual(steps([[true, 1], [false, 5], [true, 1], [false, 5], [true, 1], [false, 10]]), ["prepare", "drop", "prepare", "drop", "end"], "at most two early tries");
+});
+
+test("the daily limit: counts calls, stops at the limit and starts again the next day", () => {
+  const kept = new Map<string, string>();
+  const store = { getItem: (key: string) => kept.get(key) ?? null, setItem: (key: string, value: string) => void kept.set(key, value) };
+  const today = new Date(2026, 11, 27, 23, 50);
+  assert.equal(DAILY_LIMIT, 18, "nine calls, each of them twice");
+  assert.equal(callsLeft(store, today), DAILY_LIMIT);
+  for (let i = 0; i < DAILY_LIMIT; i++) countCall(store, today);
+  assert.equal(callsLeft(store, today), 0);
+  assert.equal(callsLeft(store, new Date(2026, 11, 28, 0, 10)), DAILY_LIMIT);
+  kept.set("calls", "not ours");
+  assert.equal(callsLeft(store, today), DAILY_LIMIT);
 });
