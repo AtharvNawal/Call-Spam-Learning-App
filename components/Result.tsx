@@ -43,6 +43,7 @@ export function Result(props: {
   nextLabel: Key;
   onReplay: () => void;
   onNext: () => void;
+  onSame: (() => void) | null; // the same kind of call once more
   onBack: () => void;
 }) {
   const { lang, code, call } = props;
@@ -154,6 +155,9 @@ export function Result(props: {
       )}
       {a.status === "scored" && a.better && (
         <SayIt key={lang} lang={lang} code={code} reply={a.better} />
+      )}
+      {props.onSame && score !== null && score < 7 && (
+        <button className="say1 same" onClick={props.onSame}><Icon name="tel" fill />{t("callAgain")}</button>
       )}
       {!quote && call.userEndedCall && (a.status === "scored" ? !a.fellForIt : a.status === "genuine") && (
         <div className="mo"><b>{t("kh")}</b></div>

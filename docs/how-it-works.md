@@ -39,6 +39,9 @@ The caller is told only whether a code was right. He never knows the number on t
 - **With "Live voice agent" switched on:** a Sarvam Voice Agent runs the call, and you can interrupt it. The switch is on the call list, starts off, and shows only when the agent IDs are set. If no agent can be reached, or it makes no sound for 8 seconds, the same call goes ahead the usual way and the screen says so.
 - **Otherwise:** the app takes turns itself. Saaras writes down what you said, Sarvam 105B replies, and Bulbul speaks it. To save time the reply is asked for in the first short pause, and dropped if you go on speaking ([turnEnd.ts](../lib/turnEnd.ts)). The caller cannot be interrupted while speaking, and [safety.ts](../lib/safety.ts) checks every caller sentence first. Code: [directAgent.ts](../lib/directAgent.ts), [turn route](../app/api/turn/route.ts).
 - **No two calls in a row are alike:** the caller gets one of 5 manners, one of 3 versions of the story and, in most calls, one of 2 first lines ([calls.ts](../lib/calls.ts)). Genuine callers and scammers share the manners, so they give nothing away.
+- **A senior takes over in "Harder calls":** when a scammer from an office has spoken three times, he says a fixed line and hands over, and the next line comes in the other voice. The reply code picks this, not the model.
+- **The Officer call frightens nobody:** the caller stays polite, names no office and never mentions arrest. Tests check the fixed lines for this.
+- **What should I say?** mutes you and shows three safe things to say. They are the same for every call, so they never give away whether the caller is genuine.
 - **When something is wrong, the app says so:** a notice on the call list when the microphone is blocked, with a button to turn it on where the browser has one ([AllowMic.tsx](../components/AllowMic.tsx)), "We couldn't hear you" during a call when nothing comes from the microphone, and a notice when the day's calls are used up ([limit.ts](../lib/limit.ts)).
 
 The [README](../README.md#how-a-call-runs) has a drawing of the usual path in English, Hindi and Marathi. [Languages](#languages) says how the others differ.
@@ -96,7 +99,7 @@ Five people we know tried the app on 26 December 2026. It is a small group, so t
 - A picture for "Check a message" is made smaller in the browser, which also drops its stored place and time, and is then sent to Sarvam to be read. The app tells you first to cover names, account numbers and OTPs. It cannot check that you did.
 - A voice recording for "Hear your voice copied" goes to Sarvam in one request. The app never asks Sarvam to save the voice, and never keeps it. The app cannot check that the voice is yours.
 - The server does not log transcripts, messages or pictures.
-- Saved scores hold only the call type, the score and which check was missed. They stay in the browser, and "Clear my scores" deletes them. If you ask the coach, the last 20 are sent to Sarvam, and the app then deletes that session. The coach is never sent what was said. Its answer is checked in code before it is shown.
+- Saved scores hold only the call type, the score and which check was missed. The dates you practised are kept too. Both stay in the browser, and "Clear my scores" deletes them. If you ask the coach, the last 20 are sent to Sarvam, and the app then deletes that session. The coach is never sent what was said. Its answer is checked in code before it is shown.
 - The shared picture has only the call type, score and one tip. It never has your words.
 - Users cannot edit the story, prompt or firm names in the app.
 - A challenge link holds only the language, the kind of call and the score.

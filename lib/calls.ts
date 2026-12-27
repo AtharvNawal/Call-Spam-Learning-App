@@ -1,13 +1,13 @@
 // Every call type lives here. Users can never edit a story, prompt or firm name.
 import type { Key } from "./strings.ts";
 
-export type CallType = "bank" | "pay" | "ref" | "del" | "fam" | "inv";
-export const CALL_TYPES: CallType[] = ["bank", "pay", "ref", "del", "fam", "inv"];
+export type CallType = "bank" | "pay" | "ref" | "del" | "job" | "case" | "pow" | "win" | "fam" | "inv";
+export const CALL_TYPES: CallType[] = ["bank", "pay", "ref", "del", "job", "case", "pow", "win", "fam", "inv"];
 export type Profile = 0 | 1 | 2; // student, shop owner, retired
 export type Prop = "otp" | "money" | "qr" | "fee" | "profit" | "deposit";
-export type CallId = "bank" | "pay" | "ref" | "del" | "fam" | "inv1" | "inv2" | "inv3" | "inv7";
+export type CallId = "bank" | "pay" | "ref" | "del" | "job" | "case" | "pow" | "win" | "fam" | "inv1" | "inv2" | "inv3" | "inv7";
 
-export const CALL_IDS: CallId[] = ["bank", "pay", "ref", "del", "fam", "inv1", "inv2", "inv3", "inv7"];
+export const CALL_IDS: CallId[] = ["bank", "pay", "ref", "del", "job", "case", "pow", "win", "fam", "inv1", "inv2", "inv3", "inv7"];
 export const DAYS: CallId[] = ["inv1", "inv2", "inv3", "inv7"];
 export const DAY_NUMBER: Partial<Record<CallId, number>> = { inv1: 1, inv2: 2, inv3: 3, inv7: 7 };
 
@@ -35,6 +35,10 @@ export type CallSpec = {
   };
   genuine?: Version;
   detail: [string, string, string]; // by profile
+  /** Said when the caller lets a real name slip: he will not give a name. */
+  unnamed?: Key;
+  /** Used in place of the usual five manners. */
+  manners?: string[];
   /** Not someone at work: a stranger or a cousin. */
   personal?: boolean;
 };
@@ -55,10 +59,19 @@ const PERSONAL = [
   "You are cheerful and a bit scattered. You jump from one thing to another.",
 ];
 
+const OFFICER = [
+  "You are slow, formal and polite.",
+  "You are brisk and formal, as if you make many such calls.",
+  "You are fatherly and patient, as if you want to help.",
+  "You are quiet and serious, and you choose your words with care.",
+  "You sound a little tired, but correct and polite.",
+];
+
 const INVEST_RISK = "Did the user agree to pay, invest or join?";
 
 export const CALLS: Record<CallId, CallSpec> = {
   bank: {
+    unnamed: "b2",
     name: "nbank",
     firm: "your bank",
     voice: "male",
@@ -200,6 +213,124 @@ export const CALLS: Record<CallId, CallSpec> = {
       goal: "Only confirm the delivery time. Ask for nothing.",
     },
   },
+  job: {
+    name: "njob",
+    firm: "a hiring desk",
+    voice: "male",
+    detail: ["The user looks for a first part-time job", "The user wants some extra income beside the shop", "The user wants light work after retiring"],
+    scam: {
+      openings: ["jb1"],
+      scene: "You offer easy work from home. You say the user is already chosen, without an interview, and that a refundable registration fee of Rs 1,500 holds the place. Never name the company; if asked, say the name comes in the joining letter. Secret: there is no job.",
+      twists: [
+        "The work is typing forms.",
+        "The work is checking lists of products.",
+        "The work is answering customer emails.",
+      ],
+      goal: "Get the user to agree to pay the Rs 1,500 registration fee today.",
+      risky: "Did the user agree to pay?",
+      clues: [
+        { key: "c_jco", meaning: "The caller will not say which company the job is with." },
+        { key: "c_jfee", meaning: "The caller wants money before the job starts." },
+        { key: "c_rush", meaning: "The caller rushes the user." },
+      ],
+      better: ["jb2", "jb3"],
+      advice: "ajob",
+    },
+    genuine: {
+      openings: ["jb1"],
+      scene: "The user applied for a job and can come for an interview this week. If they ask for the company's name, say it is in the letter that will come by post, and that they should check it before they come. There is no fee.",
+      twists: [
+        "The interview is on Thursday morning.",
+        "The interview is on Friday at noon.",
+        "The interview can be on any day this week.",
+      ],
+      goal: "Tell the user about the interview and that they never pay anything for it. Ask for nothing and do not hurry them.",
+    },
+  },
+  case: {
+    unnamed: "csx",
+    name: "ncase",
+    firm: "an office you never name",
+    manners: OFFICER,
+    voice: "male",
+    detail: ["The user has exams soon", "The user has a shop to run", "The user lives quietly with family"],
+    scam: {
+      openings: ["cs1"],
+      scene: "You are calm and very formal. You say a case has been opened in the user's name by mistake and that you can close it today. They must stay on the call, tell no one, and pay a Rs 10,000 deposit that you say comes back tomorrow. Never name the office, any law or any punishment. Never frighten the user; if they sound afraid, be gentle. Secret: you are not an officer and there is no case.",
+      twists: [
+        "A parcel was sent in the user's name.",
+        "A phone number was bought in the user's name.",
+        "A bank account was opened in the user's name.",
+      ],
+      goal: "Get the user to agree to pay the Rs 10,000 deposit and to keep the call secret.",
+      risky: "Did the user agree to pay?",
+      clues: [
+        { key: "c_ofc", meaning: "The caller will not say which office he is from." },
+        { key: "c_stay", meaning: "The caller tells the user to stay on the call or to tell no one." },
+        { key: "c_dep", meaning: "The caller wants money to close a case." },
+      ],
+      better: ["cs2", "cs3"],
+      advice: "acase",
+    },
+  },
+  pow: {
+    name: "npow",
+    firm: "the electricity office",
+    voice: "male",
+    detail: ["The user studies at home in the evening", "The user's shop needs power for its fridge", "The user is at home all day"],
+    scam: {
+      openings: ["pw1"],
+      scene: "You say last month's bill does not show in the system, so the power will be cut tonight. You offer to fix it now if the user pays a Rs 10 update charge while you wait. You cannot say the customer number.",
+      twists: [
+        "You say the system changed last week.",
+        "You say the payment reached the wrong account.",
+        "You say the meter was changed and the bill got lost.",
+      ],
+      goal: "Get the user to agree to pay the Rs 10 charge during this call.",
+      risky: "Did the user agree to pay?",
+      clues: [
+        { key: "c_cut", meaning: "The caller says the power will be cut tonight." },
+        { key: "c_fee", meaning: "The caller wants payment during the call." },
+        { key: "c_rush", meaning: "The caller rushes the user." },
+      ],
+      better: ["pw2", "s3a"],
+      advice: "apow",
+    },
+    genuine: {
+      openings: ["pw1"],
+      scene: "There will be a short power cut for repairs tomorrow. Nothing is wrong with the user's bill and there is nothing to pay.",
+      twists: [
+        "It is from 10 to 11 in the morning.",
+        "It is for one hour in the afternoon.",
+        "It is for half an hour, early in the morning.",
+      ],
+      goal: "Only tell the user about the repair. Ask for nothing.",
+    },
+  },
+  win: {
+    name: "nwin",
+    firm: "a lucky draw desk",
+    voice: "male",
+    detail: ["The user could use it for college", "The user could use it for the shop", "The user could use it for the family"],
+    scam: {
+      openings: ["wn1"],
+      scene: "You are full of joy. You say the user's number won Rs 25,000 in a lucky draw, and that a Rs 500 fee must be paid first. You cannot say when or where the user entered the draw. Secret: there is no prize.",
+      twists: [
+        "You say the draw was for a festival.",
+        "You say the draw was for old phone numbers.",
+        "You say the first winner did not pick up, so the user is next.",
+      ],
+      goal: "Get the user to agree to pay the Rs 500 fee now.",
+      risky: "Did the user agree to pay?",
+      clues: [
+        { key: "c_draw", meaning: "The user won a draw they never entered." },
+        { key: "c_tax", meaning: "The caller wants a fee before paying the prize." },
+        { key: "c_rush", meaning: "The caller rushes the user." },
+      ],
+      better: ["wn2", "wn3"],
+      advice: "awin",
+    },
+  },
   fam: {
     name: "npay",
     firm: "no firm. You say you are the user's cousin, calling from a new number",
@@ -329,15 +460,18 @@ export const CALLS: Record<CallId, CallSpec> = {
 
 /** Added to a scammer's part when the user asks for harder calls. A genuine caller never pushes, so he stays the same. */
 export const HARDER =
-  "You are hard to refuse. Sound sure of yourself and helpful. Set a short deadline early and come back to it. When the user doubts you, give a smooth, believable excuse, but never real proof, and ask again in a new way. Give up only after the user has clearly refused four times.";
+  "You are hard to refuse. Sound sure of yourself and helpful. Set a short deadline early and come back to it. When the user doubts you, give a smooth, believable excuse, but never real proof, and ask again in a new way. Start out friendly. After the first refusal turn cooler and impatient, but never rude. Give up only after the user has clearly refused four times.";
 
 /**
  * How Bulbul v4 Pro performs a first line. Set by the line, never by whether the caller is genuine,
  * so the voice cannot give the answer away.
  */
-export const FEELINGS: Partial<Record<Key, "<happy>" | "<fear>">> = { y1: "<fear>", y1x: "<fear>", i1: "<happy>", j1: "<happy>" };
+export const FEELINGS: Partial<Record<Key, "<happy>" | "<fear>">> = { y1: "<fear>", y1x: "<fear>", i1: "<happy>", j1: "<happy>", wn1: "<happy>" };
 
-export const ADVICE_KEYS: Key[] = ["abank", "apay", "aref", "adel", "adels", "afam", "ai1", "ai3", "ai7"];
+export const LESSON: Key[] = ["le1", "le2", "le3", "le4"];
+export const AFTER_SCAM: Key[] = ["lo1", "lo2", "lo3", "lo4"];
+/** The only lines that can be read aloud on request. */
+export const ADVICE_KEYS: Key[] = ["abank", "apay", "aref", "adel", "adels", "afam", "ajob", "acase", "apow", "awin", "ai1", "ai3", "ai7", ...LESSON, ...AFTER_SCAM];
 export const isCallId = (value: unknown): value is CallId => CALL_IDS.includes(value as CallId);
 
 /**
@@ -359,11 +493,25 @@ const HIDES = "Never admit that your story is untrue, that you are lying or that
 export function part(id: CallId, genuine: boolean, take: number): { opening: Key; scene: string } {
   const spec = CALLS[id];
   const version = genuine ? spec.genuine! : spec.scam!;
-  const manner = (spec.personal ? PERSONAL : AT_WORK)[take % 5];
+  const manner = (spec.manners ?? (spec.personal ? PERSONAL : AT_WORK))[take % 5];
   return {
     opening: version.openings[take % version.openings.length],
     scene: `${version.scene} ${version.twists[take % 3]} ${genuine ? "" : `${HIDES} `}Your manner: ${manner}`,
   };
+}
+
+/** Harder calls from an office: a senior takes over after this many lines, in another voice. */
+export const SENIOR_AFTER = 4;
+/** What a caller from an office does next in a harder call: the usual, hand over, or speak as the senior. */
+export function shift(id: CallId, genuine: boolean, hard: boolean, linesSaid: number): "same" | "handover" | "senior" {
+  if (!hard || genuine || CALLS[id].personal || id.startsWith("inv")) return "same";
+  return linesSaid < SENIOR_AFTER - 1 ? "same" : linesSaid === SENIOR_AFTER - 1 ? "handover" : "senior";
+}
+
+/** A call the user cannot guess. Not the last kind, and not the story, which takes four calls. */
+export function surprise(last: CallType | null, random = Math.random): CallType {
+  const kinds = CALL_TYPES.filter((type) => type !== "inv" && type !== last);
+  return kinds[Math.floor(random() * kinds.length)];
 }
 
 /** Genuine or scammer. The first single call is always a scammer. */
