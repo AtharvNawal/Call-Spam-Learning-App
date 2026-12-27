@@ -204,7 +204,7 @@ function Share({ lang, type, genuine, score, tip }: { lang: Lang; type: CallType
 
   return (
     <div className="sh">
-      <button disabled={!file} onClick={async () => setSaid((await shareCard(file!)) === "saved" ? "shareSaved" : null)}>
+      <button disabled={!file} onClick={async () => setSaid((await shareCard(file!)) === "copied" ? "shareSaved" : null)}>
         <Icon name="share" />{t("share")}
       </button>
       <button onClick={async () => setSaid(({ shared: null, copied: "familyCopied", failed: "failed" } as const)[await (challenge ? shareChallenge(lang, type, score) : shareLink(lang))])}>
