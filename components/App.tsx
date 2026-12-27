@@ -12,6 +12,7 @@ import { isCore, LANGUAGES } from "@/lib/languages";
 import { LANGS, loadLang, tr, type Key, type Lang } from "@/lib/strings";
 import { useMic } from "@/lib/useMic";
 import { useVoiceCall, type Problem } from "@/lib/useVoiceCall";
+import { AllowMic, hasMicButton } from "./AllowMic";
 import { WithLanguages } from "./LanguagePicker";
 import { LiveCall, type Taps } from "./LiveCall";
 import { Replay } from "./Replay";
@@ -95,10 +96,11 @@ export function App() {
   const taps = useRef<Taps>({ risky: false, checked: false });
   const fixedOrder = useRef(false);
   const voice = useVoiceCall(ids);
-  const mic = useMic(() => {
-    // The user has just turned it on, so the phone rings again
+  /** The user has just turned the microphone on, so the phone rings again. */
+  const ringNow = () => {
     if (view.name === "problem" && view.problem === "mic") setView({ name: "ring" });
-  });
+  };
+  const mic = useMic(ringNow);
   const checking = useRef(0);
   const inStory = current.callId.startsWith("inv");
   const t = (key: Key) => tr(lang, key);
@@ -340,7 +342,6 @@ export function App() {
     const language = LANGUAGES[lang].english;
     taps.current = { risky: false, checked: false };
     sounds.connect();
-    void document.documentElement.requestFullscreen?.().catch(() => {});
     noteCall({ callId, genuine, lang, profile, day });
     setView({ name: "call" });
     void voice.answer({
@@ -481,7 +482,8 @@ export function App() {
             {mic === "denied" && (
               <div className="warnmic" role="alert">
                 <Icon name="mic" />
-                <span><b>{t("micOff")}</b><small>{t("micStep1")}. {t("micStep2")}.</small></span>
+                <span><b>{t("micOff")}</b>{hasMicButton() ? <small>{t("micHow")}</small> : <small>{t("micStep1")}. {t("micStep2")}.</small>}</span>
+                {hasMicButton() && <AllowMic lang={lang} onAllowed={ringNow} />}
               </div>
             )}
             <div className="goal">
@@ -665,16 +667,21 @@ export function App() {
             limit: ["limit", null],
           } as const
         )[view.problem] as [Key, Key | null];
+        // Once blocked, only the browser's own button or its settings can turn the microphone on.
+        // "granted" means it is allowed but there is none, or another app has it.
+        const canAsk = view.problem === "mic" && mic !== "granted" && (hasMicButton() || mic !== "denied");
+        const showSteps = view.problem === "mic" && mic !== "granted" && mic !== "prompt" && !hasMicButton();
         return (
           <Screen lang={lang} layout="centred" onBack={back}>
             <div className="sp" />
             {view.problem === "mic" ? <span className="micoff wide"><Icon name="mic" /></span> : <WideLine />}
             <h2 role="alert">{t(title)}</h2>
             {how && <p className="lead">{t(how)}</p>}
-            {view.problem === "mic" && <ol className="lead steps"><li>{t("micStep1")}</li> <li>{t("micStep2")}</li></ol>}
+            {showSteps && <ol className="lead steps"><li>{t("micStep1")}</li> <li>{t("micStep2")}</li></ol>}
             <div className="sp" />
             <div className="acts">
-              {view.problem !== "limit" && (
+              {canAsk && <AllowMic lang={lang} onAllowed={ringNow} />}
+              {view.problem !== "limit" && !canAsk && (
                 <button className="go" onClick={() => setView({ name: "ring" })}>{t(view.problem === "dropped" ? "callAgain" : "tryAgain")}</button>
               )}
               {/* The sample calls are written in these three languages. In the others they open on their own language screen. */}
