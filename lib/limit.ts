@@ -1,5 +1,9 @@
 // A courtesy limit on calls, kept in this browser and easy to bypass. It keeps one person from using up everyone's calls.
-export const DAILY_LIMIT = 30; // a round of all six kinds takes 9
+import { CALL_TYPES, DAYS } from "./calls.ts";
+
+const CALLS_IN_APP = CALL_TYPES.length - 1 + DAYS.length; // the investment story is one kind, with a call for each day
+/** Enough for every call twice. The user may spend them on any call. */
+export const DAILY_LIMIT = 2 * CALLS_IN_APP;
 type Store = Pick<Storage, "getItem" | "setItem">;
 
 function used(store: Store, today: string): number {
@@ -15,7 +19,7 @@ export function callsLeft(store?: Store, now = new Date()): number {
   }
 }
 
-/** Only for a call in which the caller spoke. One that never started is free. */
+/** Only for a call in which the caller spoke and the user answered. Anything less is free. */
 export function countCall(store?: Store, now = new Date()) {
   const today = now.toDateString();
   try {

@@ -308,8 +308,7 @@ test("the daily limit: counts calls, stops at the limit and starts again the nex
   const kept = new Map<string, string>();
   const store = { getItem: (key: string) => kept.get(key) ?? null, setItem: (key: string, value: string) => void kept.set(key, value) };
   const today = new Date(2026, 11, 27, 23, 50);
-  const rounds = CALL_TYPES.length - 1 + 4; // the investment story is four calls
-  assert.ok(DAILY_LIMIT >= 3 * rounds, "three full rounds fit in a day");
+  assert.equal(DAILY_LIMIT, 18, "nine calls, each of them twice");
   assert.equal(callsLeft(store, today), DAILY_LIMIT);
   for (let i = 0; i < DAILY_LIMIT; i++) countCall(store, today);
   assert.equal(callsLeft(store, today), 0);
