@@ -28,7 +28,7 @@ h1,h2,p{margin:0}h1,h2{font-weight:640;line-height:1.1;letter-spacing:-.015em;te
 @media(hover:hover){.row:not(:disabled):hover{padding-inline-start:7px;color:var(--lit)}}.row b{display:block;font-size:20px;font-weight:620;line-height:1.25}.row small{font-size:16px;color:var(--soft)}.row:disabled{cursor:default}.row:disabled b,.row:disabled svg{color:var(--soft)}
 @keyframes up{from{transform:translateY(14px);opacity:0}}
 .row em{display:inline-block;margin-inline-start:10px;padding:3px 10px 1px;border-radius:9px;background:#e4efee;color:var(--ink);font-size:15px;font-style:normal;font-weight:650}
-.row.hard{grid-template-columns:1fr auto}.row.hard i{width:54px;height:32px;border-radius:16px;background:#8aa3a6;position:relative;transition:background .2s}.row.hard i::after{content:"";position:absolute;top:4px;inset-inline-start:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:inset-inline-start .2s}
+.row.hard{grid-template-columns:1fr auto}.row.hard:has(>svg){grid-template-columns:auto 1fr auto}.row.hard i{width:54px;height:32px;border-radius:16px;background:#8aa3a6;position:relative;transition:background .2s}.row.hard i::after{content:"";position:absolute;top:4px;inset-inline-start:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:inset-inline-start .2s}
 .row.hard[aria-checked=true] i{background:var(--mid)}.row.hard[aria-checked=true] i::after{inset-inline-start:26px}
 .row.next{grid-template-columns:1fr auto;margin-top:14px;padding:16px 18px;border:0;border-radius:18px;background:var(--mid);color:#fff}@media(hover:hover){.row.next:hover{color:#fff;padding-inline-start:18px;background:#1d626c}}.row.next small{color:#d5e8e8}
 .row.next.start{background:#c44c32}.row.next.start small{color:#ffeae4}.row.next.start b{font-size:22px}@media(hover:hover){.row.next.start:hover{background:#b8472f}}a.row{text-decoration:none;color:inherit}
@@ -218,18 +218,19 @@ main.s{--pad:clamp(24px,4vw,60px);display:grid;grid-template-rows:auto 1fr auto 
 .menu .row.type{grid-template-columns:auto 1fr;grid-template-rows:auto 1fr;gap:18px 0;min-height:150px;padding:24px;border-radius:20px;background:#f3f7f6}@media(hover:hover){.menu .row.type:hover{background:#e7f0ef;padding-inline-start:24px}}
 .menu .row.type>svg{width:40px;height:40px;color:var(--mid);stroke-width:1.5}.menu .row.type>.flip{grid-area:1/2;justify-self:end;color:var(--soft)}.menu .row.type>span:not(.flip){grid-area:2/1/auto/-1;align-self:end;top:0}
 .menu .row.type b,.menu .row.story b{font-size:27px;line-height:1.2}.menu .row.type small{font-size:18px;color:#4c6468}
-.menu .row.story{grid-column:1/-1;grid-template-columns:auto 1fr fit-content(46%);gap:20px;padding:22px 24px;border:0;border-radius:20px;background:var(--mid);color:#fff;transition:background .2s}@media(hover:hover){.menu .row.story:hover{padding-inline-start:24px;background:#1d626c;color:#fff}}
+.menu .row.story{grid-column:1/-1;grid-template-columns:auto 1fr fit-content(56%);gap:20px;padding:22px 24px;border:0;border-radius:20px;background:var(--mid);color:#fff;transition:background .2s}@media(hover:hover){.menu .row.story:hover{padding-inline-start:24px;background:#1d626c;color:#fff}}
 .menu .row.story>svg{width:40px;height:40px;stroke-width:1.5}.menu .row.story small{font-size:18px;color:#d5e8e8}.menu .row.story>.flip{display:none}
 .menu .row.story>.chips{top:0;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;font-size:17px;font-weight:600}.chips i{font-style:normal;padding:9px 16px 6px;border-radius:12px;background:var(--deep)}
 .menu .warnmic,.menu .goal,.menu .row.next,.menu .row.coach,.menu .row.full,.menu .row.hard,.menu .kept{grid-column:1/-1}.menu .warnmic{margin:0;padding:18px 24px;gap:20px}.menu .warnmic b{font-size:21px}.menu .warnmic small{font-size:17px}.menu .goal{padding:0 0 10px}.menu .goal b{font-size:21px}.menu .goal small{font-size:17px}.menu .goal bdi{font-size:28px}.kinds{display:contents}.menu .row.next{margin:0;padding:20px 24px;border-radius:20px;background:var(--deep)}.menu .row.next.start{background:#c44c32}.menu .row.next b{font-size:27px}.menu .row.next small{font-size:18px}
 .menu .row.hard{padding:8px 0 14px}.menu .row.hard b{font-size:21px}.menu .row.hard small{font-size:17px;color:#4c6468}.menu .kept{margin:0;font-size:17px}
+@media(hover:hover){.menu .ckh~.row:hover,.menu .row.hard:hover,.menu .row.full:hover,.menu .row.coach:hover{padding-inline-start:0}}
 .menu .ckh{grid-column:1/-1;margin:10px 0 -6px;font-size:21px}
 .menu .ckh~.row{align-self:start;border:0;border-top:1px solid var(--line);padding:14px 0}.menu .ckh~.row>svg{width:30px;height:30px;color:var(--mid)}.menu .ckh~.row small{font-size:17px;color:#4c6468}
 
 .menu .goal .so{font-size:18px}
-@media (max-width:1023px){.menu .row.story{grid-template-columns:auto 1fr}.menu .row.story>.chips{grid-column:1/-1;justify-content:flex-start}}
-@media (max-width:1199px){html.large .menu .row.story{grid-template-columns:auto 1fr}html.large .menu .row.story>.chips{grid-column:1/-1;justify-content:flex-start}}
-.menu .ckh~.row.hard{grid-column:auto;padding:8px 0}
+@media (max-width:1099px){.menu .row.story{grid-template-columns:auto 1fr}.menu .row.story>.chips{grid-column:1/-1;justify-content:flex-start}}
+@media (max-width:1299px){html.large .menu .row.story{grid-template-columns:auto 1fr}html.large .menu .row.story>.chips{grid-column:1/-1;justify-content:flex-start}}
+.menu .ckh~.row.hard{grid-column:auto;padding:14px 0}
 .stepsto .do{margin:0}.stepsto .do li{gap:22px;padding:20px 16px 17px 8px;font-size:clamp(21px,1.9vw,28px)}.stepsto .do b{width:48px;height:48px}.stepsto .body .say1{width:auto;align-self:flex-start;min-width:240px;min-height:60px;margin:0;padding:8px 26px 4px;border-radius:16px;font-size:20px}.stepsto [role=status]:empty{display:none}
 .live .hint button{font-size:18px;min-height:50px}.live .hint ul{font-size:21px}
 .result .same{align-self:flex-start;margin:0}
@@ -333,12 +334,16 @@ main.band{grid-template-rows:auto 1fr auto}
 
 /* Two panels side by side, where the words and buttons fit. A phone on its side is short, so it gets them too */
 @media (min-width:900px),(min-width:700px) and (max-height:520px){
-main.split{grid-template-columns:2fr 3fr;grid-template-rows:minmax(min-content,1fr) auto auto}
+/* The teal panel stays still, and only the right side scrolls. If the panel itself is too tall for the window, the page scrolls. */
+main.split{grid-template-columns:2fr 3fr;grid-template-rows:minmax(min-content,1fr) auto auto;overflow:hidden auto}
+.split .side{overflow-x:clip}.split .side>*{flex-shrink:0}
+.split:not(.live) .body{contain:size;overflow:hidden auto;overscroll-behavior:contain;justify-content:flex-start;justify-content:safe center}.split:not(.live) .body>*{flex-shrink:0}.menu .body{align-content:start;grid-auto-rows:max-content}
 main.menu{grid-template-columns:clamp(300px,37vw,380px) 1fr}
 .split .side{grid-area:1/1;padding:40px var(--pad) 24px;gap:20px}.split .tail{grid-area:2/1;padding-bottom:36px}.split .body{grid-area:1/2/3/3;padding:44px clamp(20px,4.5vw,64px)}
 .split .head{margin-bottom:auto}.split .side>:last-child{margin-bottom:auto}
-.menu .side>.head,.result .side>.head{position:sticky;top:28px;margin-bottom:22vh}:is(.menu,.result) .side>.head~*{position:sticky;top:calc(28px + 30vh)}
 .voice.wide{height:clamp(90px,25vh,200px)}
+/* The line gives way first when the panel is short, then the words get smaller */
+.split:not(.live) .side>.voice.wide{flex-shrink:1;min-height:0}
 main.live{grid-template-rows:minmax(0,1fr) auto}.live .side{gap:20px}.live .head,.live .side>:last-child{margin-bottom:0}.live .voice{flex:1 1 60px;min-height:40px;max-height:300px;height:auto;margin-top:auto}.live .side>.turn{margin-bottom:auto}
 .live .body{padding:40px var(--pad)}
 .replay .body{grid-template-columns:3fr 2fr}
@@ -347,6 +352,23 @@ main.live{grid-template-rows:minmax(0,1fr) auto}.live .side{gap:20px}.live .head
 @media (min-width:900px) and (max-width:1199px){
 .result:not(:lang(en)):not(:lang(hi)):not(:lang(mr)) .sc{grid-template-columns:1fr!important}
 }
+/* Shorter windows: smaller words in the panel, so it fits without scrolling */
+@media (min-width:900px) and (max-height:830px){
+.split:not(.live) .side{padding-block:30px 16px;gap:16px}.split .tail{padding-bottom:22px;gap:8px}.split.s .side>h2{font-size:clamp(30px,3.2vw,46px)!important;line-height:1.2}.split .side>.lead,.split .side>.intro{font-size:19px;line-height:1.4}.split .tail .warn{font-size:17px;line-height:1.4}
+.split.result .pt li{padding:11px 0 9px;font-size:19px}.split.result .dial{width:124px;height:124px}
+}
+@media (min-width:900px) and (max-height:720px),(min-width:900px) and (max-width:1023px){
+.split:not(.live) .side{padding-block:24px 14px;gap:13px}.split .tail{padding-bottom:22px;gap:8px}.split.s .side>h2{font-size:clamp(24px,2.6vw,38px)!important;line-height:1.2}.split .side>.lead,.split .side>.intro{font-size:17px;line-height:1.4}.split .tail .warn{font-size:15.5px;line-height:1.4}
+.split.result .pt li{padding:8px 0 6px;font-size:18px}.split.result .dial{width:108px;height:108px}
+}
+@media (min-width:900px) and (max-height:830px),(min-width:900px) and (max-width:1100px){
+.split:not(:lang(en)):not(:lang(hi)):not(:lang(mr)):not(.live) .side{padding-block:22px 12px;gap:11px}.split:not(:lang(en)):not(:lang(hi)):not(:lang(mr)) .tail{padding-bottom:22px;gap:8px}.split:not(:lang(en)):not(:lang(hi)):not(:lang(mr)).s .side>h2{font-size:clamp(22px,2.2vw,31px)!important;line-height:1.2}.split:not(:lang(en)):not(:lang(hi)):not(:lang(mr)) .side>.lead,.split:not(:lang(en)):not(:lang(hi)):not(:lang(mr)) .side>.intro{font-size:16px;line-height:1.4}.split:not(:lang(en)):not(:lang(hi)):not(:lang(mr)) .tail .warn{font-size:14.5px;line-height:1.4}
+.split:not(:lang(en)):not(:lang(hi)):not(:lang(mr)).result .pt li{padding:7px 0 5px;font-size:16.5px}.split:not(:lang(en)):not(:lang(hi)):not(:lang(mr)).result .dial{width:100px;height:100px}
+html.large .split:not(.live) .side{padding-block:22px 12px;gap:11px}html.large .split .tail{padding-bottom:22px;gap:8px}html.large .split.s .side>h2{font-size:clamp(22px,2.3vw,32px)!important;line-height:1.2}html.large .split .side>.lead,html.large .split .side>.intro{font-size:16px;line-height:1.4}html.large .split .tail .warn{font-size:14.5px;line-height:1.4}
+html.large .split.result .pt li{padding:7px 0 5px;font-size:16.5px}html.large .split.result .dial{width:100px;height:100px}
+}
+@media (min-width:900px) and (max-height:640px){html.large .live .voice{min-height:0}html.large .live .side{padding-block:18px 6px;gap:8px}html.large .live .top h2{font-size:24px!important}}
+@media (min-width:900px) and (max-width:1100px){html.large .result .tell{grid-template-columns:minmax(0,1fr)}html.large .result .tell b~.say1{grid-area:auto;margin-top:12px;justify-self:start}}
 /* Stacked, the words and choices matter more than the voice line */
 @media (min-width:700px) and (max-width:899px) and (min-height:521px){
 :is(.profile,.menu,.copy) .voice.wide{display:none}.replay .wave{height:160px}.replay .seg i{height:calc(var(--h)*1.25px)}.profile .row>svg{width:72px;height:72px;padding:18px}.side,.tail{padding-block:22px}.tail{padding-block:18px}.message .side{padding-bottom:0}

@@ -72,8 +72,8 @@ async function draw(lang: Lang, name: string, score: number | null, outOf: numbe
 
 const cancelled = (error: unknown) => error instanceof Error && error.name === "AbortError";
 
-/** The phone's share menu, or a download where the browser cannot share files. */
-export async function shareCard(file: File): Promise<"shared" | "saved"> {
+/** The phone's share menu. Where the browser cannot share a picture it is copied, or opened in a new tab. Nothing is ever downloaded. */
+export async function shareCard(file: File): Promise<"shared" | "copied"> {
   try {
     if (navigator.canShare?.({ files: [file] })) {
       await navigator.share({ files: [file] });
@@ -82,16 +82,15 @@ export async function shareCard(file: File): Promise<"shared" | "saved"> {
   } catch (error) {
     if (cancelled(error)) return "shared";
   }
-  download(file);
-  return "saved";
-}
-
-function download(file: File) {
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(file);
-  link.download = file.name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ [file.type]: file })]);
+    return "copied";
+  } catch {
+    const url = URL.createObjectURL(file);
+    window.open(url, "_blank", "noopener");
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    return "shared";
+  }
 }
 
 /** Sends the landing page link. */
@@ -120,16 +119,17 @@ export async function shareText(text: string, url?: string): Promise<"shared" | 
   );
 }
 
-/** A calendar file with a practice every day at 7 pm until the end of January. */
-export function saveReminder(lang: Lang, now = new Date()) {
-  const two = (n: number) => String(n).padStart(2, "0");
-  const day = `${now.getFullYear()}${two(now.getMonth() + 1)}${two(now.getDate())}`;
-  const lastYear = now.getMonth() === 0 ? now.getFullYear() : now.getFullYear() + 1;
-  const text = [
-    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Scam Call Practice//EN", "BEGIN:VEVENT",
-    `UID:scam-call-practice-${day}`, `DTSTAMP:${day}T000000Z`, `DTSTART:${day}T190000`, "DURATION:PT5M",
-    `RRULE:FREQ=DAILY;UNTIL=${lastYear}0131T235959`, `SUMMARY:Scam Call Practice: ${tr(lang, "nextUp")}`, `URL:${LANDING_PAGE}/app?lang=${lang}`,
-    "BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:PT0M", "DESCRIPTION:Scam Call Practice", "END:VALARM", "END:VEVENT", "END:VCALENDAR",
-  ].join("\r\n");
-  download(new File([text], "scam-call-practice.ics", { type: "text/calendar" }));
+/** A Google Calendar page with a practice at 7 pm every day until the end of January, for the person to save. */
+export function reminderLink(lang: Lang, now = new Date()) {
+  const first = new Date(now.getFullYear(), now.getMonth(), now.getDate() + (now.getHours() >= 19 ? 1 : 0));
+  const day = [first.getFullYear(), first.getMonth() + 1, first.getDate()].map((n) => String(n).padStart(2, "0")).join("");
+  const lastYear = first.getMonth() === 0 ? first.getFullYear() : first.getFullYear() + 1;
+  return `https://calendar.google.com/calendar/render?${new URLSearchParams({
+    action: "TEMPLATE",
+    text: "Scam Call Practice",
+    dates: `${day}T190000/${day}T190500`,
+    ctz: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    recur: `RRULE:FREQ=DAILY;UNTIL=${lastYear}0131T235959Z`,
+    details: `${LANDING_PAGE}/app?lang=${lang}`,
+  })}`;
 }

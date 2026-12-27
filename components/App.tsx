@@ -7,7 +7,7 @@ import { firstAndLast, goalMet, lastScore, loadDays, loadPast, noteDay, practise
 import { callsLeft, countCall } from "@/lib/limit";
 import type { VoiceIds } from "@/lib/proxy";
 import type { Line } from "@/lib/transcript";
-import { drawGoal, saveReminder, shareCard } from "@/lib/share";
+import { drawGoal, reminderLink, shareCard } from "@/lib/share";
 import { sounds } from "@/lib/sound";
 import { depth } from "@/lib/steps";
 import { isCore, LANGUAGES } from "@/lib/languages";
@@ -193,7 +193,7 @@ export function App() {
 
   // One element serves screen after screen, so start each at its top
   useEffect(() => {
-    document.querySelector("main")?.scrollTo(0, 0);
+    document.querySelectorAll("main, main > .body").forEach((box) => box.scrollTo(0, 0));
   }, [view]);
 
   // Ring until answered
@@ -613,13 +613,14 @@ export function App() {
               <span><b>{t("loT")}</b><small>{t("loS")}</small></span>
               <span className="flip"><Icon name="chev" /></span>
             </button>
-            <button className="row" onClick={() => saveReminder(lang)}>
-              <Icon name="ok" />
+            <button className="row" onClick={() => window.open(reminderLink(lang), "_blank", "noopener")}>
+              <Icon name="cal" />
               <span><b>{t("rmT")}</b><small>{t("rmS")}</small></span>
-              <span className="flip"><Icon name="down" /></span>
+              <span className="flip"><Icon name="chev" /></span>
             </button>
             <button className="row hard" role="switch" aria-checked={large} onClick={pickSize}>
-              <span><b>{t("lgT")}</b></span>
+              <Icon name="size" />
+              <span><b>{t("lgT")}</b><small>{t("lgS")}</small></span>
               <i />
             </button>
             {past.length > 0 && <p className="warn kept">{t("scSaved")} <button className="link" onClick={() => { setPast([]); setDays([]); savePast([]); }}>{t("scClear")}</button></p>}

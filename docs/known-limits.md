@@ -16,7 +16,7 @@ The short version is in the [README](../README.md#known-limits).
 - Bulbul v4 Pro is in limited access and refused some requests when we sent six at once. The caller's voices in Tamil, Telugu, Kannada, Malayalam and Odia work on Flash only, so those calls use Flash throughout. Their advice uses Pro in Tamil, Telugu and Kannada.
 - The faint line noise under a caller at work is made in the browser. There is no recorded call-centre sound, and voice agent calls and the replay have none.
 - In "Harder calls" the senior who takes over exists only in the usual kind of call, not with a voice agent.
-- Days in a row and the larger text setting are kept in one browser. The reminder is a calendar file, so the app itself sends nothing.
+- Days in a row and the larger text setting are kept in one browser. The reminder opens a Google Calendar page that you save yourself. The app sends nothing and never downloads a file.
 - The limit of 26 calls a day, every call twice, is per browser and easy to bypass. A call counts once the caller has spoken and you have answered. The per-address limit is best effort on Vercel. With `DEMO_PUBLIC=true`, the off switch is the only firm way to stop use.
 - Scores are kept in the browser. The rest is held in memory, so reloading the page starts again. A reload during a call offers that call again.
 - When the microphone is blocked, a button in the app can turn it on again only in Chrome 152 and newer, or another browser with the same button. It was tested in Chrome on a computer, not on a phone. In other browsers the app shows the two steps to follow.
