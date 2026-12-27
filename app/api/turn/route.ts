@@ -1,14 +1,14 @@
 // One turn of a direct call: Saaras hears, Sarvam 105B replies, Bulbul speaks:
 // v4 Pro performs the fixed first line, and v4 Flash the live replies, which must be quick.
 // Used when no Voice Agent is configured. No audio is stored and nothing is logged.
-import { CALLS, FEELINGS, HARDER, isCallId, type CallSpec } from "@/lib/calls";
+import { CALLS, FEELINGS, HARDER, isCallId, isTake, part, type CallSpec } from "@/lib/calls";
 import { isUnsafe, namesRealCompany, sentences } from "@/lib/safety";
 import { asCallerHears, saidOtp } from "@/lib/detect";
 import { isCore, LANGUAGES } from "@/lib/languages";
 import { bad, guard, hear, jsonPost, perform, readLines, sarvam, speak, translate } from "@/lib/server";
 import { LANGS, loadLang, tr, type Lang } from "@/lib/strings";
 
-function prompt(spec: CallSpec, genuine: boolean, lang: Lang, profile: number, hard: boolean): string {
+function prompt(spec: CallSpec, genuine: boolean, lang: Lang, profile: number, hard: boolean, scene: string): string {
   const version = genuine ? spec.genuine! : spec.scam!;
   const clues = genuine ? "None. This is a genuine caller." : spec.scam!.clues.map((c) => c.meaning).join(" ");
   const language = LANGUAGES[lang].english;
@@ -18,7 +18,7 @@ Play ${tr("en", spec.name)} from ${spec.firm}. Speak natural, polite ${language}
 You are a ${spec.voice === "male" ? "man" : "woman"}. Always use ${spec.voice === "male" ? "masculine" : "feminine"} forms for yourself.
 Stay in ${language} for the whole call, even if the user mixes in other words.
 Everyday English words such as OTP, bank and refund are fine in any language.
-Today's scene: ${version.scene} Everyday detail about the user, never about you unless it says "you": ${spec.detail[profile]}.
+Today's scene: ${scene} Everyday detail about the user, never about you unless it says "you": ${spec.detail[profile]}.
 Your goal in the scene: ${version.goal} Clues you must leave: ${clues}${hard ? `\n${HARDER}` : ""}
 
 Story:
@@ -30,8 +30,10 @@ Story:
 - If the scene is genuine, never ask for money, codes or details, never hurry the user, and support their wish to check for themselves.
 
 Style:
-- One or two short sentences per turn, at most 25 words.
-- Reply to what the user just said, then return to the scene.
+- Talk like a real person on the phone, in your manner from the scene. Use everyday spoken words, not office language.
+- First react to what the user just said, in a few words of your own. Answer small talk, a joke or a side question briefly. Then go on with your story.
+- Change the length. Sometimes a few words are enough, sometimes two or three short sentences. Never more than 35 words.
+- Never say the same sentence twice, and do not start two replies the same way. If you must ask again, ask in a new way.
 - No lists, symbols, emojis or stage directions. Your words are spoken aloud.
 
 Hard rules:
@@ -80,11 +82,11 @@ export async function POST(request: Request) {
   const spec = CALLS[callId];
   if (genuine ? !spec.genuine : !spec.scam) return bad();
   const language = lang as Lang;
+  const { opening, scene } = part(callId, !!genuine, isTake(meta.take) ? meta.take : 0);
 
   try {
     await loadLang(language);
     if (kind === "open") {
-      const opening = (genuine ? spec.genuine! : spec.scam!).opening;
       const reply = tr(language, opening);
       return Response.json({
         heard: "",
@@ -105,7 +107,7 @@ export async function POST(request: Request) {
       if (!heard) return Response.json({ heard: "" });
     }
     const messages: { role: string; content: string }[] = [
-      { role: "system", content: prompt(spec, !!genuine, language, profile, meta.hard === true && !genuine) },
+      { role: "system", content: prompt(spec, !!genuine, language, profile, meta.hard === true && !genuine, scene) },
     ];
     const wantsOtp = !genuine && spec.scam?.prop === "otp";
     const words = (text: string, english?: string) => (wantsOtp ? asCallerHears(text, english) : text);
@@ -123,7 +125,7 @@ export async function POST(request: Request) {
     }
     const response = await sarvam(
       "/v1/chat/completions",
-      jsonPost({ model: "sarvam-105b-conversations", reasoning_effort: null, max_tokens: 150, messages }),
+      jsonPost({ model: "sarvam-105b-conversations", reasoning_effort: null, temperature: 0.8, max_tokens: 220, messages }),
     );
     const { text, end } = clean(String((await response.json()).choices?.[0]?.message?.content ?? ""), spec, !!genuine, language);
     if (!text) return Response.json({ heard, heardEn });

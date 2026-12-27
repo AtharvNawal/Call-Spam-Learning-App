@@ -5,7 +5,7 @@ import { api } from "./api";
 import type { Line } from "./transcript";
 import { TurnEnd } from "./turnEnd";
 
-export type DirectContext = { callId: string; genuine: boolean; lang: string; profile: number; hard: boolean };
+export type DirectContext = { callId: string; genuine: boolean; lang: string; profile: number; hard: boolean; take: number };
 export type CallState = "listening" | "thinking" | "speaking";
 
 type Options = {

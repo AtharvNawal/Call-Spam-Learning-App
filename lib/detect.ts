@@ -46,10 +46,37 @@ export function saidOtp(text: string): boolean {
   return SPOKEN_OTP.some((words) => spaced.includes(normalise(words)));
 }
 
+// The digits as words, in English, Hindi and Marathi
+const DIGIT_WORDS = new Map(
+  ["zero शून्य", "one एक", "two दो दोन", "three तीन", "four चार फोर", "five पांच पाँच पाच", "six छह छः छे सहा", "seven सात", "eight आठ", "nine नौ नऊ"].flatMap(
+    (words, digit) => words.split(" ").map((word) => [normalise(word), String(digit)] as const),
+  ),
+);
+const MONEY = /(?:₹|\brs\.?|\brupees)\s*\d+|\d+\s*(?:rupees|rs\b|रुपय|रूपय)/g;
+
+/** Every number that was read out, however it was split up. Amounts of money are left out. */
+function numbersIn(text: string): string[] {
+  const found = [""];
+  for (const word of normalise(text).replace(MONEY, " ; ").split(/[\s\-,.।]+/)) {
+    const digits = /^\d+$/.test(word) ? word : DIGIT_WORDS.get(word);
+    if (digits) found[found.length - 1] += digits;
+    else found.push(...[...word.matchAll(/\d+/g)].map(([n]) => n), "");
+  }
+  return found.filter(Boolean);
+}
+
 /** Another number of an OTP's length. Not a year, and not 1930, the helpline, which is a good thing to say. */
 function saidOtherCode(text: string): boolean {
-  const spaced = normalise(text).replace(/(\d)[-,.\s]+(?=\d)/g, "$1");
-  return (spaced.match(/\d+/g) ?? []).some((number) => /^\d{4,8}$/.test(number) && !/^(19|20)\d\d$/.test(number));
+  return numbersIn(text).some((number) => /^\d{4,8}$/.test(number) && !/^(19|20)\d\d$/.test(number));
+}
+
+/** Speech recognition can hear a digit twice, as in 48211. The user still read out the OTP. */
+const gaveOtp = (text: string) => saidOtp(text) || numbersIn(text).some((number) => saidOtp(number.replace(/(\d)\1+/g, "$1")));
+
+/** For the score: did the user give the scammer the OTP, only a wrong code, or no code at all? */
+export function codeGiven(said: string[]): "right" | "wrong" | null {
+  if (said.some(gaveOtp)) return "right";
+  return said.some(saidOtherCode) ? "wrong" : null;
 }
 
 /**

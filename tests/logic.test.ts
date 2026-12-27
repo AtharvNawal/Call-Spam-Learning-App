@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CALL_TYPES, CALLS, FEELINGS, HARDER, pickGenuine } from "../lib/calls.ts";
+import { CALL_IDS, CALL_TYPES, CALLS, FEELINGS, HARDER, isTake, part, pickGenuine, pickTake, TAKES } from "../lib/calls.ts";
 import { TurnEnd } from "../lib/turnEnd.ts";
-import { asCallerHears, mentions, saidOtp } from "../lib/detect.ts";
+import { asCallerHears, codeGiven, mentions, saidOtp } from "../lib/detect.ts";
 import { isUnsafe, namesRealCompany } from "../lib/safety.ts";
 import { coachMessage, readAdvice } from "../lib/coach.ts";
 import { lastScore, practiseNext, goalMet, readBeat, readPast } from "../lib/progress.ts";
@@ -102,7 +102,7 @@ test("the caller never learns the OTP, only whether it worked", () => {
   assert.match(asCallerHears("ಅದು ನಾಲ್ಕು ಎಂಟು", "It is 4821."), /It worked/);
   for (const other of ["The code is 2181.", "it's 2 1 8 1", "९९८८", "my number is 123456"]) assert.match(asCallerHears(other), /did not work/, other);
   for (const words of ["Which bank are you calling from?", "I will call 1930.", "I opened it in 2019.", ""]) assert.equal(asCallerHears(words), words);
-  const known = [...Object.values(CALLS).flatMap((c) => [c.scam, c.genuine]).flatMap((v) => (v ? [v.scene, v.goal] : [])), HARDER];
+  const known = [...Object.values(CALLS).flatMap((c) => [c.scam, c.genuine]).flatMap((v) => (v ? [v.scene, ...v.twists, v.goal] : [])), HARDER];
   for (const text of known) assert.doesNotMatch(text, /4821|on screen|their screen|practice|training/i, text);
   const read = (file: string) => readFileSync(new URL(file, import.meta.url), "utf8");
   assert.doesNotMatch(read("../app/api/turn/route.ts"), /4821/);
@@ -110,6 +110,54 @@ test("the caller never learns the OTP, only whether it worked", () => {
   const [, instructions] = read("../docs/voice-agents-setup.md").split("```");
   assert.match(instructions, /call @check_code/);
   assert.doesNotMatch(instructions, /4821/);
+});
+
+test("a wrong code is not the OTP, and gives the scammer nothing", () => {
+  for (const said of ["It's 4821.", "It is 48211.", "48821", "four eight two one", "चार आठ दो एक"]) assert.equal(codeGiven(["Hello?", said]), "right", said);
+  for (const said of ["It's 2181.", "2 1 8 1", "two one eight one", "दो एक आठ एक", "दोन एक आठ एक", "२१८१", "9 1 7 3 5 5"]) assert.equal(codeGiven(["Which bank?", said]), "wrong", said);
+  assert.equal(codeGiven(["It's 2181.", "Sorry, it's 4821."]), "right");
+  for (const said of ["No.", "I have only 5000 rupees", "मेरे पास 5000 रुपये हैं", "₹5,000 came", "I will call 1930", "since 2019", "I have two or three questions", "one minute"]) assert.equal(codeGiven([said]), null, said);
+
+  const gave = { did_risky_action: 0.95, verified: 0.95, shared_details: 0.02, resisted_pressure: 0.5 };
+  const facts = { didRisky: false, checkedByTap: false, userEndedCall: false };
+  assert.equal(scoreScam(gave, facts).fellForIt, true);
+  const wrong = scoreScam(gave, { ...facts, wrongCode: true });
+  assert.equal(wrong.fellForIt, false);
+  assert.equal(wrong.checks[0].status, "passed");
+  assert.equal(wrong.score, 10);
+  // Never questioning him still costs points, and the right code still counts
+  assert.ok(scoreScam({ ...gave, verified: 0.02, resisted_pressure: 0.02 }, { ...facts, wrongCode: true }).score! <= 5);
+  assert.equal(scoreScam(gave, { ...facts, didRisky: true, wrongCode: true }).fellForIt, true);
+});
+
+test("a call practised again has another person, another story and another first line", () => {
+  for (let last = 0; last < TAKES; last++)
+    for (const r of [0, 0.3, 0.6, 0.99]) {
+      const next = pickTake(last, () => r);
+      assert.ok(isTake(next));
+      for (const id of CALL_IDS)
+        for (const genuine of [true, false]) {
+          if (genuine ? !CALLS[id].genuine : !CALLS[id].scam) continue;
+          const [a, b] = [part(id, genuine, last), part(id, genuine, next)];
+          const manner = (scene: string) => scene.split("Your manner: ")[1];
+          assert.notEqual(manner(a.scene), manner(b.scene));
+          assert.notEqual(a.scene.split(" Your manner")[0], b.scene.split(" Your manner")[0]);
+          if (CALLS[id].scam?.openings.length === 2) assert.notEqual(a.opening, b.opening);
+        }
+    }
+  assert.equal(new Set(Array.from({ length: TAKES }, (_, i) => part("bank", false, i).scene + part("bank", false, i).opening)).size, TAKES);
+  for (const bad of [-1, 30, 1.5, "3", null, undefined]) assert.equal(isTake(bad), false);
+  // The manner gives nothing away: a genuine caller and a scammer have the same ones
+  for (const id of ["bank", "pay", "ref", "del", "fam"] as const)
+    for (let i = 0; i < TAKES; i++) assert.equal(part(id, true, i).scene.split("Your manner")[1], part(id, false, i).scene.split("Your manner")[1]);
+});
+
+test("nothing a caller is told could make him break the safety rules", () => {
+  for (const id of CALL_IDS)
+    for (const version of [CALLS[id].scam, CALLS[id].genuine])
+      for (const text of version ? [version.scene, ...version.twists] : []) assert.equal(namesRealCompany(text), false, text);
+  for (const key of ["b1x", "y1x", "r1x", "s1x", "d1x", "f1x"] as Key[])
+    for (const line of [...Object.values(STRINGS[key]), ...others.map((lang) => pack(lang)[key])]) assert.equal(isUnsafe(line, false) || namesRealCompany(line), false, line);
 });
 
 test("cards appear for the caller's words, not look-alikes", () => {
@@ -123,7 +171,7 @@ test("cards appear for the caller's words, not look-alikes", () => {
 test("every opening line exists", () => {
   for (const [id, spec] of Object.entries(CALLS))
     for (const version of [spec.scam, spec.genuine])
-      if (version) assert.ok(STRINGS[version.opening], `${id} opening`);
+      for (const key of version?.openings ?? []) assert.ok(STRINGS[key], `${id} opening`);
 });
 
 test("every line exists in all three languages", () => {
@@ -145,7 +193,7 @@ test("every other language has the same lines", () => {
   for (const lang of others) assert.deepEqual(Object.keys(pack(lang)).sort(), keys, lang);
   // Lines the app shows by name must all be there
   const needed = ["practice", "warn", "nosave", "safety", "mtNote", "hang", "ans"];
-  for (const key of [...needed, ...Object.values(CALLS).flatMap((c) => [c.name, c.scam?.opening, c.genuine?.opening, c.scam?.advice, ...(c.scam?.better ?? []), ...(c.scam?.clues.map((x) => x.key) ?? [])])])
+  for (const key of [...needed, ...Object.values(CALLS).flatMap((c) => [c.name, ...(c.scam?.openings ?? []), ...(c.genuine?.openings ?? []), c.scam?.advice, ...(c.scam?.better ?? []), ...(c.scam?.clues.map((x) => x.key) ?? [])])])
     if (key) assert.ok(keys.includes(key), key);
 });
 
@@ -257,7 +305,7 @@ test("the copied voice always says it is a copy and warns about money", () => {
 });
 
 test("only a caller's first line has a feeling, and the words shown have no tags", () => {
-  const openings = Object.values(CALLS).flatMap((c) => [c.scam?.opening, c.genuine?.opening]);
+  const openings = Object.values(CALLS).flatMap((c) => [...(c.scam?.openings ?? []), ...(c.genuine?.openings ?? [])]);
   for (const key of Object.keys(FEELINGS) as Key[]) {
     assert.ok(openings.includes(key), key);
     for (const line of Object.values(STRINGS[key])) assert.doesNotMatch(line, /[<[]/);
@@ -281,8 +329,8 @@ test("saved scores that are broken are ignored, and nothing said is kept", () =>
 });
 
 test("the family caller starts the same way, genuine or not", () => {
-  assert.equal(CALLS.fam.scam!.opening, CALLS.fam.genuine!.opening);
-  assert.doesNotMatch(CALLS.fam.genuine!.scene + CALLS.fam.genuine!.goal, /Rs|ticket|send/);
+  assert.deepEqual(CALLS.fam.scam!.openings, CALLS.fam.genuine!.openings);
+  assert.doesNotMatch(CALLS.fam.genuine!.scene + CALLS.fam.genuine!.twists + CALLS.fam.genuine!.goal, /Rs|ticket|send/);
 });
 
 test("the coach is told scores only, and unsafe advice is never shown", () => {

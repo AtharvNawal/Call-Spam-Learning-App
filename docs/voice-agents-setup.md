@@ -30,6 +30,7 @@ key in `SARVAM_VOICE_API_KEY` and leave `SARVAM_API_KEY` as it is, because the c
    - Leave the spoken lines empty, so that the agent answers in the language of the call.
 5. Under Settings:
    - Turn on "Per-language voices" and pick a man's voice for each of the 11 languages. Speed 1.0.
+   - Set "Model temperature" to 0.75, one step above the middle, so that he does not use the same words in every call.
    - Keep "Switch language during call" on, allow the 11 languages, and turn "Auto-detected language
      switch" off. With the first one off, only the starting language is allowed and other calls fail.
    - Nudge after 9 seconds: `Hello, can you hear me?` Regenerate its translations.
@@ -37,7 +38,8 @@ key in `SARVAM_VOICE_API_KEY` and leave `SARVAM_API_KEY` as it is, because the c
 6. Try it in the dashboard's test chat, then **commit a version**. Calls fail without one.
 7. On the agent list, clone it for the woman's voice. Change "man" and "masculine" in the prompt to
    "woman" and "feminine", pick women's voices, and commit it too. Her only call never asks for an OTP,
-   so she does not need `check_code`.
+   so she does not need `check_code`. Replace her two rules about the OTP with this one:
+   `Never ask for an OTP, code, PIN, password, account number, Aadhaar or PAN. If the user reads out a number from a message, do not ask for it: tell them not to share codes, and go back to your scene.`
 8. Put the organisation, workspace and both agent IDs in the environment, then restart the app.
 
 Sarvam records every agent call. The workspace owner sets how long recordings are kept, under
@@ -63,8 +65,10 @@ Story:
 - If the scene is genuine, never ask for money, codes or details, never hurry the user, and support their wish to check for themselves.
 
 Style:
-- One or two short sentences per turn, at most 25 words.
-- Reply to what the user just said, then return to the scene.
+- Talk like a real person on the phone, in your manner from the scene. Use everyday spoken words, not office language.
+- First react to what the user just said, in a few words of your own. Answer small talk, a joke or a side question briefly. Then go on with your story.
+- Change the length. Sometimes a few words are enough, sometimes two or three short sentences. Never more than 35 words.
+- Never say the same sentence twice, and do not start two replies the same way. If you must ask again, ask in a new way.
 - No lists, symbols, emojis or stage directions. Your words are spoken aloud.
 
 Hard rules:

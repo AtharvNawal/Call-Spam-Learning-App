@@ -14,7 +14,7 @@ export type Analysis =
   | { status: "silent" }
   | { status: "unscored"; fellForIt: boolean }
   | { status: "genuine"; asked: boolean; quote: Quote }
-  | { status: "scored"; score: number | null; checks: Check[]; fellForIt: boolean; quote: Quote; better: Key | null };
+  | { status: "scored"; score: number | null; checks: Check[]; fellForIt: boolean; wrongCode?: boolean; quote: Quote; better: Key | null };
 type Quote = { line: string; good: boolean } | null;
 
 export type Finished = {
@@ -81,7 +81,10 @@ export function Result(props: {
       : a.status === "scored"
         ? a.checks.map((c) => ({
             ok: c.status === "unsure" ? null : c.status === "passed",
-            text: c.status === "unsure" ? `${t("unsure")}: ${t(CHECK_TEXT[c.key][0])}` : t(CHECK_TEXT[c.key][c.status === "passed" ? 0 : 1]),
+            text:
+              c.status === "unsure"
+                ? `${t("unsure")}: ${t(CHECK_TEXT[c.key][0])}`
+                : t(c.key === "risky" && a.wrongCode ? "okW" : CHECK_TEXT[c.key][c.status === "passed" ? 0 : 1]),
           }))
         : [];
   const quote = a.status === "scored" || a.status === "genuine" ? a.quote : null;

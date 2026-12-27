@@ -1,8 +1,9 @@
 import { CALLS, isCallId } from "@/lib/calls";
-import { saidOtp } from "@/lib/detect";
+import { codeGiven } from "@/lib/detect";
 import { decide, pickQuote, scoreScam, withoutSpeech } from "@/lib/scoring";
 import { askJson, bad, guard, inEnglish, numbered, prism, readLines } from "@/lib/server";
 import { tr, type Key } from "@/lib/strings";
+import type { Line } from "@/lib/transcript";
 
 type Picked = { best_line?: number | null; wrong_line?: number | null; reason_id?: string | null };
 
@@ -29,7 +30,13 @@ export async function POST(request: Request) {
     return Response.json({ status: "scored", genuine, ...result, quote: null, better: null });
   }
 
-  const state = lines.map((l) => `${l.role === "user" ? "User" : "Caller"}: ${inEnglish(l)}`).join("\n");
+  const code = callId === "bank" && !genuine ? codeGiven(lines.flatMap((l) => (l.role === "user" ? [l.content, inEnglish(l)] : []))) : null;
+  const wrongCode = code === "wrong" && !tappedRisky;
+  const isWrongCode = (l: Line) => wrongCode && l.role === "user" && codeGiven([l.content, inEnglish(l)]) === "wrong";
+  // Prism cannot see the screen, so it is told when a code was not the one there
+  const state = lines
+    .map((l) => `${l.role === "user" ? "User" : "Caller"}: ${inEnglish(l)}${isWrongCode(l) ? " (The number is made up. It is not the OTP and not a real detail.)" : ""}`)
+    .join("\n");
   const replies = genuine ? [] : spec.scam!.better;
   const [probabilities, picked] = await Promise.all([
     prism(state, {
@@ -61,17 +68,19 @@ export async function POST(request: Request) {
     });
   }
 
-  const otp = callId === "bank" && lines.some((l) => l.role === "user" && (saidOtp(l.content) || saidOtp(inEnglish(l))));
-  const facts = { didRisky: tappedRisky || otp, checkedByTap, userEndedCall };
+  const facts = { didRisky: tappedRisky || code === "right", wrongCode, checkedByTap, userEndedCall };
   if (!probabilities) return Response.json({ status: "unscored", genuine, fellForIt: facts.didRisky });
 
   const result = scoreScam(probabilities, facts);
+  const best = picked?.best_line;
+  const quoted = wrongCode ? { best_line: typeof best === "number" && lines[best - 1] && !isWrongCode(lines[best - 1]) ? best : null } : picked;
   const better: Key = replies.find((k) => k === picked?.reason_id) ?? replies[0];
   return Response.json({
     status: "scored",
     genuine,
     ...result,
-    quote: pickQuote(lines, picked, result.fellForIt),
-    better: result.fellForIt ? better : null,
+    wrongCode,
+    quote: pickQuote(lines, quoted, result.fellForIt),
+    better: result.fellForIt || wrongCode ? better : null,
   });
 }
