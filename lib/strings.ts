@@ -92,6 +92,7 @@ const extra = {
   hardS: { en: "Scammers push you more", hi: "ठग ज़्यादा दबाव डालेंगे", mr: "फसवणूक करणारे जास्त दबाव टाकतील" },
   va: { en: "Live voice agent", hi: "लाइव वॉइस एजेंट", mr: "लाइव्ह व्हॉइस एजंट" },
   vaS: { en: "You can interrupt the caller. Sarvam records these calls.", hi: "आप बीच में भी बोल सकते हैं। Sarvam ये कॉल रिकॉर्ड करता है।", mr: "तुम्ही मध्येच बोलू शकता. Sarvam हे कॉल रेकॉर्ड करते." },
+  vaNo: { en: "The live voice agent didn’t connect, so this is a normal call. Speak when it’s your turn.", hi: "लाइव वॉइस एजेंट नहीं जुड़ा, इसलिए यह सामान्य कॉल है। अपनी बारी आने पर बोलिए।", mr: "लाइव्ह व्हॉइस एजंट जोडला गेला नाही, म्हणून हा नेहमीचा कॉल आहे. तुमची पाळी आली की बोला." },
   nextUp: { en: "Practise next", hi: "अब इसका अभ्यास कीजिए", mr: "आता याचा सराव करा" },
   lastS: { en: "Last score", hi: "पिछला स्कोर", mr: "मागचा स्कोअर" },
   scSaved: { en: "Your scores are saved only in this browser.", hi: "आपके स्कोर सिर्फ़ इसी ब्राउज़र में सेव हैं।", mr: "तुमचे स्कोअर फक्त या ब्राउझरमध्ये सेव्ह आहेत." },
