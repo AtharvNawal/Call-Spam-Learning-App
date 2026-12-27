@@ -1,10 +1,82 @@
-# Scam Call Practice
+<div align="center">
 
-[![Tests](https://github.com/AtharvNawal/Call-Spam-Learning-App/actions/workflows/test.yml/badge.svg)](https://github.com/AtharvNawal/Call-Spam-Learning-App/actions/workflows/test.yml)
+<a href="https://scamcall.saykart.in/app?lang=en&call=bank"><img src="docs/readme/call.svg" width="100%" alt="A practice call plays by itself. Bank KYC Team rings and says: your account will stop today, please tell me the OTP. You ask which bank it is and say you will not share it. You stayed safe, 10 out of 10."></a>
 
-**Practise the call before a scammer makes it.** An AI caller rings you and you talk back. Then you see what you did well, which clues you missed and what to say next time.
+<h1><img src="docs/logo.png" width="36" alt="" align="top"> Scam Call Practice</h1>
 
-**[Open the app](https://scamcall.saykart.in/app)** · **[Try without a microphone](https://scamcall.saykart.in/demo.html)** · **[Watch the 3-minute demo](https://scamcall.saykart.in/demo.mp4)** · [Website](https://scamcall.saykart.in)
+**Practise the call before a scammer makes it.**
+
+An AI caller rings you and you talk back. Then you see which clues you missed and what to say next time.<br>
+Works in English and 10 Indian languages, built on Sarvam from the first ring to the score.
+
+<a href="https://scamcall.saykart.in/app?lang=en&call=bank"><img src="docs/readme/answer.svg" height="55" alt="Answer the call"></a>
+<a href="https://scamcall.saykart.in/demo.html"><img src="docs/readme/no-mic.svg" height="55" alt="Try without a microphone"></a>
+<a href="https://scamcall.saykart.in/demo.mp4"><img src="docs/readme/watch.svg" height="55" alt="Watch the demo"></a>
+
+[Website](https://scamcall.saykart.in) · [How a call runs](#how-a-call-runs) · [How Sarvam is used](#sarvam-products) · [What testers said](#what-testers-said)
+
+<a href="#sarvam-products"><img src="docs/badges/105b.svg" height="22" alt="Sarvam 105B: plays the caller"></a>
+<a href="#sarvam-products"><img src="docs/badges/saaras.svg" height="22" alt="Saaras v4: hears you"></a>
+<a href="#sarvam-products"><img src="docs/badges/bulbul.svg" height="22" alt="Bulbul v4: speaks to you"></a>
+<a href="#sarvam-products"><img src="docs/badges/prism.svg" height="22" alt="Prism: checks your replies"></a><br>
+<a href="#sarvam-products"><img src="docs/badges/voice-agents.svg" height="22" alt="Voice Agents: let you cut in"></a>
+<a href="#sarvam-products"><img src="docs/badges/cowork.svg" height="22" alt="Cowork: coaches you"></a>
+<a href="#sarvam-products"><img src="docs/badges/document-ai.svg" height="22" alt="Document AI: reads messages"></a>
+<a href="#sarvam-products"><img src="docs/badges/more.svg" height="22" alt="and 4 more: Sarvam products"></a>
+
+<a href="https://github.com/AtharvNawal/Call-Spam-Learning-App/actions/workflows/test.yml"><img src="https://github.com/AtharvNawal/Call-Spam-Learning-App/actions/workflows/test.yml/badge.svg?branch=main" height="22" alt="Tests"></a>
+<img src="docs/badges/next.svg" height="22" alt="Next.js: 16">
+<img src="docs/badges/typescript.svg" height="22" alt="TypeScript: 6">
+<img src="docs/badges/node.svg" height="22" alt="Node: 22.18+">
+<img src="docs/badges/languages.svg" height="22" alt="languages: 11">
+<a href="https://scamcall.saykart.in/app"><img src="docs/badges/live.svg" height="22" alt="Vercel: live"></a>
+
+</div>
+
+## Would you spot it?
+
+Three lines from our sample calls. Guess "scam" or "genuine" first, then click.
+
+<details>
+<summary><b>"Your account will stop today. Please tell me the OTP."</b></summary>
+<br>
+
+**Scam.** A bank never asks for your OTP, and he is rushing you. Ask which bank it is. He will not say.
+
+</details>
+
+<details>
+<summary><b>"There is nothing to pay. You can check it in your app."</b></summary>
+<br>
+
+**Genuine.** He asks for no money, code or details, and he is happy for you to check. In the app some callers are genuine, so you learn to check and not just to refuse.
+
+</details>
+
+<details>
+<summary><b>"Scan this code and enter your PIN to get the money."</b></summary>
+<br>
+
+**Scam.** You never need a PIN to receive money. Scanning a code and entering your PIN is how you pay.
+
+</details>
+
+Reading it is easy. Saying it to a friendly voice in a hurry is the hard part. **Pick who calls you:**
+
+<p align="center">
+<a href="https://scamcall.saykart.in/app?lang=en&call=bank"><img src="docs/readme/call-bank.svg" height="47" alt="Bank call"></a>
+<a href="https://scamcall.saykart.in/app?lang=en&call=pay"><img src="docs/readme/call-pay.svg" height="47" alt="Payment call"></a>
+<a href="https://scamcall.saykart.in/app?lang=en&call=ref"><img src="docs/readme/call-ref.svg" height="47" alt="Refund call"></a>
+<a href="https://scamcall.saykart.in/app?lang=en&call=del"><img src="docs/readme/call-del.svg" height="47" alt="Delivery call"></a>
+<a href="https://scamcall.saykart.in/app?lang=en&call=job"><img src="docs/readme/call-job.svg" height="47" alt="Job offer call"></a><br>
+<a href="https://scamcall.saykart.in/app?lang=en&call=case"><img src="docs/readme/call-case.svg" height="47" alt="Officer call"></a>
+<a href="https://scamcall.saykart.in/app?lang=en&call=pow"><img src="docs/readme/call-pow.svg" height="47" alt="Electricity call"></a>
+<a href="https://scamcall.saykart.in/app?lang=en&call=win"><img src="docs/readme/call-win.svg" height="47" alt="Prize call"></a>
+<a href="https://scamcall.saykart.in/app?lang=en&call=fam"><img src="docs/readme/call-fam.svg" height="47" alt="Family call"></a>
+<a href="https://scamcall.saykart.in/app?lang=en&call=inv"><img src="docs/readme/call-inv.svg" height="47" alt="Investment call"></a>
+</p>
+
+## What it looks like
 
 ![Four phone screens: the start screen, a live bank call with a pretend OTP, a result of 10 out of 10 with the warning signs, and the coach's advice](docs/app-screens.png)
 
@@ -137,6 +209,7 @@ They asked for more pressure, more kinds of caller and simple warning signs. We 
 | Checked | How |
 |---|---|
 | Screen sizes | Every screen measured at 25 sizes in English, from a 320 px phone to a 2560 px monitor, upright and on its side, with normal and larger text. The other 10 languages at 10 sizes |
+| Real phones | Calls taken on an Android phone and on an iPhone. On the iPhone the calls and screens worked without a problem |
 | Browsers | Chrome's engine, and WebKit, the engine Safari uses, at iPhone and iPad sizes. Firefox has not been tried |
 | Accessibility | Lighthouse gave the app 100 for accessibility, best practices and SEO, on a test copy. A screen reader starts at the heading of each new screen |
 | Opened inside another app | Where Instagram or another app gives no microphone, the screen says to open the page in Chrome or Safari and has a button that copies the link |
@@ -153,9 +226,9 @@ They asked for more pressure, more kinds of caller and simple warning signs. We 
 
 ## Known limits
 
-- The caller starts about 2 seconds after you stop speaking: 1.4 to 1.9 seconds in 12 turns on the live site, in English and Hindi. A slow connection takes longer.
+- Sarvam lists Voice Agents at [under 500 ms](https://www.sarvam.ai/products/conversational-agents). On our live site, from the user's last word to the caller's first sound, we measured about 1.7 seconds (8 answers, timed on 28 December). When spoken over, he stopped within 500 ms in the two calls we timed. In the usual calls he answers in 1.4 to 1.9 seconds, timed over 12 turns in English and Hindi. A slow connection takes longer.
 - You can make 26 calls a day in one browser, which is every call twice. A call counts only once you have answered the caller.
-- Most tests used synthetic voices. One full call was tested on an Android phone. Nothing has been tested on a real iPhone, only in Safari's engine on a computer.
+- Most tests used synthetic voices. Full calls with real voices were taken on an Android phone and an iPhone, by a few people so far.
 - The wording in every language except English needs a check by native speakers.
 
 The full list is in [known-limits.md](docs/known-limits.md). Next we want to test with more older people, and run it as a short class with a bank, college or senior citizens' group.
