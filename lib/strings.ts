@@ -170,7 +170,7 @@ const extra = {
   le1: { en: "Ask who is calling and why.", hi: "पूछिए कौन बोल रहा है और क्यों।", mr: "कोण बोलतंय आणि का, ते विचारा." },
   le2: { en: "Never share an OTP, PIN or password.", hi: "OTP, PIN या पासवर्ड कभी मत बताइए।", mr: "OTP, PIN किंवा पासवर्ड कधीही सांगू नका." },
   le3: { en: "Don’t hurry. A genuine caller can wait.", hi: "जल्दी मत कीजिए। असली कॉलर रुक सकता है।", mr: "घाई करू नका. खरा कॉलर थांबू शकतो." },
-  le4: { en: "Hang up. Then call the number you already have.", hi: "फ़ोन काटिए। फिर उस नंबर पर कॉल कीजिए जो आपके पास पहले से है।", mr: "फोन ठेवा. मग तुमच्याकडे आधीपासून असलेल्या नंबरवर कॉल करा." },
+  le4: { en: "Cut the call. Then call your bank or family yourself.", hi: "फ़ोन काट दीजिए। फिर अपने बैंक या परिवार को खुद कॉल कीजिए।", mr: "फोन कट करा. मग तुमच्या बँकेला किंवा कुटुंबाला स्वतः कॉल करा." },
   loT: { en: "I was scammed. What now?", hi: "मेरे साथ ठगी हुई। अब क्या करूँ?", mr: "माझी फसवणूक झाली. आता काय करू?" },
   loS: { en: "Do these 4 things first", hi: "पहले ये 4 काम कीजिए", mr: "आधी या 4 गोष्टी करा" },
   lo1: { en: "Call 1930 now. Reporting quickly gives the best chance of stopping the money.", hi: "अभी 1930 पर कॉल कीजिए। जल्दी शिकायत करने पर पैसे रुकने की उम्मीद ज़्यादा होती है।", mr: "आत्ताच 1930 वर कॉल करा. लवकर तक्रार केल्यास पैसे थांबण्याची शक्यता जास्त असते." },

@@ -116,6 +116,12 @@ The app shows this link under the warning signs after a scam call. We checked th
 
 We found no official page for the Payment and Electricity calls, so the app shows no link there.
 
+## Reaching people offline
+
+Many people who need this will never search for an app. So there is an [A4 poster](https://scamcall.saykart.in/poster.html) to print for a housing society, shop or class, in English, Hindi and Marathi. Scan the code to practise. The three tips and the 1930 helpline help even without a phone in hand.
+
+![The poster in English, Hindi and Marathi: a QR code for the app, three tips for a call from an unknown number, and the 1930 helpline](docs/poster.png)
+
 ## What testers said
 
 Five people we know tried it on 26 December 2026. It is a small group, so take it as a first look and not as proof. Four scored 8 or 9 out of 10. One believed the caller and scored 3.
