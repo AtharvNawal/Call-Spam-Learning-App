@@ -17,6 +17,10 @@ type Props = {
   lines: Line[];
   connecting: boolean;
   muted: boolean;
+  /** Nothing has come from the user's microphone yet. */
+  unheard: boolean;
+  /** Why this call is not the kind the user asked for. */
+  note: string | null;
   /** Whose turn it is, for a direct call. */
   state: "listening" | "thinking" | "speaking" | null;
   maxSeconds: number;
@@ -117,6 +121,13 @@ export function LiveCall(p: Props) {
     }
   }
 
+  function status(): string {
+    if (connecting) return "";
+    if (p.muted) return t("mutedNow");
+    if (p.unheard && p.state !== "thinking" && p.state !== "speaking") return t("noVoice");
+    return p.state ? t(p.state) : "";
+  }
+
   const content = showProp ? card(prop!) : showKyc ? <>{header(t("msg"))}{t("kyc")}</> : null;
 
   return (
@@ -137,7 +148,7 @@ export function LiveCall(p: Props) {
             <time>{connecting ? t("connecting") : `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`}</time>
           </div>
           <VoiceLine get={() => ({ a: Math.max(0.08, p.level.current.value), c: p.level.current.user ? "#ffb7a5" : "#bfeef0" })} />
-          <p className="turn" role="status">{p.state && !connecting ? t(p.muted ? "mutedNow" : p.state) : ""}</p>
+          <p className="turn" role="status">{status()}</p>
         </>
       }
       tail={
@@ -148,6 +159,7 @@ export function LiveCall(p: Props) {
         </div>
       }
     >
+      {p.note && <p className="note" role="status">{p.note}</p>}
       {content && <div className="card">{content}</div>}
       <div
         className="log"
