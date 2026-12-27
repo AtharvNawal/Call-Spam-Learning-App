@@ -24,6 +24,36 @@ export function readPast(saved: string | null): Past[] {
 
 export const lastScore = (past: Past[], type: CallType) => past.findLast((p) => p.type === type)?.score ?? null;
 
+/** First and newest score, once there are two. Shows whether practice helps. */
+export const firstAndLast = (past: Past[]): [number, number] | null => (past.length > 1 ? [past[0].score, past[past.length - 1].score] : null);
+
+const dayName = (date: Date) => `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
+/** Days in a row up to today. Yesterday still counts, because today is not over. */
+export function streak(days: string[], now = new Date()): number {
+  const day = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12);
+  const back = () => day.setDate(day.getDate() - 1);
+  if (!days.includes(dayName(day))) back();
+  let count = 0;
+  for (; days.includes(dayName(day)); back()) count++;
+  return count;
+}
+export function loadDays(): string[] {
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem("days") ?? "[]");
+    return Array.isArray(saved) ? saved.filter((d) => typeof d === "string") : [];
+  } catch {
+    return [];
+  }
+}
+/** Notes that the user practised today. Only the date is kept. */
+export function noteDay(now = new Date()): string[] {
+  const days = [...new Set([...loadDays(), dayName(now)])].slice(-60);
+  try {
+    localStorage.setItem("days", JSON.stringify(days));
+  } catch {}
+  return days;
+}
+
 /** The score to beat in a link someone sent, or null. */
 export const readBeat = (value: string | null) => (value !== null && /^(\d|10)$/.test(value) ? Number(value) : null);
 
@@ -54,6 +84,9 @@ export function loadPast(): Past[] {
 export function savePast(past: Past[]) {
   try {
     if (past.length) localStorage.setItem("scores", JSON.stringify(past.slice(-KEEP)));
-    else localStorage.removeItem("scores");
+    else {
+      localStorage.removeItem("scores");
+      localStorage.removeItem("days");
+    }
   } catch {}
 }
