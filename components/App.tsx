@@ -349,7 +349,7 @@ export function App() {
         clues: genuine ? "None. This is a genuine caller." : spec.scam!.clues.map((c) => c.meaning).join(" "),
         profile_detail: spec.detail[profile],
       },
-      onStart: () => countCall(),
+      onTalk: () => countCall(),
       onEnd: ({ lines, by }) => {
         sounds.hangUp();
         void analyse({ callId, genuine, lang, lines, userEndedCall: by === "user" });

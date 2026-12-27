@@ -13,7 +13,7 @@ The short version is in the [README](../README.md#known-limits).
 - "Check a message" can miss a sign or show one that is not there. It was tested with made-up messages only.
 - Bulbul v4 Pro is in limited access and refused some requests when we sent six at once. The caller's voices in Tamil, Telugu, Kannada, Malayalam and Odia work on Flash only, so those calls use Flash throughout. Their advice uses Pro in Tamil, Telugu and Kannada.
 - There is no background call-centre sound.
-- The 30-calls-a-day limit is per browser and easy to bypass. The per-address limit is best effort on Vercel. With `DEMO_PUBLIC=true`, the off switch is the only firm way to stop use.
+- The limit of 18 calls a day, every call twice, is per browser and easy to bypass. A call counts once the caller has spoken and you have answered. The per-address limit is best effort on Vercel. With `DEMO_PUBLIC=true`, the off switch is the only firm way to stop use.
 - Scores are kept in the browser. The rest is held in memory, so reloading the page starts again. A reload during a call offers that call again.
 - On a physical phone, one call has been tested, on Android with Chrome. Not yet tested on an iPhone or in Safari.
 - The coach was tested in English, Hindi, Marathi and Tamil with made-up scores. Its answers in the other languages have not been read by a native speaker. It can word things oddly, because it answers in English and is then translated.

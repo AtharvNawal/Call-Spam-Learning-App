@@ -24,8 +24,8 @@ export type CallRequest = {
   /** Use a Sarvam Voice Agent, if one is set up. Otherwise the call is direct. */
   agent: boolean;
   direct: DirectContext;
-  /** The caller has begun to speak, so this is a call that counts. */
-  onStart: () => void;
+  /** The caller has spoken and the user has answered, so this is a call that counts. */
+  onTalk: () => void;
   onEnd: (result: { lines: Line[]; by: EndedBy }) => void;
   onProblem: (problem: Problem) => void;
 };
@@ -98,18 +98,24 @@ export function useVoiceCall(ids: VoiceIds | null) {
       setUnheard(false);
       let spoke = false; // the caller made a sound
       let heard = false; // so did the user
+      let answered = false; // in words
+      let counted = false;
       try {
         const sdk = ids && request.agent ? await loadSdk() : null;
         const live = () => current.current?.agent === agent;
-        const begin = () => {
-          if (!spoke) request.onStart();
-          spoke = true;
+        const count = () => {
+          if (counted || !spoke || !answered) return;
+          counted = true;
+          request.onTalk();
         };
         const onLevel = (l: { rms: number; direction: string }) => {
           if (!live()) return;
           level.current = { value: Math.min(1, l.rms * 5), user: l.direction === "input" };
           if (l.direction === "output") {
-            if (l.rms > 0.004) begin();
+            if (l.rms > 0.004) {
+              spoke = true;
+              count();
+            }
           } else if (!heard && l.rms > 0.012) {
             heard = true;
             setUnheard(false);
@@ -120,11 +126,13 @@ export function useVoiceCall(ids: VoiceIds | null) {
           if (line.role === "user") {
             heard = true;
             setUnheard(false);
+            answered ||= !!line.content.trim();
+            count();
           }
           const call = current.current!;
           if (clip !== undefined) {
             // A line with its own clip is final, so it is never merged
-            if (line.role === "bot") begin(); // also when its sound could not be made
+            if (line.role === "bot") spoke = true; // also when its sound could not be made
             call.lines = [...call.lines, line];
             call.clips.push(clip);
           } else call.lines = addLine(call.lines, line);
