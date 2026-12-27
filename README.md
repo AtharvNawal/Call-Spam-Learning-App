@@ -26,7 +26,7 @@ Works in English and 10 Indian languages, built on Sarvam from the first ring to
 
 <a href="https://github.com/AtharvNawal/Call-Spam-Learning-App/actions/workflows/test.yml"><img src="https://github.com/AtharvNawal/Call-Spam-Learning-App/actions/workflows/test.yml/badge.svg?branch=main" height="22" alt="Tests"></a>
 <img src="docs/badges/next.svg" height="22" alt="Next.js: 16">
-<img src="docs/badges/typescript.svg" height="22" alt="TypeScript: 5">
+<img src="docs/badges/typescript.svg" height="22" alt="TypeScript: 6">
 <img src="docs/badges/node.svg" height="22" alt="Node: 22.18+">
 <img src="docs/badges/languages.svg" height="22" alt="languages: 11">
 <a href="https://scamcall.saykart.in/app"><img src="docs/badges/live.svg" height="22" alt="Vercel: live"></a>
