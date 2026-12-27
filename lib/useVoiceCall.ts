@@ -23,6 +23,8 @@ export type CallRequest = {
   accessCode: string;
   /** Use a Sarvam Voice Agent, if one is set up. Otherwise the call is direct. */
   agent: boolean;
+  /** The caller is at work, not a stranger or a cousin. */
+  office: boolean;
   direct: DirectContext;
   /** The caller has spoken and the user has answered, so this is a call that counts. */
   onTalk: () => void;
@@ -176,6 +178,7 @@ export function useVoiceCall(ids: VoiceIds | null) {
               })
             : new DirectAgent({
                 context: request.direct,
+                office: request.office,
                 accessCode: request.accessCode,
                 onState: (value) => live() && setState(value),
                 transcriptCallback: onLine,

@@ -19,7 +19,7 @@ Built for the Sarvam Year-End Hackathon 2026. Track: Learn a New Skill.
 ## Try it in 2 minutes
 
 1. Open [the Bank call](https://scamcall.saykart.in/app?call=bank), pick who you are, and answer. Allow the microphone. If it is blocked, the app says so and shows how to turn it on.
-2. Ask "Which bank are you calling from?" Then refuse to share the OTP, or give in and see what happens. It is a pretend OTP.
+2. Ask "Which bank are you calling from?" Then refuse to share the OTP, read out a wrong one, or give in and see what happens. It is a pretend OTP, and the caller never knows the number.
 3. Hang up and read your score, your best moment and the warning signs.
 4. Tap **Challenge your family** to send the same kind of call with your score to beat.
 5. Go back to the list. Turn on **Live voice agent**, call again, and cut the caller off while he is talking. Sarvam records these calls.
@@ -33,21 +33,26 @@ No microphone? [Try the sample calls](https://scamcall.saykart.in/demo.html), wh
 
 **The skill.** People practise fire drills before a fire. This is a drill for scam calls: you talk, make mistakes where nothing can be lost, and try again with a harder caller. Track: Learn a New Skill.
 
-**The New Year resolution.** "This year, no scammer gets me or my parents." The goal is to score 7 or more on all six kinds of call. A call takes under 2 minutes, so a call or two a day can finish it in January.
+**The New Year resolution.** "This year, no scammer gets me or my parents." The goal is to score 7 or more on every kind of call. A call takes under 2 minutes, so a call or two a day can finish it in January. The app counts your days in a row and can put a daily reminder in your calendar.
 
 **What is different here:**
 
 - **You talk, you do not tap answers.** The pressure of a scam is in the voice and the hurry.
 - **Sometimes the caller is genuine.** You learn to check, not just to refuse.
+- **Call again and someone else rings.** One man is chatty, the next is new and nervous, and the reason for the call changes too. You cannot learn the script.
+- **A harder scammer brings in a "senior".** After a few refusals another voice takes over the call.
 - **One scam takes four calls.** The investment caller builds trust over 7 days, then the app shows where he got you.
 - **You can hear your own voice copied,** so a familiar voice stops being proof.
 
 ## What you can do
 
-- Take a Bank, Payment, Refund, Delivery, Family or Investment call in English or any of 10 Indian languages.
+- Take a Bank, Payment, Refund, Delivery, Job offer, Officer, Electricity, Prize, Family or Investment call, or a surprise one, in English or any of 10 Indian languages.
+- Learn four habits in one minute, or tap **What should I say?** during a call.
 - Get a score, a quote of your own reply, a better reply to say aloud, and a replay with the clues marked.
 - Follow your New Year goal, see what to practise next and ask the coach.
 - Challenge your family to beat your score.
+- See what to do first if you were really scammed, and hear it read aloud.
+- Switch on larger text, or print the [poster](https://scamcall.saykart.in/poster.html) for a shop, class or housing society.
 - Check a picture of a suspicious message, or turn what happened into a warning for your family.
 
 ## How a call runs
@@ -82,7 +87,7 @@ Code checks each caller sentence before it is spoken, and code works out the poi
 | Document AI | Reads the words in your picture of a message | [message](app/api/message/route.ts) |
 | Content Studio (voice cloning) | Copies your own voice once, to show that a voice proves nothing | [copy-voice](app/api/copy-voice/route.ts) |
 | Cowork (Managed Agents) | The coach. It is a Sarvam agent with our own instructions, which the app calls through the Managed Agents API. Sarvam's API lists it as a `cowork_agent`. | [coach](app/api/coach/route.ts), [coach.md](agents/coach.md) |
-| Voice Agents | **Live voice agent**, a switch that starts off: you can interrupt the caller. Two agents, a man and a woman, in English and the 10 Indian languages. Short calls from the live app worked in English, Hindi, Marathi and Tamil, with a computer voice as the user. In two of them the user spoke while the caller was talking, and he stopped to listen and then answered. If the agent does not connect, the app makes the usual call and says so. | [useVoiceCall.ts](lib/useVoiceCall.ts), [setup](docs/voice-agents-setup.md) |
+| Voice Agents | **Live voice agent**, a switch that starts off: you can interrupt the caller. Two agents, a man and a woman, in English and the 10 Indian languages. In the Bank call a Sarvam tool, the Data Verifier, tells the agent only whether the code you read out was right. Short calls from the live app worked in English, Hindi, Marathi and Tamil, with a computer voice as the user. In two of them the user spoke while the caller was talking, and he stopped to listen and then answered. If the agent does not connect, the app makes the usual call and says so. | [useVoiceCall.ts](lib/useVoiceCall.ts), [setup](docs/voice-agents-setup.md) |
 
 All of them were tested in the app's own calls to Sarvam.
 
@@ -108,7 +113,7 @@ They asked for more pressure, more kinds of caller and simple warning signs. We 
 ## Known limits
 
 - The caller starts about 2 seconds after you stop speaking: 1.4 to 1.9 seconds in 12 turns on the live site, in English and Hindi. A slow connection takes longer.
-- You can make 18 calls a day in one browser, which is every call twice. A call counts only once you have answered the caller.
+- You can make 26 calls a day in one browser, which is every call twice. A call counts only once you have answered the caller.
 - Most tests used synthetic voices. One full call was tested on an Android phone, and an iPhone has not been tested.
 - The wording in every language except English needs a check by native speakers.
 
