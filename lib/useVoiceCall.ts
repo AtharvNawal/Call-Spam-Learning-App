@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ConversationAgent } from "@sarvam/voice-agents-sdk/browser";
+import { noMicrophone } from "./browser";
 import type { VoiceIds } from "./proxy";
 import { DirectAgent, type CallState, type DirectContext } from "./directAgent";
 import { addLine, spoken, type Line } from "./transcript";
@@ -44,9 +45,10 @@ const loadSdk = (): Promise<Sdk> => {
 };
 
 function classify(error: unknown): Problem {
+  if (noMicrophone()) return "mic";
   const name = error instanceof Error ? error.name : "";
   const text = error instanceof Error ? error.message : String(error);
-  if (name === "NotAllowedError" || name === "NotFoundError" || /permission|denied/i.test(text)) return "mic";
+  if (name === "NotAllowedError" || name === "NotFoundError" || name === "OverconstrainedError" || /permission|denied/i.test(text)) return "mic";
   return name === "RateLimitError" || /429|rate limit/i.test(text) ? "busy" : "failed";
 }
 
