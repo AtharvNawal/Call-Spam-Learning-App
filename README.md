@@ -226,7 +226,7 @@ They asked for more pressure, more kinds of caller and simple warning signs. We 
 
 ## Known limits
 
-- With the live voice agent, the caller stopped within 500 ms when spoken over, in the two calls we timed. In the usual calls he answers 1.4 to 1.9 seconds after you stop, timed over 12 turns on the live site in English and Hindi. A slow connection takes longer.
+- With the live voice agent, the caller stopped within 500 ms when spoken over, in the two calls we timed, and usually answered about 1.7 seconds after the user finished (8 answers, timed on 28 December). In the usual calls he answers in 1.4 to 1.9 seconds, timed over 12 turns in English and Hindi. A slow connection takes longer.
 - You can make 26 calls a day in one browser, which is every call twice. A call counts only once you have answered the caller.
 - Most tests used synthetic voices. Full calls with real voices were taken on an Android phone and an iPhone, by a few people so far.
 - The wording in every language except English needs a check by native speakers.
