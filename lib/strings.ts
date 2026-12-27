@@ -45,7 +45,7 @@ const extra = {
   playStop: { en: "Stop", hi: "रोकें", mr: "थांबवा" },
   playNote: { en: "This sound is only in this browser. It goes when you start another call or close the page.", hi: "यह आवाज़ सिर्फ़ इसी ब्राउज़र में है। दूसरी कॉल शुरू करने या पेज बंद करने पर यह मिट जाएगी।", mr: "हा आवाज फक्त या ब्राउझरमध्ये आहे. दुसरा कॉल सुरू केल्यावर किंवा पेज बंद केल्यावर तो पुसला जाईल." },
   share: { en: "Share result", hi: "नतीजा शेयर करें", mr: "निकाल शेअर करा" },
-  shareSaved: { en: "Picture downloaded", hi: "तस्वीर डाउनलोड हो गई", mr: "चित्र डाउनलोड झाले" },
+  shareSaved: { en: "Picture copied. Paste it in a chat.", hi: "तस्वीर कॉपी हो गई। चैट में पेस्ट कीजिए।", mr: "चित्र कॉपी झाले. चॅटमध्ये पेस्ट करा." },
   family: { en: "Send to family", hi: "परिवार को भेजें", mr: "कुटुंबाला पाठवा" },
   familyMsg: { en: "Practise spotting a scam call before a real one comes:", hi: "असली ठग की कॉल आने से पहले पहचानने का अभ्यास कीजिए:", mr: "खरा फसवणुकीचा कॉल येण्याआधी तो ओळखायचा सराव करा:" },
   familyCopied: { en: "Message copied. Paste it in a chat.", hi: "मैसेज कॉपी हो गया। इसे चैट में पेस्ट कीजिए।", mr: "मेसेज कॉपी झाला. तो चॅटमध्ये पेस्ट करा." },
@@ -181,10 +181,11 @@ const extra = {
   hp3: { en: "I’ll call back on the official number.", hi: "मैं आधिकारिक नंबर पर कॉल करूँगा।", mr: "मी अधिकृत नंबरवर कॉल करतो." },
   stk: { en: "Days in a row:", hi: "लगातार दिन:", mr: "सलग दिवस:" },
   rmT: { en: "Daily reminder", hi: "रोज़ की याद", mr: "रोजची आठवण" },
-  rmS: { en: "Adds a practice at 7 pm to your calendar", hi: "आपके कैलेंडर में शाम 7 बजे का अभ्यास जोड़ता है", mr: "तुमच्या कॅलेंडरमध्ये संध्याकाळी 7 वाजताचा सराव जोडते" },
+  rmS: { en: "7 pm every day, in Google Calendar", hi: "रोज़ शाम 7 बजे, Google Calendar में", mr: "रोज संध्याकाळी 7 वाजता, Google Calendar मध्ये" },
   ctT: { en: "I reached my New Year goal", hi: "मैंने अपना नए साल का लक्ष्य पूरा किया", mr: "मी माझे नवीन वर्षाचे ध्येय पूर्ण केले" },
   ctS: { en: "I scored 7 or more on every kind of practice call.", hi: "हर तरह की अभ्यास कॉल पर मेरा स्कोर 7 या उससे ज़्यादा रहा।", mr: "प्रत्येक प्रकारच्या सराव कॉलवर माझा स्कोअर 7 किंवा जास्त आला." },
   lgT: { en: "Larger text", hi: "बड़े अक्षर", mr: "मोठी अक्षरे" },
+  lgS: { en: "On every screen", hi: "हर स्क्रीन पर", mr: "प्रत्येक स्क्रीनवर" },
   slow: { en: "The connection is slow. Please wait.", hi: "कनेक्शन धीमा है। थोड़ा रुकिए।", mr: "कनेक्शन मंद आहे. थोडे थांबा." },
 } satisfies Record<string, Entry>;
 

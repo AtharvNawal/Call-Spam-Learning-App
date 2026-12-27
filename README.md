@@ -51,7 +51,7 @@ There is also an [intro video](https://drive.google.com/file/d/1YliK7EjaklUHCDY9
 
 **The skill.** People practise fire drills before a fire. This is a drill for scam calls: you talk, make mistakes where nothing can be lost, and try again with a harder caller.
 
-**The New Year resolution.** "This year, no scammer gets me or my parents." The goal is to score 7 or more on every kind of call. A call takes under 2 minutes, so a call or two a day can finish it in January. The app counts your days in a row and can put a daily reminder in your calendar.
+**The New Year resolution.** "This year, no scammer gets me or my parents." The goal is to score 7 or more on every kind of call. A call takes under 2 minutes, so a call or two a day can finish it in January. The app counts your days in a row and can fill in a daily reminder in Google Calendar, which you save yourself.
 
 ## What you can do
 
@@ -132,6 +132,7 @@ They asked for more pressure, more kinds of caller and simple warning signs. We 
 - There is no account and no database. Your voice is sent to Sarvam to be written down, and the app does not save it. Scores stay in your browser.
 - **Live voice agent calls are different:** Sarvam records them, and our code cannot check the caller's words first. The switch tells you that Sarvam records them.
 - The coach sees your scores, never what you said.
+- The app never downloads a file to your device.
 
 [Everything the app keeps and sends](docs/how-it-works.md#safety-and-privacy).
 
