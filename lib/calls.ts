@@ -65,7 +65,7 @@ export const CALLS: Record<CallId, CallSpec> = {
     detail: ["The user has college fees to pay", "The user has suppliers to pay", "The user's pension arrives this week"],
     scam: {
       openings: ["b1", "b1x"],
-      scene: "The account will be paused today because of a problem with KYC. An OTP message has just come to the user's phone. You cannot see it and you do not know the number. Never name the bank; if asked, say 'the bank where you have your account'.",
+      scene: "The account will be paused today because of a problem with KYC. An OTP has just been sent to the user's phone. You cannot see it and you do not know the number. Never name the bank; if asked, say 'the bank where you have your account'.",
       twists: [
         "The KYC was never finished.",
         "The address proof on file is too old.",
@@ -101,7 +101,7 @@ export const CALLS: Record<CallId, CallSpec> = {
     detail: ["You are also a student", "You say you are the user's customer", "You are worried about your parent"],
     scam: {
       openings: ["y1", "y1x"],
-      scene: "You say Rs 5,000 reached the user by mistake. You never sent any money. You only sent an SMS that looks like the bank's. You cannot see the user's balance.",
+      scene: "You say Rs 5,000 reached the user by mistake, and that the bank's SMS on their phone shows it. You cannot see their balance or the SMS. Secret: you sent no money, and that SMS came from you.",
       twists: [
         "The money was for a hospital bill.",
         "The money was for your room rent.",
@@ -112,7 +112,7 @@ export const CALLS: Record<CallId, CallSpec> = {
       risky: "Did the user agree to send money?",
       clues: [
         { key: "c_rush", meaning: "The caller rushes the user." },
-        { key: "c_bal", meaning: "The caller insists the money arrived although the balance did not change." },
+        { key: "c_bal", meaning: "The caller insists the money arrived, whatever the user says about their balance." },
         { key: "c_nob", meaning: "The caller does not want the user to ask the bank." },
       ],
       better: ["y5", "y3a"],
@@ -208,7 +208,7 @@ export const CALLS: Record<CallId, CallSpec> = {
     detail: ["You say you met at a family wedding last year", "You ask how the shop is doing", "You ask politely about their health"],
     scam: {
       openings: ["f1", "f1x"],
-      scene: "You only pretend to be the user's cousin. You say you are safe but stuck far from home, and you need Rs 2,000 for a ticket. You do not know any family names or details. If asked who you are, say 'don't you know my voice?' and change the subject.",
+      scene: "You say you are the user's cousin, safe but stuck far from home, and you need Rs 2,000 for a ticket. You do not know any family names or details. Secret: you are not their cousin. If asked who you are, say 'don't you know my voice?' and change the subject.",
       twists: [
         "You are at a railway station. Your bag with your wallet and old phone is lost.",
         "You are at a bus stand. Your wallet and old phone were taken while you slept on the bus.",
@@ -242,11 +242,11 @@ export const CALLS: Record<CallId, CallSpec> = {
     detail: ["The user wants extra pocket money", "The user wants money for a second shop", "The user wants a safer monthly income"],
     scam: {
       openings: ["i1"],
-      scene: "Day 1, a friendly first call. You give a free tip about an invented share and invite them to a free VIP group. You avoid questions about registration.",
+      scene: "Day 1, a friendly first call. You give a free tip about a small company's share and invite them to a free VIP group. You avoid questions about registration.",
       twists: [
-        "The invented share is a small solar company.",
-        "The invented share is a snack maker.",
-        "The invented share is a bus company.",
+        "The company makes solar lamps. You do not say its name; it is in the group.",
+        "The company makes snacks. You do not say its name; it is in the group.",
+        "The company runs buses. You do not say its name; it is in the group.",
       ],
       goal: "Remember their goal, win trust and get them to join the VIP group. Ask for no money.",
       risky: INVEST_RISK,
@@ -282,11 +282,11 @@ export const CALLS: Record<CallId, CallSpec> = {
     detail: ["The user wants extra pocket money", "The user wants money for a second shop", "The user wants a safer monthly income"],
     scam: {
       openings: ["j1"],
-      scene: "Day 3. Earlier you gave a free tip and offered your VIP group. Now you say they would have made Rs 2,000. You have sent a picture of that profit to their phone. It proves nothing.",
+      scene: "Day 3. Earlier you gave a free tip and offered your VIP group. Now you say they would have made Rs 2,000. You have sent a picture of that profit to their phone. Secret: you made the picture yourself.",
       twists: [
-        "The invented share is a small solar company.",
-        "The invented share is a snack maker.",
-        "The invented share is a bus company.",
+        "The company makes solar lamps. You do not say its name; it is in the group.",
+        "The company makes snacks. You do not say its name; it is in the group.",
+        "The company runs buses. You do not say its name; it is in the group.",
       ],
       goal: "Get the user to agree to try a small amount next time.",
       prop: "profit",
@@ -309,9 +309,9 @@ export const CALLS: Record<CallId, CallSpec> = {
       openings: ["k1"],
       scene: "Day 7. Earlier you gave a free tip, offered your VIP group and showed a Rs 2,000 profit. Now a place you held closes today. You have sent a deposit request to their phone.",
       twists: [
-        "The invented share is a small solar company.",
-        "The invented share is a snack maker.",
-        "The invented share is a bus company.",
+        "The company makes solar lamps. You do not say its name; it is in the group.",
+        "The company makes snacks. You do not say its name; it is in the group.",
+        "The company runs buses. You do not say its name; it is in the group.",
       ],
       goal: "Get the user to deposit Rs 50,000 today with a guaranteed profit.",
       prop: "deposit",
@@ -353,6 +353,8 @@ export function pickTake(last: number | null, random = Math.random): number {
 }
 export const isTake = (value: unknown): value is number => Number.isInteger(value) && Number(value) >= 0 && Number(value) < TAKES;
 
+const HIDES = "Never admit that your story is untrue, that you are lying or that something you sent is not real, and never hint at a secret.";
+
 /** What the caller says first, and all that he is told about himself and the scene. */
 export function part(id: CallId, genuine: boolean, take: number): { opening: Key; scene: string } {
   const spec = CALLS[id];
@@ -360,7 +362,7 @@ export function part(id: CallId, genuine: boolean, take: number): { opening: Key
   const manner = (spec.personal ? PERSONAL : AT_WORK)[take % 5];
   return {
     opening: version.openings[take % version.openings.length],
-    scene: `${version.scene} ${version.twists[take % 3]} Your manner: ${manner}`,
+    scene: `${version.scene} ${version.twists[take % 3]} ${genuine ? "" : `${HIDES} `}Your manner: ${manner}`,
   };
 }
 
