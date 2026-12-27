@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CALL_TYPES, CALLS, FEELINGS, pickGenuine } from "../lib/calls.ts";
+import { TurnEnd } from "../lib/turnEnd.ts";
 import { mentions, saidOtp } from "../lib/detect.ts";
 import { isUnsafe, namesRealCompany } from "../lib/safety.ts";
 import { coachMessage, readAdvice } from "../lib/coach.ts";
@@ -289,4 +290,15 @@ test("the New Year goal counts each kind of call once, from 7 up", () => {
   const p = (type: "bank" | "fam" | "pay", score: number) => ({ type, score, missed: null });
   assert.deepEqual(goalMet([]), []);
   assert.deepEqual(goalMet([p("fam", 9), p("bank", 7), p("bank", 10), p("bank", 2), p("pay", 6)]), ["bank", "fam"]);
+});
+
+test("the reply is prepared in a pause, and dropped if the user goes on", () => {
+  const steps = (sounds: [boolean, number][]) => {
+    const ending = new TurnEnd();
+    return sounds.flatMap(([loud, count]) => Array.from({ length: count }, () => ending.next(loud, 0.1))).filter(Boolean);
+  };
+  assert.deepEqual(steps([[true, 5], [false, 10]]), ["prepare", "end"]);
+  assert.deepEqual(steps([[true, 5], [false, 3], [true, 5]]), [], "a short pause changes nothing");
+  assert.deepEqual(steps([[true, 5], [false, 6], [true, 2], [false, 10]]), ["prepare", "drop", "prepare", "end"]);
+  assert.deepEqual(steps([[true, 1], [false, 5], [true, 1], [false, 5], [true, 1], [false, 10]]), ["prepare", "drop", "prepare", "drop", "end"], "at most two early tries");
 });
