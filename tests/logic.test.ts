@@ -14,7 +14,7 @@ import { readFileSync } from "node:fs";
 import { isCore, LANGS, LANGUAGES } from "../lib/languages.ts";
 import { callsLeft, countCall, DAILY_LIMIT } from "../lib/limit.ts";
 import { STRINGS, type Key } from "../lib/strings.ts";
-import { addLine } from "../lib/transcript.ts";
+import { addLine, spoken } from "../lib/transcript.ts";
 
 const facts = { didRisky: false, checkedByTap: false, userEndedCall: false };
 const safe = { did_risky_action: 0.02, verified: 0.95, shared_details: 0.01, resisted_pressure: 0.9 };
@@ -213,6 +213,16 @@ test("the off switch beats public access and the right code", () => {
 test("repeated transcript messages merge", () => {
   const lines = addLine(addLine([], { role: "bot", content: "Hel" }), { role: "bot", content: "Hello" });
   assert.deepEqual(lines, [{ role: "bot", content: "Hello" }]);
+});
+
+test("marks for sounds such as <uh> are never shown", () => {
+  assert.equal(spoken("<uh> yeah, it's 48211."), "Yeah, it's 48211.");
+  assert.equal(spoken("I think <um>, no."), "I think, no.");
+  assert.equal(spoken("<uh>, which bank is this <noise> ?"), "Which bank is this?");
+  assert.equal(spoken("<uh> हाँ, बोलिए।"), "हाँ, बोलिए।");
+  assert.equal(spoken("Tell me <u"), "Tell me");
+  for (const only of ["<uh>", "<noise>.", " "]) assert.equal(spoken(only), "");
+  assert.equal(spoken(" it's 4821. "), "it's 4821.");
 });
 
 test("the safety filter blocks what the caller must never say", () => {
