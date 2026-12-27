@@ -20,5 +20,6 @@ The short version is in the [README](../README.md#known-limits).
 - The limit of 26 calls a day, every call twice, is per browser and easy to bypass. A call counts once the caller has spoken and you have answered. The per-address limit is best effort on Vercel. With `DEMO_PUBLIC=true`, the off switch is the only firm way to stop use.
 - Scores are kept in the browser. The rest is held in memory, so reloading the page starts again. A reload during a call offers that call again.
 - When the microphone is blocked, a button in the app can turn it on again only in Chrome 152 and newer, or another browser with the same button. It was tested in Chrome on a computer, not on a phone. In other browsers the app shows the two steps to follow.
-- On a physical phone, one call has been tested, on Android with Chrome. Not yet tested on an iPhone or in Safari.
+- On a physical phone, one call has been tested, on Android with Chrome. Not yet tested on a real iPhone. On 27 December 2026 every screen was opened in WebKit, the engine Safari uses, on a computer and at iPhone and iPad sizes, with a stand-in for the microphone and the caller. Firefox has not been tried.
+- The app knows a page inside another app by the name the browser gives. An app that hides its name gets the usual microphone steps instead.
 - The coach was tested in English, Hindi, Marathi and Tamil with made-up scores. Its answers in the other languages have not been read by a native speaker. It can word things oddly, because it answers in English and is then translated.

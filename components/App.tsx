@@ -7,7 +7,8 @@ import { firstAndLast, goalMet, lastScore, loadDays, loadPast, noteDay, practise
 import { callsLeft, countCall } from "@/lib/limit";
 import type { VoiceIds } from "@/lib/proxy";
 import type { Line } from "@/lib/transcript";
-import { drawGoal, reminderLink, shareCard } from "@/lib/share";
+import { insideAnApp, noMicrophone } from "@/lib/browser";
+import { copyText, drawGoal, LANDING_PAGE, reminderLink, shareCard } from "@/lib/share";
 import { sounds } from "@/lib/sound";
 import { depth } from "@/lib/steps";
 import { isCore, LANGUAGES } from "@/lib/languages";
@@ -86,6 +87,7 @@ export function App() {
   const [past, setPast] = useState<Past[]>([]);
   const [days, setDays] = useState<string[]>([]); // dates of practice, for days in a row
   const [large, setLarge] = useState(false);
+  const [copied, setCopied] = useState(false); // the address, to open in another browser
   const singles = useRef(0);
   const lastTake = useRef<number | null>(null); // who called last, and with which story
   const taps = useRef<Taps>({ risky: false, checked: false });
@@ -191,9 +193,16 @@ export function App() {
     if (!["call", "start", "code"].includes(view.name)) noteCall(null);
   }, [view.name]);
 
-  // One element serves screen after screen, so start each at its top
+  // One element serves screen after screen, so start each at its top, and tell a screen reader what it is
+  const lastView = useRef(view);
   useEffect(() => {
     document.querySelectorAll("main, main > .body").forEach((box) => box.scrollTo(0, 0));
+    if (lastView.current === view) return;
+    const opened = lastView.current.name === "start";
+    lastView.current = view;
+    const heading = opened ? null : document.querySelector<HTMLElement>("main h2");
+    heading?.setAttribute("tabindex", "-1");
+    heading?.focus({ preventScroll: true });
   }, [view]);
 
   // Ring until answered
@@ -521,7 +530,13 @@ export function App() {
                 <span><b>{t("limit")}</b><small>{t("limitHow")}</small></span>
               </div>
             )}
-            {mic === "denied" && (
+            {noMicrophone() && (
+              <div className="warnmic" role="alert">
+                <Icon name="mic" />
+                <span><b>{t("micOff")}</b><small>{t("brS")}</small></span>
+              </div>
+            )}
+            {mic === "denied" && !noMicrophone() && (
               <div className="warnmic" role="alert">
                 <Icon name="mic" />
                 <span><b>{t("micOff")}</b>{hasMicButton() ? <small>{t("micHow")}</small> : <small>{t("micStep1")}. {t("micStep2")}.</small>}</span>
@@ -692,7 +707,7 @@ export function App() {
           <Screen lang={lang} layout="centred" onBack={back}>
             <div className="sp" />
             <WideLine />
-            <h2 role="status">{t("declined")}</h2>
+            <h2>{t("declined")}</h2>
             <p className="lead">{t("declinedS")}</p>
             <div className="sp" />
             <div className="acts">
@@ -727,7 +742,7 @@ export function App() {
           <Screen lang={lang} layout="centred" name="checking" call onBack={back}>
             <div className="sp" />
             <VoiceLine className="voice tall" lines={14} get={() => ({ a: 0.7, c: "#bfeef0" })} />
-            <h2 role="status">{t("chk1")}</h2>
+            <h2>{t("chk1")}</h2>
             <ul className="an">
               {(["chk2", "chk3", "chk4"] as const).map((k) => (<li key={k}><Icon name="ok" />{t(k)}</li>))}
             </ul>
@@ -772,19 +787,24 @@ export function App() {
         )[view.problem] as [Key, Key | null];
         // Once blocked, only the browser's own button or its settings can turn the microphone on.
         // "granted" means it is allowed but there is none, or another app has it.
-        const canAsk = view.problem === "mic" && mic !== "granted" && (hasMicButton() || mic !== "denied");
-        const showSteps = view.problem === "mic" && mic !== "granted" && mic !== "prompt" && !hasMicButton();
+        // Inside another app neither may work, so the way out is a real browser.
+        const elsewhere = view.problem === "mic" && (noMicrophone() || (insideAnApp() && !hasMicButton()));
+        const canAsk = view.problem === "mic" && !elsewhere && mic !== "granted" && (hasMicButton() || mic !== "denied");
+        const showSteps = view.problem === "mic" && !elsewhere && mic !== "granted" && mic !== "prompt" && !hasMicButton();
+        const address = `${LANDING_PAGE}/app?lang=${lang}`;
         return (
           <Screen lang={lang} layout="centred" onBack={back}>
             <div className="sp" />
             {view.problem === "mic" ? <span className="micoff wide"><Icon name="mic" /></span> : <WideLine />}
-            <h2 role="alert">{t(title)}</h2>
-            {how && <p className="lead">{t(how)}</p>}
+            <h2>{t(title)}</h2>
+            {how && <p className="lead">{t(elsewhere ? "brS" : how)}</p>}
+            {elsewhere && <p className="addr"><bdi dir="ltr">{address.replace("https://", "")}</bdi></p>}
             {showSteps && <ol className="lead steps"><li>{t("micStep1")}</li> <li>{t("micStep2")}</li></ol>}
             <div className="sp" />
             <div className="acts">
               {canAsk && <AllowMic lang={lang} onAllowed={ringNow} />}
-              {view.problem !== "limit" && !canAsk && (
+              {elsewhere && <button className="go" onClick={() => void copyText(address).then(setCopied)}>{t(copied ? "brC" : "brB")}</button>}
+              {view.problem !== "limit" && !canAsk && !elsewhere && (
                 <button className="go" onClick={() => setView({ name: "ring" })}>{t(view.problem === "dropped" ? "callAgain" : "tryAgain")}</button>
               )}
               {view.problem === "mic" && <a className="link" href={sample}>{t("noMic")}</a>}

@@ -2,7 +2,7 @@
 
 /* Ported from docs/scam-call-demo.html */
 
-:root{color-scheme:light;--deep:#0c363d;--mid:#17525b;--lit:#2a7f88;--coral:#e0694f;--ink:#0d2a30;--soft:#566e72;--line:#dbe3e2;--paper:#fff;--red:#cf3f3b;--green:#23855a;--ease:cubic-bezier(.2,.8,.2,1)}
+:root{color-scheme:only light;--deep:#0c363d;--mid:#17525b;--lit:#2a7f88;--coral:#e0694f;--ink:#0d2a30;--soft:#566e72;--line:#dbe3e2;--paper:#fff;--red:#cf3f3b;--green:#23855a;--ease:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--deep);color:#f3f8f7;font:17px/1.45 var(--font-anek),var(--font-bn),var(--font-gu),var(--font-pa),var(--font-kn),var(--font-ml),var(--font-or),var(--font-ta),var(--font-te),"Anek Devanagari","Noto Sans Devanagari",system-ui,sans-serif;overflow-x:clip}
@@ -31,7 +31,7 @@ h1,h2,p{margin:0}h1,h2{font-weight:640;line-height:1.1;letter-spacing:-.015em;te
 .row.hard{grid-template-columns:1fr auto}.row.hard:has(>svg){grid-template-columns:auto 1fr auto}.row.hard i{width:54px;height:32px;border-radius:16px;background:#8aa3a6;position:relative;transition:background .2s}.row.hard i::after{content:"";position:absolute;top:4px;inset-inline-start:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:inset-inline-start .2s}
 .row.hard[aria-checked=true] i{background:var(--mid)}.row.hard[aria-checked=true] i::after{inset-inline-start:26px}
 .row.next{grid-template-columns:1fr auto;margin-top:14px;padding:16px 18px;border:0;border-radius:18px;background:var(--mid);color:#fff}@media(hover:hover){.row.next:hover{color:#fff;padding-inline-start:18px;background:#1d626c}}.row.next small{color:#d5e8e8}
-.row.next.start{background:#c44c32}.row.next.start small{color:#ffeae4}.row.next.start b{font-size:22px}@media(hover:hover){.row.next.start:hover{background:#b8472f}}a.row{text-decoration:none;color:inherit}
+.row.next.start{background:#c44c32}.row.next.start small{color:#fff}.row.next.start b{font-size:22px}@media(hover:hover){.row.next.start:hover{background:#b8472f}}a.row{text-decoration:none;color:inherit}
 .warnmic{display:flex;align-items:center;gap:14px;margin:14px 0 4px;padding:14px 18px;border-radius:18px;background:#fbe6e0}.warnmic b,.warnmic small{display:block}.warnmic small{color:#5d3c33;font-size:15px}.warnmic svg{flex:none;width:44px;height:44px;padding:10px;border-radius:50%;background:var(--red);color:#fff}
 .micplace{display:flex;flex:none}.usemic{font-family:inherit;font-weight:600;border:0;border-radius:16px;background:var(--ink);color:#fff;font-size:19px;padding:17px 26px;margin:0;width:100%}@media(hover:hover){.usemic:hover{background:var(--mid)}}
 .warnmic{flex-wrap:wrap}.warnmic>span:not(.micplace){flex:1 1 0;min-width:180px}.warnmic .usemic{width:auto;font-size:16px;padding:12px 18px;border-radius:13px}
@@ -44,7 +44,7 @@ h1,h2,p{margin:0}h1,h2{font-weight:640;line-height:1.1;letter-spacing:-.015em;te
 .same{flex:none;margin:0 0 14px}
 @media (max-width:379px){.s:not(:lang(en)):not(:lang(hi)):not(:lang(mr)) .head :is(.bk,.pick){font-size:14.5px;gap:4px}}
 @media (max-width:429px){html.large .s:not(:lang(en)):not(:lang(hi)):not(:lang(mr)) .head :is(.bk,.pick){font-size:12.5px;gap:3px}}
-.top time{white-space:nowrap}
+.top time{white-space:nowrap;flex:0 0 auto}
 html.large main.s{zoom:1.15;height:calc(100dvh/1.15)}
 .kept .link{padding:0;min-height:44px;text-decoration:underline}
 .warn{border-top:1px solid var(--line);padding-top:14px;font-size:16.5px;color:var(--soft)}.warn b{color:var(--ink)}
@@ -77,7 +77,7 @@ html.large main.s{zoom:1.15;height:calc(100dvh/1.15)}
 .pt{list-style:none;padding:0;margin:14px 0 10px}.pt li{display:flex;gap:11px;padding:9px 0;border-top:1px solid var(--line);animation:up .5s var(--ease) both;animation-delay:calc(var(--k)*110ms + .3s);line-height:1.35}.pt svg{color:var(--green)}.pt .x svg{color:var(--red)}
 .adv{display:flex;gap:13px;align-items:center;text-align:left;width:100%;padding:12px 14px;border-radius:18px;background:#e7f0ef;line-height:1.35}.adv i{width:46px;height:46px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;flex:none}
 .signs{list-style:none;padding:0;margin:4px 0 6px}.signs li{display:flex;gap:10px;padding:5px 0;font-size:18px;line-height:1.35}.signs svg{color:var(--red)}.signs span{position:relative;top:.1em}
-.src{display:inline-block;text-decoration:underline;padding:8px 0;color:var(--mid);font-size:16px;font-weight:600;text-underline-offset:4px}
+.src{display:inline-block;text-decoration:underline;padding:11px 0;color:var(--mid);font-size:16px;font-weight:600;text-underline-offset:4px}
 .intro{font-size:21px;line-height:1.4;font-weight:560;margin-top:24px}
 .help{font-size:16px;color:var(--soft);margin:12px 0}.help b{color:var(--ink)}
 .wave{display:flex;align-items:center;gap:0;height:150px;margin:14px -24px 0;padding:0 18px;flex:none;position:relative}.wave::before{content:"";position:absolute;inset:50% 18px auto;border-top:1px solid var(--line)}
@@ -87,7 +87,7 @@ html.large main.s{zoom:1.15;height:calc(100dvh/1.15)}
 .days{display:flex;gap:6px;margin-top:22px;font-size:16px;font-weight:600;color:var(--soft)}.days span{flex:1;text-align:center;padding:10px 2px 6px;border-top:3px solid var(--line)}.days .on{color:var(--ink);border-color:var(--coral)}.days .dn{border-color:var(--lit)}.big{font-size:92px!important;letter-spacing:-.04em!important;animation:up .7s var(--ease)}
 .tl{display:grid;grid-template-columns:70px 1fr;gap:12px;padding:15px 0;border-top:1px solid var(--line);animation:up .5s var(--ease) both;animation-delay:calc(var(--k)*220ms + .2s)}.tl>b{color:var(--soft);font-size:18px}.tl strong{font-size:20px;line-height:1.25;display:block;font-weight:620}.tl p{color:var(--green);margin-top:3px}.tl p.x{color:var(--red)}.tl q{color:var(--ink);font-size:18px}
 .nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;flex:none}
-@media (max-height:780px) and (max-width:699px){.s{padding:16px 24px 16px}.call{padding-bottom:12px}.call .top{margin-top:6px}.call .top h2{font-size:23px}.call .top small{font-size:14.5px}.call .top time{font-size:19px}.call .voice{height:34px}
+@media (max-height:780px) and (max-width:539px),(min-height:481px) and (max-height:780px) and (max-width:699px){.s{padding:16px 24px 16px}.call{padding-bottom:12px}.call .top{margin-top:6px}.call .top h2{font-size:23px}.call .top small{font-size:14.5px}.call .top time{font-size:19px}.call .voice{height:34px}
 .card{padding:10px 14px 12px;border-radius:18px;margin-bottom:4px}.card header{margin-bottom:1px;font-size:14px}.card strong{font-size:33px}.card svg.qr{width:86px;height:86px;margin:2px auto}.card .two{margin-top:7px}.card button{min-height:44px;font-size:16px;padding-top:7px}.card .two b{font-size:19px}
 .log{gap:8px}.l{font-size:18px;line-height:1.3}.l small{font-size:13.5px}.say{gap:6px;margin-bottom:9px;min-height:94px}.say button{min-height:44px;font-size:16.5px;padding:8px 14px 5px!important;border-radius:13px}
 .live .keys{font-size:14.5px}.live .keys button{gap:3px}.live .keys span{--z:46px}.live .keys .no span{--z:54px}.live .keys svg{width:22px;height:22px}.who{margin-top:44px}.s h2{font-size:31px}.big{font-size:76px!important}.row{padding:12px 0}.sc{margin-top:8px}.pt li{padding:7px 0}}
@@ -98,6 +98,7 @@ html.large main.s{zoom:1.15;height:calc(100dvh/1.15)}
 body{min-height:100dvh;display:flex;justify-content:center}
 main.s{position:relative;inset:auto;width:100%;height:100dvh;background:var(--paper);color:var(--ink)}
 main.s.call{color:#fff;background:var(--deep)}
+main.s{overflow-wrap:break-word}.keys button,.sh button{overflow-wrap:anywhere}
 .voice.tall{height:150px}
 .keys.ringing{--z:76px;margin-bottom:24px}
 .card button:disabled{opacity:.5}
@@ -162,10 +163,10 @@ a:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
 .menu .row b,.menu .row small{overflow-wrap:anywhere}
 /* One set of parts for every window size. On a phone these boxes vanish and the parts stack in the screen itself */
 .side,.body,.tail,.bar,.acts,.ctl{display:contents}
-@media (max-width:699px){
+@media (max-width:539px),(max-width:699px) and (min-height:481px){
 .wide{display:none!important}
 .side>.head~h2:not(.big){margin-top:26px}.menu .side>h2{margin-bottom:10px}.profile .lead{margin-bottom:14px}
-.message .warn{margin:14px 0}
+:is(.message,.coach) .warn{margin:14px 0}
 /* The kinds of call, two to a line, so the whole list fits on about one screen */
 .kinds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 6px;flex:none}
 .kinds .row{position:relative;grid-template-columns:minmax(0,1fr);gap:9px;align-content:start;padding:15px 14px 12px;border:0;border-radius:18px;background:#eef4f3}
@@ -176,13 +177,17 @@ a:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
 @media(hover:hover){.kinds .row.story:not(:disabled):hover{background:#1d626c;color:#fff}}
 .day .head{order:-2}.day .days{order:-1}
 .copy .tail>*{order:1}.copy .after{order:2}
+/* In a call the message, the help and the words scroll together when they do not fit, so Hang up never leaves the screen */
+.live .body{display:flex;flex-direction:column;flex:1 1 0;min-height:0;margin-inline:-24px;padding-inline:24px;overflow:hidden auto;scrollbar-width:none}.live .log{flex:1 0 104px}
+.live .keys{gap:4px}.live .keys button{flex:1 1 0;min-width:0;overflow-wrap:anywhere;line-height:1.3}
+main.ring{overflow-y:auto}.ring .who,.ring .keys{flex:none}
 .checking h2{text-align:center;margin-top:26px}
 .replay h2{margin-top:22px}.timeline h2{margin:28px 0 8px}.timeline .lead{margin-bottom:20px}
 .steps{list-style:none;padding:0;margin:0}.steps li{display:inline}.steps li::after{content:"."}
 }
 
-/* From here up the screen fills the window, with the teal panel stacked above the content */
-@media (min-width:700px){
+/* From here up the screen fills the window, with the teal panel stacked above the content. A phone on its side gets it too */
+@media (min-width:700px),(min-width:540px) and (max-height:480px){
 main.s{--pad:clamp(24px,4vw,60px);display:grid;grid-template-rows:auto 1fr auto auto;padding:0;animation:none}
 .sky,.sp{display:none}
 .side,.tail,.body{display:flex;flex-direction:column}
@@ -333,7 +338,7 @@ main.band{grid-template-rows:auto 1fr auto}
 }
 
 /* Two panels side by side, where the words and buttons fit. A phone on its side is short, so it gets them too */
-@media (min-width:900px),(min-width:700px) and (max-height:520px){
+@media (min-width:900px),(min-width:700px) and (max-height:520px),(min-width:540px) and (max-height:480px){
 /* The teal panel stays still, and only the right side scrolls. If the panel itself is too tall for the window, the page scrolls. */
 main.split{grid-template-columns:2fr 3fr;grid-template-rows:minmax(min-content,1fr) auto auto;overflow:hidden auto}
 .split .side{overflow-x:clip}.split .side>*{flex-shrink:0}
@@ -368,13 +373,49 @@ html.large .split:not(.live) .side{padding-block:22px 12px;gap:11px}html.large .
 html.large .split.result .pt li{padding:7px 0 5px;font-size:16.5px}html.large .split.result .dial{width:100px;height:100px}
 }
 @media (min-width:900px) and (max-height:640px){html.large .live .voice{min-height:0}html.large .live .side{padding-block:18px 6px;gap:8px}html.large .live .top h2{font-size:24px!important}}
-@media (min-width:900px) and (max-width:1100px){html.large .result .tell{grid-template-columns:minmax(0,1fr)}html.large .result .tell b~.say1{grid-area:auto;margin-top:12px;justify-self:start}}
+@media (min-width:900px) and (max-width:1100px){:is(html.large .result,.result:not(:lang(en)):not(:lang(hi)):not(:lang(mr))) .tell{grid-template-columns:minmax(0,1fr)}:is(html.large .result,.result:not(:lang(en)):not(:lang(hi)):not(:lang(mr))) .tell b~.say1{grid-area:auto;margin-top:12px;justify-self:start}}
 /* Stacked, the words and choices matter more than the voice line */
 @media (min-width:700px) and (max-width:899px) and (min-height:521px){
 :is(.profile,.menu,.copy) .voice.wide{display:none}.replay .wave{height:160px}.replay .seg i{height:calc(var(--h)*1.25px)}.profile .row>svg{width:72px;height:72px;padding:18px}.side,.tail{padding-block:22px}.tail{padding-block:18px}.message .side{padding-bottom:0}
 }
-@media (min-width:700px) and (max-height:520px){
-.split .side{padding-block:16px 8px;gap:8px}.split .tail{padding-bottom:12px}.split .body,.live .body{padding-block:16px}.live .keys{--z:48px}.live .keys button{gap:4px;font-size:15px}.live .top h2{font-size:24px!important}.live .turn{font-size:18px}
+/* A phone on its side: little height, so everything is smaller and the teal panel is narrow */
+@media (min-width:700px) and (max-height:520px),(min-width:540px) and (max-height:480px){
+main.s{--pad:clamp(16px,2.6vw,28px)}
+main.split,main.menu{grid-template-columns:minmax(214px,2fr) 3fr}
+main.s .head{min-height:0}main.s .head :is(.bk,.pick){font-size:16px;gap:4px;padding-inline:0;margin-inline:0}main.s .head .pr{min-height:24px;margin-inline:8px;font-size:14px}main.s:not(.split) .head .pr{min-height:44px}
+main.split:not(.live) .side{padding-block:8px;gap:8px}main.split .tail{padding-bottom:12px;gap:4px}.split .head{margin-bottom:0}
+main.s.split .side>h2{font-size:24px!important;line-height:1.2}main.split .side>:is(.lead,.intro){font-size:15.5px;line-height:1.35}main.split .tail :is(.warn,.link){font-size:14.5px;line-height:1.35}
+.split:not(.live) .side>.voice.wide{display:none}.split .body{padding:14px clamp(16px,2.6vw,28px);gap:12px}.split:not(.live) .body{justify-content:flex-start}
+.profile .body{gap:10px}.profile .row{flex:0 0 auto;gap:16px;padding:12px 18px;border-radius:18px}.profile .row>svg{width:50px;height:50px;padding:12px}.profile .row b{font-size:21px}.profile .row small{font-size:16px}
+.menu .body{gap:10px}.menu .row.type{min-height:0;gap:8px 0;padding:14px;border-radius:16px}.menu .row.type>svg,.menu .row.story>svg{width:28px;height:28px}.menu .row.type b,.menu .row.story b{font-size:20px}.menu .row.type small,.menu .row.story small{font-size:15px}.menu .row.story{grid-template-columns:auto 1fr;padding:14px}.menu .row.story>.chips{display:none}.menu .ckh~.row,.menu .ckh~.row.hard{grid-column:1/-1;padding:10px 0}
+.split .body .go{min-width:0;min-height:48px;padding:8px 22px 5px;font-size:17px}.split .body :is(.go,.say1){max-width:100%}
+/* Ringing: who is calling on the left, the two buttons on the right */
+.centred .body{gap:12px;padding-block:4px 14px;justify-content:center}.centred .body>h2{font-size:26px!important}.centred .lead{font-size:16px}.centred .voice{height:64px}.centred .acts{gap:10px;margin-top:4px}
+.centred :is(.go,.usemic),.centred .acts .link{min-height:48px;padding:8px 22px 5px;font-size:17px}.centred .steps{margin-top:0;gap:8px}.micoff{width:56px;height:56px}.micoff svg.i{width:28px;height:28px}
+.ring .body{display:grid;grid-template-columns:1fr 1fr;align-content:center;align-items:center}.ring .face{width:68px;height:68px;margin-bottom:22px;outline-offset:10px}.ring .who h2{font-size:26px}.ring .who p{font-size:16px;margin-top:2px}.ring .who p+p{margin-top:4px;font-size:17px}
+.ring .keys{--z:72px;gap:20px;margin:0;font-size:17px}.ring .keys button{min-width:0;gap:8px}.ring .keys svg{width:30px;height:30px}
+.checking .voice{height:80px}.checking .an{gap:8px;margin:0;font-size:16px}.checking .an li{padding:10px 16px 8px;border-radius:14px}
+/* The call */
+main.live .side{padding-block:8px 2px;gap:4px}main.live .tail{padding:4px 10px 8px}.live .voice{flex:1 1 24px;min-height:16px}.live .top{gap:10px}main.live .top h2{font-size:21px!important}.live .top small{font-size:14.5px}.live .top time{font-size:19px}.live .turn{font-size:16px}
+.live .keys{--z:44px;justify-content:space-between;gap:4px;font-size:13.5px}.live .keys button{flex:1 1 0;min-width:0;gap:3px;overflow-wrap:anywhere;line-height:1.25}.live:not(:lang(en)):not(:lang(hi)):not(:lang(mr)) .keys{gap:6px;font-size:12px}.live .keys svg{width:22px;height:22px}
+.live .body{gap:10px;padding-block:12px}.live .card{padding:10px 16px 12px;font-size:16px;border-radius:18px}.live .card header{font-size:14.5px;margin-bottom:0}.live .card strong,.live .card .otp{font-size:34px}.live .card .otp{float:none;margin:0}.live .card br.wide{display:none!important}.live .card button{min-height:44px;font-size:16px}.live .card .two{margin-top:8px}.live .card .two b{font-size:19px}.live .card svg.qr{width:96px;height:96px}
+.live .hint button{min-height:44px;font-size:16px}.live .hint ul{font-size:17px}.live .log{flex:1 0 104px;min-height:104px;gap:8px}.live .l{max-width:88%;padding:9px 14px 7px;font-size:17.5px;border-radius:16px}.live .l small{font-size:13.5px}
+/* The result and the replay */
+.bar{position:static;gap:8px 16px;padding-block:8px}.bar .help{font-size:15px;line-height:1.35}.bar .go{min-width:0;min-height:46px;padding:6px 20px 3px;font-size:17px}
+main.split.result .tell{grid-template-columns:minmax(0,1fr)}main.split.result .tell b~.say1{grid-area:auto;justify-self:start}main.split.result .say1{min-width:0;max-width:100%;min-height:46px;margin-top:8px;font-size:17px}main.split.result .dial{width:84px;height:84px}main.split.result .pt li{padding:6px 0 4px;font-size:16px}
+.band .side{padding:6px var(--pad) 10px}.replay .side>h2{font-size:24px}.replay .body{gap:10px 24px;padding-bottom:12px}.replay .wave{height:92px}.replay .seg i{height:calc(var(--h)*.75px)}.replay .q p{font-size:22px}.replay .q small{font-size:15px}.replay .q p.cl{margin-top:8px;font-size:17px}.replay .q p.en{margin-top:8px;font-size:17px}
 }
 /* A small phone: the replay scrolls as a whole, so the line and its clues are never cut */
-@media (max-width:699px) and (max-height:780px){.wave{margin-top:0;margin-bottom:-26px}.q{flex:1 0 auto;overflow:visible;padding-bottom:12px}}
+@media (max-height:780px) and (max-width:539px),(min-height:481px) and (max-height:780px) and (max-width:699px){.wave{margin-top:0;margin-bottom:-26px}.q{flex:1 0 auto;overflow:visible;padding-bottom:12px}}
+
+/* Pulling down during a call must not reload the page, which would drop the call */
+html:has(main.call),html:has(main.call) body{overscroll-behavior-y:none}.log{overscroll-behavior:contain}
+/* The heading of a new screen takes the focus, so a screen reader starts there. It is not a control, so it needs no ring */
+h2[tabindex="-1"]:focus{outline:none}
+.do li,.do li>*{overflow-wrap:anywhere}
+.addr{font-weight:600;user-select:all;-webkit-user-select:all;overflow-wrap:anywhere}
+/* Windows high contrast and similar modes drop backgrounds and shadows, so draw the edges */
+@media (forced-colors:active){button,a.row,a.link,.card,.goal i,.row.hard i,.seg i{border:1px solid ButtonText}.goal i.on,.row.hard[aria-checked=true] i,.row.hard i::after{background:Highlight;forced-color-adjust:none}.dial circle+circle{stroke:Highlight}}
+@media (max-width:539px) and (max-height:560px){.ring .who{margin-top:14px}.ring .face{width:84px;height:84px;margin-bottom:16px}.ring .keys.ringing{margin-bottom:8px}}
+/* Tamil's word for Back is long, so the narrowest phones show its arrow only */
+@media (max-width:339px){.s:lang(ta) .head .bk{min-width:44px;font-size:0!important}}

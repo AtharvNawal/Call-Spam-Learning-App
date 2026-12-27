@@ -95,6 +95,7 @@ export function Screen({ lang, layout, name = "", call, hidden, onBack, side, no
       )}
       <div className="side">
         <div className="head">
+          <h1 className="hid" lang="en">Scam Call Practice</h1>
           {onBack && <button className="bk" onClick={onBack}><span className="flip"><Icon name="back" /></span>{tr(lang, "goBack")}</button>}
           {openLanguages && (
             <button className="pick" aria-haspopup="dialog" onClick={openLanguages}>
@@ -116,8 +117,8 @@ export function Screen({ lang, layout, name = "", call, hidden, onBack, side, no
   );
 }
 
-/** The window has room for the teal panels. Matches the 700px rules in globals.css. */
-export const wide = () => typeof matchMedia === "function" && matchMedia("(min-width:700px)").matches;
+/** The window has room for the teal panels. Matches the same rule in globals.css. */
+export const wide = () => typeof matchMedia === "function" && matchMedia("(min-width:700px),(min-width:540px) and (max-height:480px)").matches;
 
 /** The voice line beside the words on a wide window. A phone does not show it. */
 export function WideLine({ warm }: { warm?: boolean }) {

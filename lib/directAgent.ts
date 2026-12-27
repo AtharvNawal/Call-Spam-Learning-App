@@ -50,7 +50,8 @@ export class DirectAgent {
 
   async start() {
     this.context = new AudioContext();
-    void this.context.resume();
+    this.wake();
+    document.addEventListener("visibilitychange", this.wake);
     const stream = await navigator.mediaDevices.getUserMedia({
       audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
     });
@@ -65,12 +66,18 @@ export class DirectAgent {
     void this.turn("open");
   }
 
+  /** An iPhone pauses the sound when the user leaves the page or a real call comes in. Start it again on return. */
+  private wake = () => {
+    if (!this.stopped && document.visibilityState === "visible") void this.context?.resume().catch(() => {});
+  };
+
   async waitForConnect() {
     return true;
   }
 
   async stop() {
     this.stopped = true;
+    document.removeEventListener("visibilitychange", this.wake);
     this.dropEarly();
     this.stream?.getTracks().forEach((t) => t.stop());
     await this.context?.close().catch(() => {});
