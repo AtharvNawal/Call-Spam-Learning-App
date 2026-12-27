@@ -18,6 +18,7 @@ const extra = {
   off: { en: "The demo is switched off.", hi: "डेमो अभी बंद है।", mr: "डेमो सध्या बंद आहे." },
   setup: { en: "Calls are not set up on this server yet.", hi: "इस सर्वर पर कॉल अभी चालू नहीं हैं।", mr: "या सर्व्हरवर कॉल अजून सुरू नाहीत." },
   limit: { en: "You have used today's practice calls.", hi: "आज की अभ्यास कॉल पूरी हो गईं।", mr: "आजचे सराव कॉल संपले." },
+  limitHow: { en: "You can practise again tomorrow.", hi: "आप कल फिर अभ्यास कर सकते हैं।", mr: "तुम्ही उद्या पुन्हा सराव करू शकता." },
   connecting: { en: "Connecting…", hi: "जोड़ रहे हैं…", mr: "जोडत आहोत…" },
   kyc: { en: "Reminder: update your KYC at your branch.", hi: "याद रखें: अपनी शाखा में KYC अपडेट करें।", mr: "आठवण: तुमच्या शाखेत KYC अपडेट करा." },
   close: { en: "Close", hi: "बंद करें", mr: "बंद करा" },
