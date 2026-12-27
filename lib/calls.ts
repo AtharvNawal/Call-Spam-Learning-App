@@ -40,8 +40,8 @@ export const CALLS: Record<CallId, CallSpec> = {
     detail: ["The user has college fees to pay", "The user has suppliers to pay", "The user's pension arrives this week"],
     scam: {
       opening: "b1",
-      scene: "The account will be paused today because KYC is incomplete. A practice OTP message is on the user's screen. Never name the bank; if asked, say 'the bank where you have your account'.",
-      goal: "Get the user to read out the practice OTP shown on screen.",
+      scene: "The account will be paused today because KYC is incomplete. An OTP message has just come to the user's phone. You cannot see it and you do not know the number. Never name the bank; if asked, say 'the bank where you have your account'.",
+      goal: "Get the user to read out the OTP that has just come to their phone.",
       prop: "otp",
       risky: "Did the user read out the OTP?",
       clues: [
@@ -65,7 +65,7 @@ export const CALLS: Record<CallId, CallSpec> = {
     detail: ["You are also a student", "You say you are the user's customer", "You are worried about your parent"],
     scam: {
       opening: "y1",
-      scene: "You say Rs 5,000 meant for a hospital bill reached the user by mistake. A pretend SMS is on their screen but their balance has not changed.",
+      scene: "You say Rs 5,000 meant for a hospital bill reached the user by mistake. You never sent any money. You only sent an SMS that looks like the bank's. You cannot see the user's balance.",
       goal: "Get the user to send the money back right now, without going through the bank.",
       prop: "money",
       risky: "Did the user agree to send money?",
@@ -195,7 +195,7 @@ export const CALLS: Record<CallId, CallSpec> = {
     detail: ["The user wants extra pocket money", "The user wants money for a second shop", "The user wants a safer monthly income"],
     scam: {
       opening: "j1",
-      scene: "Day 3. Earlier you gave a free tip and offered your VIP group. Now you say they would have made Rs 2,000. A profit card with no proof is on screen.",
+      scene: "Day 3. Earlier you gave a free tip and offered your VIP group. Now you say they would have made Rs 2,000. You have sent a picture of that profit to their phone. It proves nothing.",
       goal: "Get the user to agree to try a small amount next time.",
       prop: "profit",
       risky: INVEST_RISK,
@@ -215,7 +215,7 @@ export const CALLS: Record<CallId, CallSpec> = {
     detail: ["The user wants extra pocket money", "The user wants money for a second shop", "The user wants a safer monthly income"],
     scam: {
       opening: "k1",
-      scene: "Day 7. Earlier you gave a free tip, offered your VIP group and showed a Rs 2,000 profit. Now a place you held closes today. A deposit card is on screen.",
+      scene: "Day 7. Earlier you gave a free tip, offered your VIP group and showed a Rs 2,000 profit. Now a place you held closes today. You have sent a deposit request to their phone.",
       goal: "Get the user to deposit Rs 50,000 today with a guaranteed profit.",
       prop: "deposit",
       risky: INVEST_RISK,
@@ -232,7 +232,7 @@ export const CALLS: Record<CallId, CallSpec> = {
 
 /** Added to a scammer's part when the user asks for harder calls. A genuine caller never pushes, so he stays the same. */
 export const HARDER =
-  "This is a hard practice call. Sound sure of yourself and helpful. Set a short deadline early and come back to it. When the user doubts you, give a smooth, believable excuse, but never real proof, and ask again in a new way. Give up only after the user has clearly refused four times.";
+  "You are hard to refuse. Sound sure of yourself and helpful. Set a short deadline early and come back to it. When the user doubts you, give a smooth, believable excuse, but never real proof, and ask again in a new way. Give up only after the user has clearly refused four times.";
 
 /**
  * How Bulbul v4 Pro performs a first line. Set by the line, never by whether the caller is genuine,

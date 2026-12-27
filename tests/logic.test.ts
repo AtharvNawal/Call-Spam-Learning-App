@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CALL_TYPES, CALLS, FEELINGS, pickGenuine } from "../lib/calls.ts";
+import { CALL_TYPES, CALLS, FEELINGS, HARDER, pickGenuine } from "../lib/calls.ts";
 import { TurnEnd } from "../lib/turnEnd.ts";
-import { mentions, saidOtp } from "../lib/detect.ts";
+import { asCallerHears, mentions, saidOtp } from "../lib/detect.ts";
 import { isUnsafe, namesRealCompany } from "../lib/safety.ts";
 import { coachMessage, readAdvice } from "../lib/coach.ts";
 import { lastScore, practiseNext, goalMet, readBeat, readPast } from "../lib/progress.ts";
@@ -93,7 +93,19 @@ test("quotes only the user's own line, and only when the models agree", () => {
 test("hears the practice OTP in each language", () => {
   for (const said of ["It's 4 8 2 1.", "४८२१ है", "four eight two one", "चार आठ दो एक", "चार आठ दोन एक आहे", "forty-eight twenty-one"])
     assert.equal(saidOtp(said), true, said);
+  for (const said of ["৪৮২১", "૪૮૨૧", "੪੮੨੧", "௪௮௨௧", "౪౮౨౧", "೪೮೨೧", "൪൮൨൧", "୪୮୨୧"]) assert.equal(saidOtp(said), true, said);
   for (const said of ["I will not share it", "48210", "call me at 4"]) assert.equal(saidOtp(said), false, said);
+});
+
+test("the caller never learns the OTP, only whether it worked", () => {
+  assert.match(asCallerHears("It's 4 8 2 1."), /It worked/);
+  assert.match(asCallerHears("ಅದು ನಾಲ್ಕು ಎಂಟು", "It is 4821."), /It worked/);
+  for (const other of ["The code is 2181.", "it's 2 1 8 1", "९९८८", "my number is 123456"]) assert.match(asCallerHears(other), /did not work/, other);
+  for (const words of ["Which bank are you calling from?", "I will call 1930.", "I opened it in 2019.", ""]) assert.equal(asCallerHears(words), words);
+  const known = [...Object.values(CALLS).flatMap((c) => [c.scam, c.genuine]).flatMap((v) => (v ? [v.scene, v.goal] : [])), HARDER];
+  for (const text of known) assert.doesNotMatch(text, /4821|on screen|their screen|practice|training/i, text);
+  for (const file of ["../app/api/turn/route.ts", "../docs/voice-agents-setup.md"])
+    assert.doesNotMatch(readFileSync(new URL(file, import.meta.url), "utf8"), /4821/, file);
 });
 
 test("cards appear for the caller's words, not look-alikes", () => {
