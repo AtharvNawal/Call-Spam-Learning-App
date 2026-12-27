@@ -1,16 +1,18 @@
 # Scam Call Practice
 
+[![Tests](https://github.com/AtharvNawal/Call-Spam-Learning-App/actions/workflows/test.yml/badge.svg)](https://github.com/AtharvNawal/Call-Spam-Learning-App/actions/workflows/test.yml)
+
 Practise a suspicious call safely, before a real scammer rings. An AI plays an invented caller, you talk back, and the app shows what you did well, which clues you missed and what to say next time.
 
 **Try it:** https://scamcall.saykart.in. The practice app is at [/app](https://scamcall.saykart.in/app).
 
-**Watch:** the app demo below (under 3 minutes, turn the sound on; also in [full quality](https://drive.google.com/file/d/1_K5X3Q4lIm1PzZQTnw2xFTBxh51ieWsn/view?usp=sharing)), and the [intro video](https://drive.google.com/file/d/1YliK7EjaklUHCDY9J_VIaEqJa117ypKK/view?usp=sharing).
+**Watch:** the app demo below (under 3 minutes, turn the sound on; also [on our site](https://scamcall.saykart.in/demo.mp4)), and the [intro video](https://drive.google.com/file/d/1YliK7EjaklUHCDY9J_VIaEqJa117ypKK/view?usp=sharing).
 
 https://github.com/user-attachments/assets/ad424c17-41c6-4f68-8ef1-96589f9ce906
 
 ![Four phone screens: the list of calls with the call to practise next, a live bank call showing a pretend OTP, a result of 10 out of 10 with the warning signs, and the coach's advice](docs/app-screens.png)
 
-*From left: pick a call, talk to the caller, see your score, ask the coach. The call shown is a sample.*
+*From left: pick a call, talk to the caller, see your score, ask the coach. The conversation is from a real call with a computer voice as the user. The scores in the list are examples.*
 
 Built for the Sarvam Year-End Hackathon 2026. Track: Learn a New Skill.
 
@@ -20,7 +22,8 @@ Built for the Sarvam Year-End Hackathon 2026. Track: Learn a New Skill.
 2. Ask "Which bank are you calling from?" Then refuse to share the OTP, or give in and see what happens. It is a pretend OTP.
 3. Hang up and read your score, your best moment and the warning signs.
 4. Tap **Challenge your family** to send the same kind of call with your score to beat.
-5. Go back to the list. Tap **Ask your coach**, then try **Family** with **Harder calls** on.
+5. Go back to the list. Turn on **Live voice agent**, call again, and cut the caller off while he is talking. Sarvam records these calls.
+6. Tap **Ask your coach**, then try **Family** with **Harder calls** on.
 
 No microphone? [Try the sample calls](https://scamcall.saykart.in/demo.html), which have a fixed script and need no key.
 
@@ -79,7 +82,7 @@ Code checks each caller sentence before it is spoken, and code works out the poi
 | Document AI | Reads the words in your picture of a message | [message](app/api/message/route.ts) |
 | Content Studio (voice cloning) | Copies your own voice once, to show that a voice proves nothing | [copy-voice](app/api/copy-voice/route.ts) |
 | Cowork (Managed Agents) | The coach. It is a Sarvam agent with our own instructions, which the app calls through the Managed Agents API. Sarvam's API lists it as a `cowork_agent`. | [coach](app/api/coach/route.ts), [coach.md](agents/coach.md) |
-| Voice Agents | **Live voice agent**, a switch that starts off: you can interrupt the caller. Two agents, a man and a woman, in English and the 10 Indian languages. Five short calls from the live app worked, in English, Hindi, Marathi and Tamil, with a computer voice as the user. | [useVoiceCall.ts](lib/useVoiceCall.ts), [setup](docs/voice-agents-setup.md) |
+| Voice Agents | **Live voice agent**, a switch that starts off: you can interrupt the caller. Two agents, a man and a woman, in English and the 10 Indian languages. Short calls from the live app worked in English, Hindi, Marathi and Tamil, with a computer voice as the user. In the latest two the user spoke while the caller was talking, and he stopped to listen and then answered. | [useVoiceCall.ts](lib/useVoiceCall.ts), [setup](docs/voice-agents-setup.md) |
 
 All of them were tested in the app's own calls to Sarvam.
 
@@ -104,7 +107,7 @@ They asked for more pressure, more kinds of caller and simple warning signs. We 
 
 ## Known limits
 
-- The caller usually starts about 3 seconds after you stop speaking.
+- The caller usually starts about 3 seconds after you stop speaking. With Live voice agent on it took about 1.5 seconds in our last two calls.
 - Most tests used synthetic voices. One full call was tested on an Android phone, and an iPhone has not been tested.
 - The wording in every language except English needs a check by native speakers.
 
@@ -120,6 +123,6 @@ cp .env.example .env.local   # then fill it in
 npm run dev
 ```
 
-To start, fill in `SARVAM_API_KEY` and set `DEMO_PUBLIC=true`. `npm test` runs the 34 automatic tests. Keys, links into the app and hosting are in [setup.md](docs/setup.md).
+To start, fill in `SARVAM_API_KEY` and set `DEMO_PUBLIC=true`. `npm test` runs the 35 automatic tests, and GitHub runs them on every change. Keys, links into the app and hosting are in [setup.md](docs/setup.md).
 
 If you have lost money to a scam in India, call 1930 or visit https://cybercrime.gov.in.
