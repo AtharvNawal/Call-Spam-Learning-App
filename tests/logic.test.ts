@@ -104,8 +104,12 @@ test("the caller never learns the OTP, only whether it worked", () => {
   for (const words of ["Which bank are you calling from?", "I will call 1930.", "I opened it in 2019.", ""]) assert.equal(asCallerHears(words), words);
   const known = [...Object.values(CALLS).flatMap((c) => [c.scam, c.genuine]).flatMap((v) => (v ? [v.scene, v.goal] : [])), HARDER];
   for (const text of known) assert.doesNotMatch(text, /4821|on screen|their screen|practice|training/i, text);
-  for (const file of ["../app/api/turn/route.ts", "../docs/voice-agents-setup.md"])
-    assert.doesNotMatch(readFileSync(new URL(file, import.meta.url), "utf8"), /4821/, file);
+  const read = (file: string) => readFileSync(new URL(file, import.meta.url), "utf8");
+  assert.doesNotMatch(read("../app/api/turn/route.ts"), /4821/);
+  // The guide gives the number to the agent's checking tool, never to the agent itself
+  const [, instructions] = read("../docs/voice-agents-setup.md").split("```");
+  assert.match(instructions, /call @check_code/);
+  assert.doesNotMatch(instructions, /4821/);
 });
 
 test("cards appear for the caller's words, not look-alikes", () => {

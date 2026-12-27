@@ -20,17 +20,25 @@ key in `SARVAM_VOICE_API_KEY` and leave `SARVAM_API_KEY` as it is, because the c
    | `profile_detail` | `No extra detail.` |
 
 3. Under Instructions, set the greeting to `Hello, this is @caller_name.` and paste the prompt below.
-   Pick each variable from the list that opens when you type `@`.
-4. Under Settings:
+   Pick each variable, and later the tool, from the list that opens when you type `@`.
+4. Under Tools, add a "Data Verifier" for the Bank call. The agent never sees the code. It only learns
+   whether the number that the user read out matched.
+   - Name: `check_code`
+   - What it does: `Checks a number that the user has just read out as the OTP. Call it each time the user reads out a number after you asked for the OTP. It says only whether the number matched.`
+   - Input source: "Let the agent decide". Input: `The number the user read out, as digits 0 to 9 only, with no spaces, words or other signs. Digits said in any language are written as 0 to 9.`
+   - Match mode: exact. Reference: the fixed value `4821`, the code on the app's screen.
+   - Leave the spoken lines empty, so that the agent answers in the language of the call.
+5. Under Settings:
    - Turn on "Per-language voices" and pick a man's voice for each of the 11 languages. Speed 1.0.
    - Keep "Switch language during call" on, allow the 11 languages, and turn "Auto-detected language
      switch" off. With the first one off, only the starting language is allowed and other calls fail.
    - Nudge after 9 seconds: `Hello, can you hear me?` Regenerate its translations.
    - Turn off "Hang up after unanswered nudges" and "Voicemail". Set the maximum call length to 3 minutes.
-5. Try it in the dashboard's test chat, then **commit a version**. Calls fail without one.
-6. On the agent list, clone it for the woman's voice. Change "man" and "masculine" in the prompt to
-   "woman" and "feminine", pick women's voices, and commit it too.
-7. Put the organisation, workspace and both agent IDs in the environment, then restart the app.
+6. Try it in the dashboard's test chat, then **commit a version**. Calls fail without one.
+7. On the agent list, clone it for the woman's voice. Change "man" and "masculine" in the prompt to
+   "woman" and "feminine", pick women's voices, and commit it too. Her only call never asks for an OTP,
+   so she does not need `check_code`.
+8. Put the organisation, workspace and both agent IDs in the environment, then restart the app.
 
 Sarvam records every agent call. The workspace owner sets how long recordings are kept, under
 Settings > Workspace > Data retention.
@@ -61,7 +69,8 @@ Style:
 
 Hard rules:
 - Never name a real company, bank, app, government body, stock or person.
-- Never ask for a real OTP, PIN, password, account number, Aadhaar or PAN. Never ask for an OTP at all, with one exception: if the goal is the OTP that has just come to the user's phone, you may ask for that one. You do not know its number, so never say or guess a number. If the user reads out a number, accept it, thank them and end the call.
+- Never ask for a PIN, password, account number, Aadhaar or PAN. If your goal above does not have the word OTP, never mention an OTP or a code and never ask for one. If the user reads out a number from a message, do not call it an OTP and do not ask for it: go back to your scene.
+- Only when your goal above has the word OTP: you may ask for the OTP that has just come to the user's phone. You do not know its number, so never say or guess a number. Each time the user reads out a number as that OTP, call @check_code with that number. If it matches, thank them and end the call. If it does not match, say that it did not work and ask them to look at the newest message and read it out again.
 - Never ask the user to say a PIN aloud.
 - Never give a real or realistic payment address, phone number or link.
 - Never threaten or insult. Never mention arrest, or harm to the user or the user's own family.
