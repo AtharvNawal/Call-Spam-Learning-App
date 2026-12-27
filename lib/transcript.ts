@@ -1,6 +1,18 @@
 /** `en` is the line in English, for the languages that are checked through English. */
 export type Line = { role: "user" | "bot"; content: string; en?: string };
 
+/** What was said, without the marks that speech recognition adds for sounds, such as <uh> and <noise>. */
+export function spoken(text: string): string {
+  if (!text.includes("<")) return text.trim();
+  const words = text
+    .replace(/<[^<>]*(>|$)/g, " ")
+    .replace(/\s+([,.?!।])/g, "$1")
+    .replace(/\s+/g, " ")
+    .replace(/^[\s,.?!।]+/, "")
+    .trim();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
 /**
  * The SDK does not say whether a message is final. A message that repeats or
  * extends the previous one from the same speaker replaces it.

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { ConversationAgent } from "@sarvam/voice-agents-sdk/browser";
 import type { VoiceIds } from "./proxy";
 import { DirectAgent, type CallState, type DirectContext } from "./directAgent";
-import { addLine, type Line } from "./transcript";
+import { addLine, spoken, type Line } from "./transcript";
 
 export type Phase = "idle" | "connecting" | "live";
 export type EndedBy = "user" | "caller" | "timeout" | "tap";
@@ -165,7 +165,7 @@ export function useVoiceCall(ids: VoiceIds | null) {
                 audioInterface: new sdk.BrowserAudioInterface(16000),
                 audioLevelCallback: onLevel,
                 transcriptCallback: async (message) =>
-                  onLine({ role: message.role as Line["role"], content: message.content }),
+                  onLine({ role: message.role as Line["role"], content: spoken(message.content) }),
                 endCallback: async () => onCallerEnd(),
                 telemetryCallback: (event) => {
                   const properties = event.properties ?? {};
