@@ -81,8 +81,23 @@ export function LiveCall(p: Props) {
 
   // Scroll to the newest line unless the user has scrolled up
   useEffect(() => {
-    if (follow.current) log.current?.scrollTo({ top: 1e6 });
-  }, [lines, showProp, stage]);
+    if (!follow.current) return;
+    log.current?.scrollTo({ top: 1e6 });
+    log.current?.parentElement?.scrollTo({ top: 1e6 }); // on a short screen the words lie below the message
+  }, [lines, stage]);
+  // Turning the phone changes how much fits, so go back to the newest line
+  useEffect(() => {
+    const turned = () => follow.current && log.current?.scrollTo({ top: 1e6 });
+    window.addEventListener("resize", turned);
+    return () => window.removeEventListener("resize", turned);
+  }, []);
+  // A new message is read first, and so is the help
+  useEffect(() => {
+    if (showProp || showKyc) log.current?.parentElement?.scrollTo({ top: 0 });
+  }, [showProp, showKyc]);
+  useEffect(() => {
+    if (help) log.current?.previousElementSibling?.scrollIntoView({ block: "nearest" });
+  }, [help]);
 
   function risky() {
     if (fell) return;
@@ -190,6 +205,7 @@ export function LiveCall(p: Props) {
       <div
         className="log"
         ref={log}
+        tabIndex={0} // so the arrow keys can scroll it
         onScroll={(e) => {
           const el = e.currentTarget;
           follow.current = el.scrollHeight - el.scrollTop - el.clientHeight < 40;

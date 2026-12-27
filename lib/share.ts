@@ -113,10 +113,17 @@ export async function shareText(text: string, url?: string): Promise<"shared" | 
   } catch (error) {
     if (cancelled(error)) return "shared";
   }
-  return navigator.clipboard.writeText(url ? `${text} ${url}` : text).then(
-    () => "copied" as const,
-    () => "failed" as const,
-  );
+  return (await copyText(url ? `${text} ${url}` : text)) ? "copied" : "failed";
+}
+
+/** False where the browser has no clipboard or does not allow it. */
+export async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** A Google Calendar page with a practice at 7 pm every day until the end of January, for the person to save. */

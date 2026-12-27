@@ -25,9 +25,15 @@ const ta = Anek_Tamil({ subsets: ["tamil"], variable: "--font-ta", preload: fals
 const te = Anek_Telugu({ subsets: ["telugu"], variable: "--font-te", preload: false });
 const scripts = [bn, gu, pa, kn, ml, or, ta, te].map((font) => font.variable).join(" ");
 
+const title = "Scam Call Practice";
+const description = "Practise a suspicious call safely, before a real scammer rings.";
 export const metadata: Metadata = {
-  title: "Scam Call Practice",
-  description: "Practise a suspicious call safely, before a real scammer rings.",
+  title,
+  description,
+  // The picture and words a chat app shows for a shared link, such as a challenge
+  metadataBase: new URL(`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL ?? "scamcall.saykart.in"}`),
+  openGraph: { title, description, type: "website", images: ["/share.png"] },
+  twitter: { card: "summary_large_image" },
 };
 export const viewport: Viewport = { themeColor: "#0c363d" };
 
