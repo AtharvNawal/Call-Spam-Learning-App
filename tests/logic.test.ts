@@ -13,6 +13,7 @@ import { depth } from "../lib/steps.ts";
 import { readFileSync } from "node:fs";
 import { isCore, LANGS, LANGUAGES } from "../lib/languages.ts";
 import { callsLeft, countCall, DAILY_LIMIT } from "../lib/limit.ts";
+import { SOURCES } from "../lib/sources.ts";
 import { STRINGS, type Key } from "../lib/strings.ts";
 import { addLine, spoken } from "../lib/transcript.ts";
 
@@ -437,4 +438,15 @@ test("the officer call names no office and threatens nothing", () => {
   assert.doesNotMatch(JSON.stringify(scam), /arrest|jail|prison|warrant|police will/i);
   for (const name of ["I am from the CBI.", "मैं सीबीआई से हूँ।", "This is the Enforcement Directorate."]) assert.ok(namesRealCompany(name), name);
   for (const lang of ["en", "hi", "mr"] as const) for (const key of ["cs1", "csx", "acase"] as const) assert.ok(!namesRealCompany(STRINGS[key][lang]));
+});
+
+test("official advice links go to official sites, and the README lists each one", () => {
+  const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
+  const official = ["rbi.org.in", "npci.org.in", "newsonair.gov.in", "pib.gov.in", "sebi.gov.in", "gujaratcybercrime.org"];
+  for (const [type, { url }] of Object.entries(SOURCES)) {
+    assert.ok(CALL_TYPES.includes(type as never), type);
+    assert.equal(new URL(url).protocol, "https:");
+    assert.ok(official.some((site) => new URL(url).hostname.endsWith(site)), url);
+    assert.ok(readme.includes(url), `README: ${url}`);
+  }
 });

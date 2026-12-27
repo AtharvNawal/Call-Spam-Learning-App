@@ -31,6 +31,7 @@ h1,h2,p{margin:0}h1,h2{font-weight:640;line-height:1.1;letter-spacing:-.015em;te
 .row.hard{grid-template-columns:1fr auto}.row.hard i{width:54px;height:32px;border-radius:16px;background:#8aa3a6;position:relative;transition:background .2s}.row.hard i::after{content:"";position:absolute;top:4px;inset-inline-start:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:inset-inline-start .2s}
 .row.hard[aria-checked=true] i{background:var(--mid)}.row.hard[aria-checked=true] i::after{inset-inline-start:26px}
 .row.next{grid-template-columns:1fr auto;margin-top:14px;padding:16px 18px;border:0;border-radius:18px;background:var(--mid);color:#fff}@media(hover:hover){.row.next:hover{color:#fff;padding-inline-start:18px;background:#1d626c}}.row.next small{color:#d5e8e8}
+.row.next.start{background:#c44c32}.row.next.start small{color:#ffeae4}.row.next.start b{font-size:22px}@media(hover:hover){.row.next.start:hover{background:#b8472f}}a.row{text-decoration:none;color:inherit}
 .warnmic{display:flex;align-items:center;gap:14px;margin:14px 0 4px;padding:14px 18px;border-radius:18px;background:#fbe6e0}.warnmic b,.warnmic small{display:block}.warnmic small{color:#5d3c33;font-size:15px}.warnmic svg{flex:none;width:44px;height:44px;padding:10px;border-radius:50%;background:var(--red);color:#fff}
 .micplace{display:flex;flex:none}.usemic{font-family:inherit;font-weight:600;border:0;border-radius:16px;background:var(--ink);color:#fff;font-size:19px;padding:17px 26px;margin:0;width:100%}@media(hover:hover){.usemic:hover{background:var(--mid)}}
 .warnmic{flex-wrap:wrap}.warnmic>span:not(.micplace){flex:1 1 0;min-width:180px}.warnmic .usemic{width:auto;font-size:16px;padding:12px 18px;border-radius:13px}
@@ -76,6 +77,7 @@ html.large main.s{zoom:1.15;height:calc(100dvh/1.15)}
 .pt{list-style:none;padding:0;margin:14px 0 10px}.pt li{display:flex;gap:11px;padding:9px 0;border-top:1px solid var(--line);animation:up .5s var(--ease) both;animation-delay:calc(var(--k)*110ms + .3s);line-height:1.35}.pt svg{color:var(--green)}.pt .x svg{color:var(--red)}
 .adv{display:flex;gap:13px;align-items:center;text-align:left;width:100%;padding:12px 14px;border-radius:18px;background:#e7f0ef;line-height:1.35}.adv i{width:46px;height:46px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;flex:none}
 .signs{list-style:none;padding:0;margin:4px 0 6px}.signs li{display:flex;gap:10px;padding:5px 0;font-size:18px;line-height:1.35}.signs svg{color:var(--red)}.signs span{position:relative;top:.1em}
+.src{display:inline-block;text-decoration:underline;padding:8px 0;color:var(--mid);font-size:16px;font-weight:600;text-underline-offset:4px}
 .intro{font-size:21px;line-height:1.4;font-weight:560;margin-top:24px}
 .help{font-size:16px;color:var(--soft);margin:12px 0}.help b{color:var(--ink)}
 .wave{display:flex;align-items:center;gap:0;height:150px;margin:14px -24px 0;padding:0 18px;flex:none;position:relative}.wave::before{content:"";position:absolute;inset:50% 18px auto;border-top:1px solid var(--line)}
@@ -157,12 +159,21 @@ a:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
 @keyframes rise{from{transform:translateY(60px);opacity:0}}
 .warn{flex-shrink:0}
 
+.menu .row b,.menu .row small{overflow-wrap:anywhere}
 /* One set of parts for every window size. On a phone these boxes vanish and the parts stack in the screen itself */
 .side,.body,.tail,.bar,.acts,.ctl{display:contents}
 @media (max-width:699px){
 .wide{display:none!important}
 .side>.head~h2:not(.big){margin-top:26px}.menu .side>h2{margin-bottom:10px}.profile .lead{margin-bottom:14px}
 .message .warn{margin:14px 0}
+/* The kinds of call, two to a line, so the whole list fits on about one screen */
+.kinds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 6px;flex:none}
+.kinds .row{position:relative;grid-template-columns:minmax(0,1fr);gap:9px;align-content:start;padding:15px 14px 12px;border:0;border-radius:18px;background:#eef4f3}
+@media(hover:hover){.kinds .row:not(:disabled):hover{padding-inline-start:14px;background:#e0ebea;color:inherit}}
+.kinds .row>.flip{display:none}.kinds .row>span{position:static}.kinds .row>svg{color:var(--mid)}.kinds .row b{font-size:18.5px}.kinds .row small{display:block;margin-top:1px;font-size:14.5px;line-height:1.3;color:#4c6468}
+.kinds .row em{position:absolute;inset-block-start:13px;inset-inline-end:12px;margin:0;background:#fff}
+.kinds .row.story{grid-column:1/-1;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;background:var(--mid);color:#fff}.kinds .row.story>svg{color:#fff}.kinds .row.story small{color:#d5e8e8}.kinds .row.story em{position:static;margin-inline-start:10px;color:var(--ink)}
+@media(hover:hover){.kinds .row.story:not(:disabled):hover{background:#1d626c;color:#fff}}
 .day .head{order:-2}.day .days{order:-1}
 .copy .tail>*{order:1}.copy .after{order:2}
 .checking h2{text-align:center;margin-top:26px}
@@ -210,14 +221,14 @@ main.s{--pad:clamp(24px,4vw,60px);display:grid;grid-template-rows:auto 1fr auto 
 .menu .row.story{grid-column:1/-1;grid-template-columns:auto 1fr fit-content(46%);gap:20px;padding:22px 24px;border:0;border-radius:20px;background:var(--mid);color:#fff;transition:background .2s}@media(hover:hover){.menu .row.story:hover{padding-inline-start:24px;background:#1d626c;color:#fff}}
 .menu .row.story>svg{width:40px;height:40px;stroke-width:1.5}.menu .row.story small{font-size:18px;color:#d5e8e8}.menu .row.story>.flip{display:none}
 .menu .row.story>.chips{top:0;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;font-size:17px;font-weight:600}.chips i{font-style:normal;padding:9px 16px 6px;border-radius:12px;background:var(--deep)}
-.menu .warnmic,.menu .goal,.menu .row.next,.menu .row.coach,.menu .row.full,.menu .row.hard,.menu .kept{grid-column:1/-1}.menu .warnmic{margin:0;padding:18px 24px;gap:20px}.menu .warnmic b{font-size:21px}.menu .warnmic small{font-size:17px}.menu .goal{padding:0 0 10px}.menu .goal b{font-size:21px}.menu .goal small{font-size:17px}.menu .goal bdi{font-size:28px}.menu .row.next{margin:0;padding:20px 24px;border-radius:20px;background:var(--deep)}.menu .row.next b{font-size:27px}.menu .row.next small{font-size:18px}
+.menu .warnmic,.menu .goal,.menu .row.next,.menu .row.coach,.menu .row.full,.menu .row.hard,.menu .kept{grid-column:1/-1}.menu .warnmic{margin:0;padding:18px 24px;gap:20px}.menu .warnmic b{font-size:21px}.menu .warnmic small{font-size:17px}.menu .goal{padding:0 0 10px}.menu .goal b{font-size:21px}.menu .goal small{font-size:17px}.menu .goal bdi{font-size:28px}.kinds{display:contents}.menu .row.next{margin:0;padding:20px 24px;border-radius:20px;background:var(--deep)}.menu .row.next.start{background:#c44c32}.menu .row.next b{font-size:27px}.menu .row.next small{font-size:18px}
 .menu .row.hard{padding:8px 0 14px}.menu .row.hard b{font-size:21px}.menu .row.hard small{font-size:17px;color:#4c6468}.menu .kept{margin:0;font-size:17px}
-.menu .row.type.fam{grid-column:1/-1;grid-template-columns:auto 1fr auto;grid-template-rows:auto;gap:20px;min-height:0;padding:22px 24px}.menu .row.fam>svg{grid-area:auto}.menu .row.type.fam>.flip,.menu .row.type.fam>span:not(.flip){grid-area:auto;align-self:center}
 .menu .ckh{grid-column:1/-1;margin:10px 0 -6px;font-size:21px}
 .menu .ckh~.row{align-self:start;border:0;border-top:1px solid var(--line);padding:14px 0}.menu .ckh~.row>svg{width:30px;height:30px;color:var(--mid)}.menu .ckh~.row small{font-size:17px;color:#4c6468}
 
 .menu .goal .so{font-size:18px}
-.menu .ckh~.row.full{grid-column:auto}
+@media (max-width:1023px){.menu .row.story{grid-template-columns:auto 1fr}.menu .row.story>.chips{grid-column:1/-1;justify-content:flex-start}}
+@media (max-width:1199px){html.large .menu .row.story{grid-template-columns:auto 1fr}html.large .menu .row.story>.chips{grid-column:1/-1;justify-content:flex-start}}
 .menu .ckh~.row.hard{grid-column:auto;padding:8px 0}
 .stepsto .do{margin:0}.stepsto .do li{gap:22px;padding:20px 16px 17px 8px;font-size:clamp(21px,1.9vw,28px)}.stepsto .do b{width:48px;height:48px}.stepsto .body .say1{width:auto;align-self:flex-start;min-width:240px;min-height:60px;margin:0;padding:8px 26px 4px;border-radius:16px;font-size:20px}.stepsto [role=status]:empty{display:none}
 .live .hint button{font-size:18px;min-height:50px}.live .hint ul{font-size:21px}

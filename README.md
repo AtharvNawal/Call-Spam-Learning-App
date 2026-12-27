@@ -2,47 +2,56 @@
 
 [![Tests](https://github.com/AtharvNawal/Call-Spam-Learning-App/actions/workflows/test.yml/badge.svg)](https://github.com/AtharvNawal/Call-Spam-Learning-App/actions/workflows/test.yml)
 
-Practise a suspicious call safely, before a real scammer rings. An AI plays an invented caller, you talk back, and the app shows what you did well, which clues you missed and what to say next time.
+**Practise the call before a scammer makes it.** An AI caller rings you and you talk back. Then you see what you did well, which clues you missed and what to say next time.
 
-**Try it:** https://scamcall.saykart.in. The practice app is at [/app](https://scamcall.saykart.in/app).
+**[Open the app](https://scamcall.saykart.in/app)** · **[Try without a microphone](https://scamcall.saykart.in/demo.html)** · **[Watch the 3-minute demo](https://scamcall.saykart.in/demo.mp4)** · [Website](https://scamcall.saykart.in)
 
-**Watch:** the app demo below (under 3 minutes, turn the sound on; also [on our site](https://scamcall.saykart.in/demo.mp4)), and the [intro video](https://drive.google.com/file/d/1YliK7EjaklUHCDY9J_VIaEqJa117ypKK/view?usp=sharing).
+![Four phone screens: the start screen, a live bank call with a pretend OTP, a result of 10 out of 10 with the warning signs, and the coach's advice](docs/app-screens.png)
 
-https://github.com/user-attachments/assets/e67ca2eb-bfde-4282-aa33-4770b8153d86
+*From left: start a call, talk to the caller, see your score, ask the coach. The conversations here and below are from real calls, with a computer voice as the user. The coach was given example scores.*
 
-![Four phone screens: the list of calls with the call to practise next, a live bank call showing a pretend OTP, a result of 10 out of 10 with the warning signs, and the coach's advice](docs/app-screens.png)
-
-*From left: pick a call, talk to the caller, see your score, ask the coach. The conversation is from a real call with a computer voice as the user. The scores in the list are examples.*
-
-Built for the Sarvam Year-End Hackathon 2026. Track: Learn a New Skill.
+Built for the Sarvam Year-End Hackathon 2026 by team Satyam. Track: Learn a New Skill. It uses [11 Sarvam products](#sarvam-products) and works in English and 10 Indian languages.
 
 ## Try it in 2 minutes
 
-1. Open [the Bank call](https://scamcall.saykart.in/app?call=bank), pick who you are, and answer. Allow the microphone. If it is blocked, the app says so and shows how to turn it on.
-2. Ask "Which bank are you calling from?" Then refuse to share the OTP, read out a wrong one, or give in and see what happens. It is a pretend OTP, and the caller never knows the number.
-3. Hang up and read your score, your best moment and the warning signs.
-4. Tap **Challenge your family** to send the same kind of call with your score to beat.
-5. Go back to the list. Turn on **Live voice agent**, call again, and cut the caller off while he is talking. Sarvam records these calls.
-6. Tap **Ask your coach**, then try **Family** with **Harder calls** on.
+| Do this | You should see |
+|---|---|
+| Open [the app](https://scamcall.saykart.in/app), tap **Student**, then **Start your first call** | Your phone rings: "Bank KYC Team" |
+| Answer and ask, **"Which bank is this?"** | He goes on, but never gives a name |
+| When he says he has sent an OTP, read out a wrong one: **"2 1 8 1"** | He says it did not work. He is told only that it was wrong, never the real number |
+| Tap **Hang up** | A score, your best line, and "You gave a wrong code, so he got nothing" |
+| Go back to the list, turn on **Live voice agent**, tap **Bank** and cut him off while he talks | He stops and listens. Sarvam records these calls |
 
-No microphone? [Try the sample calls](https://scamcall.saykart.in/demo.html), which have a fixed script and need no key.
+No microphone, or in a quiet office? [The sample calls](https://scamcall.saykart.in/demo.html) work by tapping. They follow a fixed script.
+
+## The demo
+
+https://github.com/user-attachments/assets/e67ca2eb-bfde-4282-aa33-4770b8153d86
+
+There is also an [intro video](https://drive.google.com/file/d/1YliK7EjaklUHCDY9J_VIaEqJa117ypKK/view?usp=sharing).
+
+## What makes it different
+
+- **You talk, you do not tap answers.** The pressure of a scam is in the voice and the hurry.
+- **You can cut him off.** With the live voice agent he stops, stumbles and starts again, like a person.
+- **A wrong code gives him nothing.** The caller never knows the OTP on your screen. Code checks what you read out and tells him only right or wrong.
+- **Call again and someone else rings.** One man is chatty, the next is new and nervous, and the reason for the call changes too. You cannot learn the script.
+- **Sometimes the caller is genuine.** You learn to check, not just to refuse.
+- **One scam takes four calls.** The investment caller builds trust over 7 days, then the app shows where he got you.
+- **A harder scammer brings in a "senior".** After a few refusals another voice takes over the call.
+- **You can hear your own voice copied,** so a familiar voice stops being proof.
+
+![Four more phone screens: the caller told that a code did not work, the replay with the clues marked, warning signs found in a message, and a result in Hindi](docs/app-screens-2.png)
+
+*From left: a wrong code, the replay with its clues, a message checked for warning signs, and a result in Hindi.*
 
 ## The idea
 
 **The problem.** Indians reported losing about ₹22,495 crore to cyber fraud in 2025 ([ThePrint](https://theprint.in/india/cybercrime-saw-24-spike-in-2025-indians-lost-rs-22495-crore-mainly-in-investment-scams/2859930)). Many people know the warnings, but still give in to a friendly caller who is in a hurry.
 
-**The skill.** People practise fire drills before a fire. This is a drill for scam calls: you talk, make mistakes where nothing can be lost, and try again with a harder caller. Track: Learn a New Skill.
+**The skill.** People practise fire drills before a fire. This is a drill for scam calls: you talk, make mistakes where nothing can be lost, and try again with a harder caller.
 
 **The New Year resolution.** "This year, no scammer gets me or my parents." The goal is to score 7 or more on every kind of call. A call takes under 2 minutes, so a call or two a day can finish it in January. The app counts your days in a row and can put a daily reminder in your calendar.
-
-**What is different here:**
-
-- **You talk, you do not tap answers.** The pressure of a scam is in the voice and the hurry.
-- **Sometimes the caller is genuine.** You learn to check, not just to refuse.
-- **Call again and someone else rings.** One man is chatty, the next is new and nervous, and the reason for the call changes too. You cannot learn the script.
-- **A harder scammer brings in a "senior".** After a few refusals another voice takes over the call.
-- **One scam takes four calls.** The investment caller builds trust over 7 days, then the app shows where he got you.
-- **You can hear your own voice copied,** so a familiar voice stops being proof.
 
 ## What you can do
 
@@ -90,6 +99,22 @@ Code checks each caller sentence before it is spoken, and code works out the poi
 | Voice Agents | **Live voice agent**, a switch that starts off: you can interrupt the caller. Two agents, a man and a woman, in English and the 10 Indian languages. In the Bank call a Sarvam tool, the Data Verifier, tells the agent only whether the code you read out was right. Short calls from the live app worked in English, Hindi, Marathi and Tamil, with a computer voice as the user. In two of them the user spoke while the caller was talking, and he stopped to listen and then answered. If the agent does not connect, the app makes the usual call and says so. | [useVoiceCall.ts](lib/useVoiceCall.ts), [setup](docs/voice-agents-setup.md) |
 
 All of them were tested in the app's own calls to Sarvam.
+
+## Where the warning signs come from
+
+The app shows this link under the warning signs after a scam call. We checked these on 27 December 2026.
+
+| Call | What the page says | Source |
+|---|---|---|
+| Bank | Never share an OTP or PIN, even with bank staff | [RBI](https://www.rbi.org.in/scripts/FS_PressRelease.aspx?prid=53185) |
+| Refund | A QR code is scanned to pay, not to receive money | [NPCI](https://npci.org.in/what-we-do/upi/upi-safety-shield) |
+| Delivery | The "update your address" parcel message is fake | [PIB Fact Check](https://www.newsonair.gov.in/govt-debunks-sms-from-india-post-asking-people-to-update-their-address) |
+| Job offer, Prize | A real employer does not ask for money, and a prize that needs a fee is a trap | [RBI booklet](https://www.rbi.org.in/Scripts/FS_PressRelease.aspx?prid=53372), sections 12 and 13 |
+| Officer | Callers pose as officials and ask for money to close a "case" | [PIB, Home Ministry](https://pib.gov.in/PressReleasePage.aspx?PRID=2020570) |
+| Family | Hang up and ring your relative on the number you already have | [Gujarat Police](https://gujaratcybercrime.org/Fake_Identity_Fraud_Awareness.pdf) |
+| Investment | Doubt guaranteed returns, sellers not registered with SEBI, and "act now" | [SEBI](https://investor.sebi.gov.in/spot-any-scam.html) |
+
+We found no official page for the Payment and Electricity calls, so the app shows no link there.
 
 ## What testers said
 
