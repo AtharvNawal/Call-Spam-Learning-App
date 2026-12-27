@@ -2,11 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
-import { CALL_TYPES, CALLS, DAY_NUMBER, DAYS, HARDER, isCallId, isTake, part, pickGenuine, pickTake, type CallId, type CallType, type Profile } from "@/lib/calls";
-import { goalMet, lastScore, loadPast, practiseNext, readBeat, savePast, type Past } from "@/lib/progress";
+import { CALL_TYPES, CALLS, DAY_NUMBER, DAYS, HARDER, isCallId, isTake, part, pickGenuine, pickTake, surprise, AFTER_SCAM, LESSON, type CallId, type CallType, type Profile } from "@/lib/calls";
+import { firstAndLast, goalMet, lastScore, loadDays, loadPast, noteDay, practiseNext, streak, readBeat, savePast, type Past } from "@/lib/progress";
 import { callsLeft, countCall } from "@/lib/limit";
 import type { VoiceIds } from "@/lib/proxy";
 import type { Line } from "@/lib/transcript";
+import { drawGoal, saveReminder, shareCard } from "@/lib/share";
 import { sounds } from "@/lib/sound";
 import { depth } from "@/lib/steps";
 import { isCore, LANGUAGES } from "@/lib/languages";
@@ -21,6 +22,7 @@ import { CHECK_TEXT, Result, type Analysis, type Finished } from "./Result";
 import { Timeline } from "./Timeline";
 import { CheckMessage, CopyVoice } from "./Tools";
 import { Coach } from "./Coach";
+import { Steps } from "./Steps";
 import { Icon, Screen, VoiceLine, WideLine } from "./ui";
 
 const MAX_SECONDS = process.env.NODE_ENV === "production" ? 110 : 55; // billed by the whole minute
@@ -33,6 +35,8 @@ type View =
   | { name: "message" }
   | { name: "voice" }
   | { name: "coach" }
+  | { name: "lesson" }
+  | { name: "after" }
   | { name: "day"; step: number }
   | { name: "ring" }
   | { name: "declined" }
@@ -80,6 +84,8 @@ export function App() {
   const [agent, setAgent] = useState(false); // a Sarvam Voice Agent runs the call
   const [usual, setUsual] = useState(false); // the agent did not connect, so this is the usual call
   const [past, setPast] = useState<Past[]>([]);
+  const [days, setDays] = useState<string[]>([]); // dates of practice, for days in a row
+  const [large, setLarge] = useState(false);
   const singles = useRef(0);
   const lastTake = useRef<number | null>(null); // who called last, and with which story
   const taps = useRef<Taps>({ risky: false, checked: false });
@@ -97,6 +103,24 @@ export function App() {
   useEffect(() => {
     document.documentElement.lang = lang;
   }, [lang]);
+
+  // Larger text, remembered in this browser
+  useEffect(() => {
+    void Promise.resolve().then(() => {
+      try {
+        setLarge(localStorage.getItem("large") === "1");
+      } catch {}
+    });
+  }, []);
+  useEffect(() => {
+    document.documentElement.classList.toggle("large", large);
+  }, [large]);
+  function pickSize() {
+    setLarge(!large);
+    try {
+      localStorage.setItem("large", large ? "0" : "1");
+    } catch {}
+  }
 
   /** Shows the app in a language once its words have loaded. */
   async function speakIn(value: Lang) {
@@ -124,6 +148,7 @@ export function App() {
       setCode(value);
       setIds(data.ids);
       setPast(loadPast());
+      setDays(loadDays());
       const cut = interruptedCall();
       if (!cut) return setView({ name: "profile" });
       // The page was reloaded during a call
@@ -212,6 +237,8 @@ export function App() {
       case "message":
       case "voice":
       case "coach":
+      case "lesson":
+      case "after":
         return setView({ name: "menu" });
       case "day": {
         const earlier = story.find((c) => c.callId === DAYS[view.step - 1]);
@@ -314,6 +341,7 @@ export function App() {
     }
     else singles.current += 1;
     const { status } = analysis;
+    if (status === "scored" || status === "genuine") setDays(noteDay());
     if (status === "scored" && analysis.score !== null) {
       const score = analysis.score;
       setFirst((old) => old ?? { score, call });
@@ -343,6 +371,7 @@ export function App() {
       language,
       accessCode: code,
       agent: withAgent,
+      office: !spec.personal,
       direct: { callId, genuine, lang, profile, hard, take },
       seconds: MAX_SECONDS,
       openingLine: t(opening),
@@ -452,6 +481,16 @@ export function App() {
       case "menu": {
         const suggestion = practiseNext(past);
         const met = goalMet(past);
+        const change = firstAndLast(past);
+        const inRow = streak(days);
+        const usual = CALL_TYPES.filter((type) => type !== "fam" && type !== "inv");
+        const lesson = (
+          <button className="row full" onClick={() => setView({ name: "lesson" })}>
+            <Icon name="school" />
+            <span><b>{t("leT")}</b><small>{t("leS")}</small></span>
+            <span className="flip"><Icon name="chev" /></span>
+          </button>
+        );
         const up = suggestion === "hard" && hard ? null : suggestion; // already on
         return (
           <Screen
@@ -490,8 +529,23 @@ export function App() {
             <div className="goal">
               <p><b>{t("goalT")}</b><small>{t(met.length === CALL_TYPES.length ? "goalD" : "goalS")}</small></p>
               <bdi dir="ltr">{met.length}/{CALL_TYPES.length}</bdi>
+              {(change || inRow > 1) && (
+                <small className="so">
+                  {change && <>{t("first")} <bdi dir="ltr">{change[0]}/10</bdi> · {t("lastS")}: <bdi dir="ltr">{change[1]}/10</bdi></>}
+                  {change && inRow > 1 && <br />}
+                  {inRow > 1 && <>{t("stk")} {inRow}</>}
+                </small>
+              )}
               <span aria-hidden>{CALL_TYPES.map((type, i) => <i key={type} className={i < met.length ? "on" : ""} />)}</span>
             </div>
+            {met.length === CALL_TYPES.length && (
+              <button className="row full" onClick={() => void drawGoal(lang).then((file) => file && shareCard(file))}>
+                <Icon name="share" />
+                <span><b>{t("share")}</b><small>{t("ctT")}</small></span>
+                <span className="flip"><Icon name="chev" /></span>
+              </button>
+            )}
+            {!past.length && lesson}
             {up && (
               <button className="row next" onClick={() => (up === "hard" ? setHard(true) : choose(up.type))}>
                 <span><small>{t("nextUp")}</small><b>{t(up === "hard" ? "hard" : up.type)}</b><small>{t(up === "hard" ? "hardS" : up.missed ? CHECK_TEXT[up.missed][1] : (`${up.type}S` as Key))}</small></span>
@@ -511,7 +565,12 @@ export function App() {
                 <i />
               </button>
             )}
-            {CALL_TYPES.map((type) => (
+            <button className="row full" onClick={() => choose(surprise(finished && !finished.callId.startsWith("inv") ? (finished.callId as CallType) : null))}>
+              <Icon name="any" />
+              <span><b>{t("anyT")}</b><small>{t("anyS")}</small></span>
+              <span className="flip"><Icon name="chev" /></span>
+            </button>
+            {[...usual, "fam" as const, "inv" as const].map((type) => (
               <button key={type} className={type === "inv" ? "row story" : type === "fam" ? "row type fam" : "row type"} onClick={() => choose(type)}>
                 <Icon name={type} />
                 <span><b>{t(type)}</b><small>{t(`${type}S` as Key)}</small>{lastScore(past, type) !== null && <em aria-label={`${t("lastS")}: ${lastScore(past, type)}/10`}>{lastScore(past, type)}/10</em>}</span>
@@ -534,7 +593,22 @@ export function App() {
               <span><b>{t("vcT")}</b><small>{t("vcS")}</small></span>
               <span className="flip"><Icon name="chev" /></span>
             </button>
-            {past.length > 0 && <p className="warn kept">{t("scSaved")} <button className="link" onClick={() => { setPast([]); savePast([]); }}>{t("scClear")}</button></p>}
+            <button className="row" onClick={() => setView({ name: "after" })}>
+              <Icon name="tel" />
+              <span><b>{t("loT")}</b><small>{t("loS")}</small></span>
+              <span className="flip"><Icon name="chev" /></span>
+            </button>
+            <button className="row" onClick={() => saveReminder(lang)}>
+              <Icon name="ok" />
+              <span><b>{t("rmT")}</b><small>{t("rmS")}</small></span>
+              <span className="flip"><Icon name="down" /></span>
+            </button>
+            {past.length > 0 && lesson}
+            <button className="row hard" role="switch" aria-checked={large} onClick={pickSize}>
+              <span><b>{t("lgT")}</b></span>
+              <i />
+            </button>
+            {past.length > 0 && <p className="warn kept">{t("scSaved")} <button className="link" onClick={() => { setPast([]); setDays([]); savePast([]); }}>{t("scClear")}</button></p>}
             <div className="sp" />
           </Screen>
         );
@@ -543,6 +617,18 @@ export function App() {
         return <CheckMessage lang={lang} code={code} onBack={back} />;
       case "voice":
         return <CopyVoice lang={lang} code={code} onBack={back} />;
+      case "lesson":
+        return (
+          <Steps lang={lang} code={code} title="leT" lead="leS" lines={LESSON} onBack={back}>
+            <button className="go" onClick={() => setView({ name: "menu" })}>{t("menu")}</button>
+          </Steps>
+        );
+      case "after":
+        return (
+          <Steps lang={lang} code={code} title="loT" lead="loS" lines={AFTER_SCAM} onBack={back}>
+            <p className="help">{t("help")} <b><a href="tel:1930">1930</a></b> <a href="https://cybercrime.gov.in" target="_blank" rel="noreferrer">{t("cyber")}</a></p>
+          </Steps>
+        );
       case "coach":
         return <Coach lang={lang} code={code} past={past} hard={hard} onPractise={choose} onHarder={() => { setHard(true); setView({ name: "menu" }); }} onBack={back} />;
       case "day":
@@ -644,6 +730,7 @@ export function App() {
             nextLabel={!inStory ? "again" : day < DAYS.length - 1 ? "nday" : "story"}
             onReplay={() => setView({ name: "replay" })}
             onNext={next}
+            onSame={inStory ? null : () => choose(current.callId as CallType)}
             onBack={back}
           />
         );

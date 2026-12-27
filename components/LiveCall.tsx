@@ -41,6 +41,8 @@ export function LiveCall(p: Props) {
   const [hideText, setHideText] = useState(false);
   const [stage, setStage] = useState<"first" | "second" | "closed">("first");
   const [fell, setFell] = useState(false);
+  const [help, setHelp] = useState(false);
+  const [slow, setSlow] = useState(false);
   const log = useRef<HTMLDivElement>(null);
   const follow = useRef(true);
 
@@ -49,6 +51,23 @@ export function LiveCall(p: Props) {
     const timer = setInterval(() => setSeconds((s) => s + 1), 1000);
     return () => clearInterval(timer);
   }, [connecting]);
+
+  // An answer usually takes about 2 seconds
+  const waiting = !connecting && p.state === "thinking";
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = setTimeout(() => setSlow(true), 6000);
+    return () => {
+      clearTimeout(timer);
+      setSlow(false);
+    };
+  }, [waiting]);
+
+  /** Shows safe things to say, the same for every call, so they never tell whether the caller is genuine. */
+  function askHelp() {
+    setHelp(!help);
+    if (p.muted === help) p.onMute(); // quiet while reading, and back on after
+  }
 
   // The card drops in when the caller asks, or later so the call never stalls
   const fallback = p.maxSeconds <= 60 ? 25 : 45;
@@ -123,6 +142,7 @@ export function LiveCall(p: Props) {
 
   function status(): string {
     if (connecting) return "";
+    if (slow) return t("slow");
     if (p.muted) return t("mutedNow");
     if (p.unheard && p.state !== "thinking" && p.state !== "speaking") return t("noVoice");
     return p.state ? t(p.state) : "";
@@ -153,7 +173,7 @@ export function LiveCall(p: Props) {
       }
       tail={
         <div className="keys">
-          <button onClick={p.onMute} aria-pressed={p.muted}><span><Icon name="mic" /></span>{t("mute")}</button>
+          <button onClick={() => { if (p.muted) setHelp(false); p.onMute(); }} aria-pressed={p.muted}><span><Icon name="mic" /></span>{t("mute")}</button>
           <button className="no" onClick={p.onHangUp}><span><Icon name="tel" fill /></span>{t("hang")}</button>
           <button onClick={() => setHideText(!hideText)} aria-pressed={!hideText}><span><Icon name="msg" /></span>{t(hideText ? "showText" : "hideText")}</button>
         </div>
@@ -161,6 +181,12 @@ export function LiveCall(p: Props) {
     >
       {p.note && <p className="note" role="status">{p.note}</p>}
       {content && <div className="card">{content}</div>}
+      {!connecting && (
+        <div className="hint">
+          <button aria-expanded={help} onClick={askHelp}>{t(help ? "close" : "hpB")}</button>
+          {help && <div role="status"><small>{t("hpT")}</small><ul>{(["hp1", "hp2", "hp3"] as const).map((k) => <li key={k}>“{t(k)}”</li>)}</ul></div>}
+        </div>
+      )}
       <div
         className="log"
         ref={log}

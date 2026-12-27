@@ -10,6 +10,10 @@ const NAMES: Record<CallType, [string, string]> = {
   pay: ["Wrong payment call", "the caller wants money sent back"],
   ref: ["Refund call", "the caller wants a QR code scanned"],
   del: ["Delivery call", "the caller wants a small fee"],
+  job: ["Job offer call", "the caller wants a fee for a job"],
+  case: ["Officer call", "a fake officer wants a deposit"],
+  pow: ["Electricity call", "the caller says the power will be cut"],
+  win: ["Prize call", "the caller wants a fee for a prize"],
   fam: ["Family call", "a cousin on a new number needs money"],
   inv: ["Investment story", "a tip that grows over four calls"],
 };
