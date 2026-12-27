@@ -209,6 +209,7 @@ They asked for more pressure, more kinds of caller and simple warning signs. We 
 | Checked | How |
 |---|---|
 | Screen sizes | Every screen measured at 25 sizes in English, from a 320 px phone to a 2560 px monitor, upright and on its side, with normal and larger text. The other 10 languages at 10 sizes |
+| Real phones | Calls taken on an Android phone and on an iPhone. On the iPhone the calls and screens worked without a problem |
 | Browsers | Chrome's engine, and WebKit, the engine Safari uses, at iPhone and iPad sizes. Firefox has not been tried |
 | Accessibility | Lighthouse gave the app 100 for accessibility, best practices and SEO, on a test copy. A screen reader starts at the heading of each new screen |
 | Opened inside another app | Where Instagram or another app gives no microphone, the screen says to open the page in Chrome or Safari and has a button that copies the link |
@@ -225,9 +226,9 @@ They asked for more pressure, more kinds of caller and simple warning signs. We 
 
 ## Known limits
 
-- The caller starts about 2 seconds after you stop speaking: 1.4 to 1.9 seconds in 12 turns on the live site, in English and Hindi. A slow connection takes longer.
+- With the live voice agent, the caller stopped within 500 ms when spoken over, in the two calls we timed. In the usual calls he answers 1.4 to 1.9 seconds after you stop, timed over 12 turns on the live site in English and Hindi. A slow connection takes longer.
 - You can make 26 calls a day in one browser, which is every call twice. A call counts only once you have answered the caller.
-- Most tests used synthetic voices. One full call was tested on an Android phone. Nothing has been tested on a real iPhone, only in Safari's engine on a computer.
+- Most tests used synthetic voices. Full calls with real voices were taken on an Android phone and an iPhone, by a few people so far.
 - The wording in every language except English needs a check by native speakers.
 
 The full list is in [known-limits.md](docs/known-limits.md). Next we want to test with more older people, and run it as a short class with a bank, college or senior citizens' group.
