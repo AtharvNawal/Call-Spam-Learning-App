@@ -40,6 +40,7 @@ The caller is told only whether a code was right. He never knows the number on t
 - **With "Live voice agent" switched on:** a Sarvam Voice Agent runs the call, and you can interrupt it. The switch is on the call list, starts off, and shows only when the agent IDs are set. If no agent can be reached, or it makes no sound for 8 seconds, the same call goes ahead the usual way and the screen says so.
 - **Otherwise:** the app takes turns itself. Saaras writes down what you said, Sarvam 105B replies, and Bulbul speaks it. To save time the reply is asked for in the first short pause, and dropped if you go on speaking ([turnEnd.ts](../lib/turnEnd.ts)). The caller cannot be interrupted while speaking, and [safety.ts](../lib/safety.ts) checks every caller sentence first. Code: [directAgent.ts](../lib/directAgent.ts), [turn route](../app/api/turn/route.ts).
 - **No two calls in a row are alike:** the caller gets one of 5 manners, one of 3 versions of the story and, in most calls, one of 2 first lines ([calls.ts](../lib/calls.ts)). Genuine callers and scammers share the manners, so they give nothing away.
+- **He does not go round in circles:** once a scammer has told his story and asked, the reply code gives him another tactic for every reply: ask what worries you, give a weak excuse, talk of his senior, ask for a smaller step, offer to ring back. It also counts your refusals. After four, or six in "Harder calls", he says goodbye. A sentence he has said before in nearly the same words is left out, and if hardly anything remains he answers again ([calls.ts](../lib/calls.ts), [detect.ts](../lib/detect.ts)). A voice agent gets the same advice once, before the call, so there it is only a request.
 - **A senior takes over in "Harder calls":** when a scammer from an office has spoken three times, he says a fixed line and hands over, and the next line comes in the other voice. The reply code picks this, not the model.
 - **The Officer call frightens nobody:** the caller stays polite, names no office and never mentions arrest. Tests check the fixed lines for this.
 - **What should I say?** mutes you and shows three safe things to say. They are the same for every call, so they never give away whether the caller is genuine.
@@ -113,6 +114,14 @@ On 28 December 2026 a colleague from the office tried a call and had to hold the
 - **A Speaker button.** Chrome on Android lists the loudspeaker and the earpiece as two microphones and plays a call through the one in use. The app starts on the loudspeaker, and the button moves the call to the earpiece and back. If you plug in earphones, the sound goes there and the button goes away. On a phone that allows one microphone at a time, the app lets go of the first before it opens the second.
 
 Safari on an iPhone gives a page no dependable way to choose, so there is no button there, only the louder sound. The code is in [speaker.ts](../lib/speaker.ts).
+
+### A caller who said the same thing again
+
+On 28 December 2026 someone tried a call in Malayalam. The app wrote down casual speech well, but towards the end the caller kept repeating "your account will be blocked today" and "read the OTP", even after a clear refusal.
+
+We made the same call with a computer voice that keeps saying no. In Malayalam 6 of the caller's 7 replies asked for the OTP, and 5 of them also said that the account would be paused. A misheard "no" was the reason: the model gave up only when it noticed a refusal. In English, where the voice was heard well, he said goodbye after the second no.
+
+Now the reply code gives him another tactic for every reply, whether or not the "no" was heard. In a trial of the same Malayalam call with these directions, he asked what the doubt was, talked of his senior, asked for a smaller step and offered to ring back, and gave the deadline once.
 
 ## Safety and privacy
 

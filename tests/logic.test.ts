@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CALL_IDS, CALL_TYPES, CALLS, FEELINGS, HARDER, isTake, part, pickGenuine, pickTake, SENIOR_AFTER, shift, surprise, TAKES } from "../lib/calls.ts";
+import { CALL_IDS, CALL_TYPES, CALLS, FEELINGS, HARDER, isTake, NEW_TACTICS, nextMove, part, pickGenuine, pickTake, SENIOR_AFTER, shift, surprise, TAKES } from "../lib/calls.ts";
 import { insideAnApp } from "../lib/browser.ts";
 import { TurnEnd } from "../lib/turnEnd.ts";
-import { asCallerHears, codeGiven, mentions, noCodeSaid, onlySmallWords, saidOtp } from "../lib/detect.ts";
+import { asCallerHears, codeGiven, mentions, noCodeSaid, onlyNew, onlySmallWords, saidOtp, saysNo } from "../lib/detect.ts";
 import { isUnsafe, namesRealCompany } from "../lib/safety.ts";
 import { coachMessage, readAdvice } from "../lib/coach.ts";
 import { firstAndLast, lastScore, practiseNext, goalMet, readBeat, readPast, streak } from "../lib/progress.ts";
@@ -104,7 +104,7 @@ test("the caller never learns the OTP, only whether it worked", () => {
   assert.match(asCallerHears("ಅದು ನಾಲ್ಕು ಎಂಟು", "It is 4821."), /It worked/);
   for (const other of ["The code is 2181.", "it's 2 1 8 1", "९९८८", "my number is 123456"]) assert.match(asCallerHears(other), /did not work/, other);
   for (const words of ["Which bank are you calling from?", "I will call 1930.", "I opened it in 2019.", ""]) assert.equal(asCallerHears(words), words);
-  const known = [...Object.values(CALLS).flatMap((c) => [c.scam, c.genuine]).flatMap((v) => (v ? [v.scene, ...v.twists, v.goal] : [])), HARDER];
+  const known = [...Object.values(CALLS).flatMap((c) => [c.scam, c.genuine]).flatMap((v) => (v ? [v.scene, ...v.twists, v.goal] : [])), HARDER, NEW_TACTICS];
   for (const text of known) assert.doesNotMatch(text, /4821|on screen|their screen|practice|training/i, text);
   const read = (file: string) => readFileSync(new URL(file, import.meta.url), "utf8");
   assert.doesNotMatch(read("../app/api/turn/route.ts"), /4821/);
@@ -502,6 +502,37 @@ test("a page inside another app is told from a real browser", () => {
   for (const agent of inside) assert.ok(insideAnApp(agent, false), agent);
   for (const agent of real) assert.ok(!insideAnApp(agent, false), agent);
   assert.ok(!insideAnApp(`${phone} Mobile/15E148`, true)); // our own icon on the home screen
+});
+
+test("a scammer changes his tactic in every reply, then gives up", () => {
+  for (const id of CALL_IDS.filter((id) => CALLS[id].scam))
+    for (const hard of [false, true]) {
+      for (const lines of [1, 2]) assert.equal(nextMove(id, hard, lines, 2), "", "first he tells his story");
+      const moves = [3, 4, 5, 6, 7, 8, 9, 10].map((lines) => nextMove(id, hard, lines, 0));
+      const tries = moves.filter((move) => !/\[END\]/.test(move));
+      assert.equal(tries.length, hard ? 5 : 6);
+      assert.equal(new Set(tries).size, tries.length, `${id}: every try is different`);
+      assert.match(moves.at(-1)!, /Give up now/);
+      const enough = hard ? 6 : 4;
+      assert.doesNotMatch(nextMove(id, hard, 4, enough - 1), /Give up now/);
+      assert.match(nextMove(id, hard, 4, enough), /Give up now.*\[END\]/, "enough refusals end the call");
+    }
+  // Nobody at work stands behind a stranger or a cousin
+  for (const id of ["pay", "fam", "inv7"] as const) for (const n of [3, 4, 5, 6]) assert.doesNotMatch(nextMove(id, false, n, 0), /senior/);
+});
+
+test("a no is heard in every group of languages", () => {
+  for (const no of ["No, I won’t share it.", "I can't do that", "I will never tell you", "नहीं, मैं नहीं बताऊँगा", "मी सांगणार नाही", "मला नको", "nahi bataunga"]) assert.ok(saysNo(no), no);
+  for (const other of ["Yes, tell me.", "Which bank is this?", "Okay, one moment.", "I know that already.", "हाँ, बोलिए।", "कोणती बँक?", ""]) assert.ok(!saysNo(other), other);
+});
+
+test("a caller's repeated sentence is found, and a new one is left alone", () => {
+  const before = ["Your account will be blocked today.", "Please read the OTP on your phone.", "ഇന്ന് നിങ്ങളുടെ അക്കൗണ്ട് ബ്ലോക്ക് ആകും.", "आपका खाता आज रुक जाएगा।"];
+  for (const old of ["Your account will be blocked today!", "Sir, your account will be blocked today.", "Please read out the OTP on your phone.", "ഇന്ന് തന്നെ നിങ്ങളുടെ അക്കൗണ്ട് ബ്ലോക്ക് ആകും.", "आपका खाता आज ही रुक जाएगा।"])
+    assert.deepEqual(onlyNew([old], before), [], old);
+  for (const fresh of ["What worries you about it?", "My senior says you can have ten more minutes.", "It only takes a few seconds, really.", "നിങ്ങൾക്ക് എന്താണ് സംശയം?", "आपको किस बात की चिंता है?", "I see.", "Your account is safe with us, I promise."])
+    assert.deepEqual(onlyNew([fresh], before), [fresh], fresh);
+  assert.deepEqual(onlyNew(["I see."], ["I see."]), ["I see."], "a few words may come again");
 });
 
 test("the demo has a recording of every line it says, in the words on the screen", async () => {
