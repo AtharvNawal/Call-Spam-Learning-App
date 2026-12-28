@@ -27,6 +27,9 @@ type Props = {
   level: { current: { value: number; user: boolean } };
   taps: { current: Taps };
   onMute: () => void;
+  /** On the loudspeaker or in the earpiece. Null when the browser gives no choice, and then there is no button. */
+  loud: boolean | null;
+  onSpeaker: () => void;
   onHangUp: () => void;
   onBack: () => void;
   onFell: () => void;
@@ -189,6 +192,7 @@ export function LiveCall(p: Props) {
       tail={
         <div className="keys">
           <button onClick={() => { if (p.muted) setHelp(false); p.onMute(); }} aria-pressed={p.muted}><span><Icon name="mic" /></span>{t("mute")}</button>
+          {p.loud !== null && <button onClick={p.onSpeaker} aria-pressed={p.loud}><span><Icon name="vol" /></span>{t("spk")}</button>}
           <button className="no" onClick={p.onHangUp}><span><Icon name="tel" fill /></span>{t("hang")}</button>
           <button onClick={() => setHideText(!hideText)} aria-pressed={!hideText}><span><Icon name="msg" /></span>{t(hideText ? "showText" : "hideText")}</button>
         </div>

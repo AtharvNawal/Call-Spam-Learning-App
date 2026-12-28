@@ -732,6 +732,8 @@ export function App() {
             level={voice.level}
             taps={taps}
             onMute={voice.toggleMute}
+            loud={voice.loud}
+            onSpeaker={voice.toggleSpeaker}
             onHangUp={hangUp}
             onBack={back}
             onFell={() => voice.end("tap")}

@@ -20,6 +20,28 @@ export function tone(frequency: number, seconds = 0.12, volume = 0.05, delay = 0
   } catch {}
 }
 
+/**
+ * A phone's speaker or earphones sleep in silence and swallow the first word when they wake up.
+ * This hiss, too faint to notice, keeps them awake for a whole call. Returns how to stop it.
+ */
+export function keepAwake(): () => void {
+  try {
+    context ??= new AudioContext();
+    void context.resume();
+    const noise = context.createBuffer(1, context.sampleRate, context.sampleRate);
+    const samples = noise.getChannelData(0);
+    for (let i = 0; i < samples.length; i++) samples[i] = (Math.random() * 2 - 1) * 0.001;
+    const source = context.createBufferSource();
+    source.buffer = noise;
+    source.loop = true;
+    source.connect(context.destination);
+    source.start();
+    return () => source.stop();
+  } catch {
+    return () => {};
+  }
+}
+
 export const buzz = (pattern: number | number[]) => {
   try {
     navigator.vibrate?.(pattern);
