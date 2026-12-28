@@ -509,19 +509,21 @@ const LAST_TRY = "One last try: appeal to them kindly in a way you have not used
 const ASK_SENIOR = "Change your tactic: say you had a quick word with your senior, who allows them a little more time as a favour. Do not name anyone.";
 const OWN_TROUBLE = "Change your tactic: talk for a moment about how your own day is going because of this, then ask for one small, easy step.";
 const NO_DEADLINE = " They already know what happens today, so leave that out.";
-/** A scammer has told his story and asked once by then. */
-const STORY_TOLD = 3;
+/** One line to greet, one for the story. With the next he asks, so that the user meets the trick itself. */
+const STORY_TOLD = 2;
 /**
- * What a scammer tries next, once he has told his story and asked. Every reply gets another tactic, whether or not
+ * What a scammer does next: he asks, and from then on every reply gets another tactic, whether or not
  * the "no" was heard well, so he does not go round in circles. He gives up when nothing is left or after enough refusals.
  */
 export function nextMove(id: CallId, hard: boolean, linesSaid: number, refusals: number): string {
   if (linesSaid < STORY_TOLD) return "";
+  const goal = `What you want: ${CALLS[id].scam!.goal}`;
+  if (linesSaid === STORY_TOLD) return `If they asked something, answer in a few words. Then make your request plainly, and name the sum if you want money. ${goal}`;
   const other = hard ? [] : [CALLS[id].personal || id.startsWith("inv") ? OWN_TROUBLE : ASK_SENIOR]; // in harder calls the senior comes himself
   const moves = [ASK_WHY, EXCUSE, ...other, SMALLER, LATER, LAST_TRY];
-  const move = refusals >= (hard ? 6 : 4) ? undefined : moves[linesSaid - STORY_TOLD];
+  const move = refusals >= (hard ? 6 : 4) ? undefined : moves[linesSaid - STORY_TOLD - 1];
   if (!move) return GIVE_UP;
-  return `If the user is doing what you asked, simply go on. If not: ${move}${hard ? "" : NO_DEADLINE}`; // a harder scammer comes back to it
+  return `${goal} If the user is doing it, simply go on. If not: ${move}${hard ? "" : NO_DEADLINE}`; // a harder scammer comes back to it
 }
 /** The same for a voice agent, which gets its instructions once, before the call. */
 export const NEW_TACTICS =

@@ -3,7 +3,7 @@
 // Used when no Voice Agent is configured. No audio is stored and nothing is logged.
 import { CALLS, FEELINGS, HARDER, isCallId, isTake, nextMove, part, SENIOR_AFTER, shift, type CallSpec } from "@/lib/calls";
 import { isUnsafe, namesRealCompany, sentences } from "@/lib/safety";
-import { asCallerHears, onlyNew, saidOtp, saysNo } from "@/lib/detect";
+import { asCallerHears, onlyNew, openers, saidOtp, saysNo } from "@/lib/detect";
 import { isCore, LANGUAGES } from "@/lib/languages";
 import { bad, guard, hear, inEnglish, jsonPost, perform, readLines, sarvam, speak, translate } from "@/lib/server";
 import { LANGS, loadLang, tr, type Lang } from "@/lib/strings";
@@ -141,7 +141,10 @@ export async function POST(request: Request) {
     const voice = now === "senior" ? (spec.voice === "male" ? "female" : "male") : spec.voice;
     // Code picks his next tactic and counts the refusals, because the model loses track in a longer call
     const refusals = [...history.filter((l) => l.role === "user").map(inEnglish), heardEn || heard].filter(saysNo).length;
-    const move = genuine ? "" : nextMove(callId, meta.hard === true, history.filter((l) => l.role === "bot").length, refusals);
+    const callerSaid = said.map((l) => l.content);
+    const move = genuine ? "" : nextMove(callId, meta.hard === true, callerSaid.length, refusals);
+    const begun = openers(callerSaid.slice(1)).map((words) => `"${words}"`).join(", ");
+    const direction = [move, begun && `Do not begin with ${begun}, or in a similar way.`].filter(Boolean).join(" ");
     const messages: { role: string; content: string }[] = [
       { role: "system", content: prompt(spec, !!genuine, language, profile, meta.hard === true && !genuine, scene, voice, now === "senior") },
     ];
@@ -155,7 +158,7 @@ export async function POST(request: Request) {
       {
         role: "user",
         // The direction stands next to the user's words. Further away, in the instructions above, it was often passed over
-        content: (words(heard, heardEn) || "(The user is silent. Briefly ask if they can hear you.)") + meet + (move && ` (Direction for your next reply. ${move})`),
+        content: (words(heard, heardEn) || "(The user is silent. Briefly ask if they can hear you.)") + meet + (direction && ` (Direction for your next reply. ${direction})`),
       },
     ];
     for (const turn of turns) {
@@ -173,7 +176,7 @@ export async function POST(request: Request) {
     let { text, end } = await answer();
     if (!genuine && text && !end) {
       // Leave out what he has said before. If hardly anything is left, he thinks again, once
-      const before = history.filter((l) => l.role === "bot").flatMap((l) => sentences(l.content));
+      const before = callerSaid.flatMap(sentences);
       const fresh = (reply: string) => onlyNew(sentences(reply), before).join(" ");
       const kept = fresh(text);
       if (kept.split(/\s+/).length > 3) text = kept;
