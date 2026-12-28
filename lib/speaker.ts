@@ -43,6 +43,8 @@ export class Speaker {
     private onChange: (loud: boolean | null) => void,
     /** The call should listen to this microphone from now on. */
     private onMicrophone: (stream: MediaStream) => void,
+    /** The call should let go of its microphone. The next one comes through `onMicrophone`. */
+    private release: () => void,
   ) {}
 
   /** Call this once the call has its own microphone. */
@@ -82,15 +84,27 @@ export class Speaker {
   }
 
   private async open(deviceId: string) {
-    const audio = { deviceId: { exact: deviceId }, echoCancellation: true, noiseSuppression: true, autoGainControl: true };
-    const stream = await navigator.mediaDevices.getUserMedia({ audio }).catch(() => null);
-    if (!stream) return false; // the phone allows one microphone at a time: the sound stays where it was
+    const listen = (place: MediaTrackConstraints) =>
+      navigator.mediaDevices
+        .getUserMedia({ audio: { ...place, echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
+        .catch(() => null);
+    const place = { deviceId: { exact: deviceId } };
+    let moved = true;
+    let stream = await listen(place);
+    if (!stream && !this.ended) {
+      // Some phones allow one microphone at a time, so let go of this one and ask again
+      this.release();
+      stream = await listen(place);
+      moved = !!stream;
+      stream ??= await listen({}); // the choice is not to be had, but the call still needs a microphone
+    }
+    if (!stream) return false;
     if (this.ended) stream.getTracks().forEach((track) => track.stop());
     else {
       this.onMicrophone(stream);
       this.held?.getTracks().forEach((track) => track.stop());
       this.held = stream;
     }
-    return !this.ended;
+    return moved && !this.ended;
   }
 }

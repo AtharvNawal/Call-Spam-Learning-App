@@ -79,10 +79,14 @@ export class DirectAgent {
     if (!this.stopped && document.visibilityState === "visible") void this.context?.resume().catch(() => {});
   };
 
+  release() {
+    this.stream?.getTracks().forEach((t) => t.stop());
+  }
+
   /** Listen to this microphone and let go of the one before. The phone switches its sound over, so the next line waits. */
   useMicrophone(stream: MediaStream) {
     if (this.stopped) return stream.getTracks().forEach((t) => t.stop());
-    this.stream?.getTracks().forEach((t) => t.stop());
+    this.release();
     this.source?.disconnect();
     this.stream = stream;
     this.source = this.context!.createMediaStreamSource(stream);
