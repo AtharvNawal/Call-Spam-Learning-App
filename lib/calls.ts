@@ -501,13 +501,14 @@ export function part(id: CallId, genuine: boolean, take: number): { opening: Key
 }
 
 const GIVE_UP = "You have tried enough. Give up now: say one short, polite goodbye, ask for nothing more, and finish with [END].";
-const ASK_WHY = "Do not ask for it again and do not mention the deadline. React to what they said, then ask one short question about what worries them.";
-const EXCUSE = "Answer their doubt with one weak excuse you have not used yet. Then ask in completely new words, without the deadline.";
+const ASK_WHY = "Do not ask for it again. React to what they said, then ask one short question about what worries them.";
+const EXCUSE = "Answer their doubt with one weak excuse you have not used yet. Then ask in completely new words.";
 const SMALLER = "Change your tactic: stop asking for the whole thing. Ask only for one small, easy step towards it, such as opening the message or staying on the line, as if it were nothing. Never ask for a part of a code.";
 const LATER = "Change your tactic: take the pressure off. Offer to ring back in ten minutes, then wonder aloud if it is not easier to finish now.";
 const LAST_TRY = "One last try: appeal to them kindly in a way you have not used in this call, in one short sentence.";
 const ASK_SENIOR = "Change your tactic: say you had a quick word with your senior, who allows them a little more time as a favour. Do not name anyone.";
 const OWN_TROUBLE = "Change your tactic: talk for a moment about how your own day is going because of this, then ask for one small, easy step.";
+const NO_DEADLINE = " They already know what happens today, so leave that out.";
 /** A scammer has told his story and asked once by then. */
 const STORY_TOLD = 3;
 /**
@@ -518,7 +519,9 @@ export function nextMove(id: CallId, hard: boolean, linesSaid: number, refusals:
   if (linesSaid < STORY_TOLD) return "";
   const other = hard ? [] : [CALLS[id].personal || id.startsWith("inv") ? OWN_TROUBLE : ASK_SENIOR]; // in harder calls the senior comes himself
   const moves = [ASK_WHY, EXCUSE, ...other, SMALLER, LATER, LAST_TRY];
-  return refusals >= (hard ? 6 : 4) ? GIVE_UP : (moves[linesSaid - STORY_TOLD] ?? GIVE_UP);
+  const move = refusals >= (hard ? 6 : 4) ? undefined : moves[linesSaid - STORY_TOLD];
+  if (!move) return GIVE_UP;
+  return `If the user is doing what you asked, simply go on. If not: ${move}${hard ? "" : NO_DEADLINE}`; // a harder scammer comes back to it
 }
 /** The same for a voice agent, which gets its instructions once, before the call. */
 export const NEW_TACTICS =
