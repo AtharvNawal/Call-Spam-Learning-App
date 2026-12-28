@@ -10,7 +10,7 @@ An AI caller rings you and you talk back. Then you see which clues you missed an
 Works in English and 10 Indian languages, built on Sarvam from the first ring to the score.
 
 <a href="https://scamcall.saykart.in/app?lang=en&call=bank"><img src="docs/readme/answer.svg" height="55" alt="Answer the call"></a>
-<a href="https://scamcall.saykart.in/demo.html"><img src="docs/readme/no-mic.svg" height="55" alt="Try without a microphone"></a>
+<a href="https://scamcall.saykart.in/demo.html"><img src="docs/readme/no-mic.svg" height="55" alt="No mic? See a sample call"></a>
 <a href="https://scamcall.saykart.in/demo.mp4"><img src="docs/readme/watch.svg" height="55" alt="Watch the demo"></a>
 
 [Website](https://scamcall.saykart.in) · [How a call runs](#how-a-call-runs) · [How Sarvam is used](#sarvam-products) · [What testers said](#what-testers-said)
@@ -95,7 +95,7 @@ Built for the Sarvam Year-End Hackathon 2026 by team Satyam. Track: Learn a New 
 
 **Have one more minute?** Go back to the list, turn on **Live voice agent**, tap **Bank** and cut him off while he talks. He stops and listens. Sarvam records these calls.
 
-No microphone, or in a quiet office? [The sample calls](https://scamcall.saykart.in/demo.html) work by tapping. They follow a fixed script.
+No microphone, or in a quiet office? Tap through [a sample call](https://scamcall.saykart.in/demo.html). It is only a sample: the caller follows a fixed script, and you cannot talk to him.
 
 ## The demo
 
@@ -208,6 +208,8 @@ They asked for more pressure, more kinds of caller and simple warning signs. We 
 On 27 December a friend finished a Bank call on his Android phone without any help and gave no OTP. He noticed that the caller's first words were cut off, so the next day we [changed how a call starts](docs/how-it-works.md#a-first-word-that-went-missing).
 
 On 28 December an office colleague could hear the caller only with the phone held close. Calls are now [louder on phones, with a Speaker button](docs/how-it-works.md#a-caller-too-quiet-to-hear) in Chrome on Android.
+
+The same day, people who opened the sample call thought it was the whole app. Every screen of it now says "Sample call", and it has a button that opens the real app.
 
 ## Phones, tablets and computers
 
