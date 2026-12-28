@@ -25,3 +25,4 @@ The short version is in the [README](../README.md#known-limits).
 - Some phones and wireless earphones can take more than a second to switch their sound over when the microphone opens. The app allows one second and keeps the speaker awake after that, so on a slow pair the caller's first word could still be lost.
 - The app knows a page inside another app by the name the browser gives. An app that hides its name gets the usual microphone steps instead.
 - The coach was tested in English, Hindi, Marathi and Tamil with made-up scores. Its answers in the other languages have not been read by a native speaker. It can word things oddly, because it answers in English and is then translated.
+- The recorded voice of the demo without a microphone was tried in Chromium at phone size, with and without a built-in voice, and with the recordings blocked. It has not been tried on a physical phone or in Safari.

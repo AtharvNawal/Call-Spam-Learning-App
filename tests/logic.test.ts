@@ -11,7 +11,7 @@ import { authorize, checkAccess } from "../lib/proxy.ts";
 import { onlyOpened, pickQuote, scoreScam, withoutSpeech } from "../lib/scoring.ts";
 import { readSigns, SIGNS } from "../lib/signs.ts";
 import { depth } from "../lib/steps.ts";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { isCore, LANGS, LANGUAGES } from "../lib/languages.ts";
 import { callsLeft, countCall, DAILY_LIMIT } from "../lib/limit.ts";
 import { SOURCES } from "../lib/sources.ts";
@@ -502,4 +502,15 @@ test("a page inside another app is told from a real browser", () => {
   for (const agent of inside) assert.ok(insideAnApp(agent, false), agent);
   for (const agent of real) assert.ok(!insideAnApp(agent, false), agent);
   assert.ok(!insideAnApp(`${phone} Mobile/15E148`, true)); // our own icon on the home screen
+});
+
+test("the demo has a recording of every line it says, in the words on the screen", async () => {
+  const { demoLines } = await import("../scripts/demo-lines.mjs");
+  const recorded = JSON.parse(readFileSync("scripts/demo-recorded.json", "utf8"));
+  const lines: { file: string; text: string }[] = await demoLines();
+  assert.equal(lines.length, 150);
+  for (const { file, text } of lines) {
+    assert.equal(recorded[file], text, `${file}: run scripts/record-demo.mjs`);
+    assert.ok(existsSync(`landing-page/public/voice/${file}`), file);
+  }
 });
