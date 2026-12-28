@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { CALL_IDS, CALL_TYPES, CALLS, FEELINGS, HARDER, isTake, NEW_TACTICS, nextMove, part, pickGenuine, pickTake, SENIOR_AFTER, shift, surprise, TAKES } from "../lib/calls.ts";
 import { insideAnApp } from "../lib/browser.ts";
 import { TurnEnd } from "../lib/turnEnd.ts";
-import { asCallerHears, codeGiven, mentions, noCodeSaid, onlyNew, onlySmallWords, saidOtp, saysNo } from "../lib/detect.ts";
+import { asCallerHears, codeGiven, mentions, noCodeSaid, onlyNew, onlySmallWords, openers, saidOtp, saysNo } from "../lib/detect.ts";
 import { isUnsafe, namesRealCompany } from "../lib/safety.ts";
 import { coachMessage, readAdvice } from "../lib/coach.ts";
 import { firstAndLast, lastScore, practiseNext, goalMet, readBeat, readPast, streak } from "../lib/progress.ts";
@@ -507,7 +507,8 @@ test("a page inside another app is told from a real browser", () => {
 test("a scammer changes his tactic in every reply, then gives up", () => {
   for (const id of CALL_IDS.filter((id) => CALLS[id].scam))
     for (const hard of [false, true]) {
-      for (const lines of [1, 2]) assert.equal(nextMove(id, hard, lines, 2), "", "first he tells his story");
+      assert.equal(nextMove(id, hard, 1, 1), "", "first he tells his story");
+      assert.ok(nextMove(id, hard, 2, 1).includes(CALLS[id].scam!.goal), `${id}: then he asks`);
       const moves = [3, 4, 5, 6, 7, 8, 9, 10].map((lines) => nextMove(id, hard, lines, 0));
       const tries = moves.filter((move) => !/\[END\]/.test(move));
       assert.equal(tries.length, hard ? 5 : 6);
@@ -533,6 +534,7 @@ test("a caller's repeated sentence is found, and a new one is left alone", () =>
   for (const fresh of ["What worries you about it?", "My senior says you can have ten more minutes.", "It only takes a few seconds, really.", "നിങ്ങൾക്ക് എന്താണ് സംശയം?", "आपको किस बात की चिंता है?", "I see.", "Your account is safe with us, I promise."])
     assert.deepEqual(onlyNew([fresh], before), [fresh], fresh);
   assert.deepEqual(onlyNew(["I see."], ["I see."]), ["I see."], "a few words may come again");
+  assert.deepEqual(openers(["I hear you, sir. Listen.", "I hear you. It is late.", "समझ सकता हूँ, पर देखिए।", "One more very long start without any pause"]), ["I hear you", "समझ सकता हूँ", "One more very long"]);
 });
 
 test("the demo has a recording of every line it says, in the words on the screen", async () => {
