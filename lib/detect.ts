@@ -1,5 +1,6 @@
 // Plain-code checks on transcript text: when to show a card, and whether the OTP was said.
 import type { Prop } from "./calls.ts";
+import type { Line } from "./transcript.ts";
 
 export function normalise(text: string): string {
   return text
@@ -46,9 +47,9 @@ export function saidOtp(text: string): boolean {
   return SPOKEN_OTP.some((words) => spaced.includes(normalise(words)));
 }
 
-// The digits as words, in English, Hindi and Marathi
+// The digits as words, in English, Hindi and Marathi, and English ones as Hindi and Marathi write them
 const DIGIT_WORDS = new Map(
-  ["zero शून्य", "one एक", "two दो दोन", "three तीन", "four चार फोर", "five पांच पाँच पाच", "six छह छः छे सहा", "seven सात", "eight आठ", "nine नौ नऊ"].flatMap(
+  ["zero शून्य ज़ीरो झिरो", "one एक वन", "two दो दोन टू", "three तीन थ्री", "four चार फोर", "five पांच पाँच पाच फाइव फाईव", "six छह छः छे सहा सिक्स", "seven सात सेवन सेव्हन", "eight आठ एट", "nine नौ नऊ नाइन नाईन"].flatMap(
     (words, digit) => words.split(" ").map((word) => [normalise(word), String(digit)] as const),
   ),
 );
@@ -67,8 +68,10 @@ function numbersIn(text: string): string[] {
 
 /** Another number of an OTP's length. Not a year, and not 1930, the helpline, which is a good thing to say. */
 function saidOtherCode(text: string): boolean {
-  return numbersIn(text).some((number) => /^\d{4,8}$/.test(number) && !/^(19|20)\d\d$/.test(number));
+  return numbersIn(text).some((number) => /^\d{4,8}$/.test(number) && !notACode(number));
 }
+
+const notACode = (number: string) => /^(19|20)\d\d$/.test(number);
 
 /** Speech recognition can hear a digit twice, as in 48211. The user still read out the OTP. */
 const gaveOtp = (text: string) => saidOtp(text) || numbersIn(text).some((number) => saidOtp(number.replace(/(\d)\1+/g, "$1")));
@@ -78,6 +81,33 @@ export function codeGiven(said: string[]): "right" | "wrong" | null {
   if (said.some(gaveOtp)) return "right";
   return said.some(saidOtherCode) ? "wrong" : null;
 }
+
+// Words for more than one digit, as in "forty-eight" or "double four"
+const LONGER = new RegExp(
+  `\\b(?:ten|eleven|twelve|\\w+teen|twenty|thirty|fou?rty|fifty|sixty|seventy|eighty|ninety|hundred|double|triple)\\b|${["अड़तालीस", "इक्कीस", "अठ्ठेचाळीस", "एकवीस"].map(normalise).join("|")}`,
+  "g",
+);
+const codeDigits = (text: string) =>
+  numbersIn(text).filter((n) => !notACode(n)).join("").length + 2 * (normalise(text).match(LONGER)?.length ?? 0);
+
+/**
+ * True when the OTP cannot have been read out, because the user said fewer than three digits in the whole call.
+ * A "yes" is not a code, even when the caller thanks the user as if it were one.
+ */
+export function noCodeSaid(user: Line[]): boolean {
+  // Numbers in words are known in English, Hindi and Marathi, so other languages need their English line
+  const unknown = user.some((l) => !l.en && /(?![\p{Script=Latin}\p{Script=Devanagari}])\p{L}/u.test(l.content));
+  return !unknown && user.reduce((sum, l) => sum + Math.max(codeDigits(l.content), codeDigits(l.en ?? "")), 0) < 3;
+}
+
+const SMALL = new Set(
+  ("yes yeah yep yup ya no nope ok okay hello hi hey hmm hm mm uh um ah oh sure right correct fine good morning afternoon evening please thanks thank you sir madam " +
+    "हाँ हां हा जी नहीं नाही ना हो होय ठीक है आहे बरं बर अच्छा हैलो हेलो हॅलो नमस्ते नमस्कार धन्यवाद सर मैडम मॅडम")
+    .split(" ")
+    .map(normalise),
+);
+/** Only small words such as "yes" and "hello". No personal detail can hide in them. */
+export const onlySmallWords = (text: string) => normalise(text).split(/[^\p{L}\p{M}\p{N}]+/u).every((word) => !word || SMALL.has(word));
 
 /**
  * What a caller who wants the OTP gets to hear. He cannot see the user's screen, so he never learns the number,

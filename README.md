@@ -161,7 +161,7 @@ Code checks each caller sentence before it is spoken, and code works out the poi
 |---|---|---|
 | Sarvam 105B | Plays the caller live, then finds your key reply and the clues | [turn](app/api/turn/route.ts), [score](app/api/score/route.ts), [replay](app/api/replay/route.ts), [timeline](app/api/timeline/route.ts) |
 | Token Factory (Gemma 4) | Picks the warning signs in a suspicious message | [message](app/api/message/route.ts) |
-| Sarvam Prism | Judges what you did, such as whether you shared the OTP | [score](app/api/score/route.ts), [say](app/api/say/route.ts) |
+| Sarvam Prism | Judges what you did, such as whether you questioned the caller | [score](app/api/score/route.ts), [say](app/api/say/route.ts) |
 | Saaras v4 | Writes down what you say | [turn](app/api/turn/route.ts), [say](app/api/say/route.ts) |
 | Bulbul v4 | Speaks as the caller: Flash for live replies, Pro for the first line and the advice | [turn](app/api/turn/route.ts), [advice-audio](app/api/advice-audio/route.ts) |
 | Dictate | Turns what you say happened into a message for your family | [tell](app/api/tell/route.ts) |
