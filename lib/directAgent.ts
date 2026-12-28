@@ -25,6 +25,8 @@ type Reply = { heard: string; heardEn?: string; reply?: string; replyEn?: string
 
 const RATE = 16_000;
 const LONG_SILENCE = 9;
+/** Opening the microphone makes a phone switch its sound over. A word spoken within this many ms can be lost. */
+const SWITCH_OVER = 1000;
 
 export class DirectAgent {
   private options: Options;
@@ -43,6 +45,8 @@ export class DirectAgent {
   private waited = 0;
   private silences = 0;
   private floor = 0.003;
+  /** When the phone will play every word. */
+  private ready = 0;
 
   constructor(options: Options) {
     this.options = options;
@@ -57,6 +61,7 @@ export class DirectAgent {
     });
     if (this.stopped) return stream.getTracks().forEach((t) => t.stop());
     this.stream = stream;
+    this.ready = performance.now() + SWITCH_OVER;
     const source = this.context.createMediaStreamSource(stream);
     const processor = this.context.createScriptProcessor(2048, 1, 1);
     const silent = this.context.createGain();
@@ -176,6 +181,10 @@ export class DirectAgent {
     if (this.stopped) return;
     if (data.heard && audio) this.add({ role: "user", content: data.heard, en: data.heardEn }, audio);
     if (!data.reply) return this.listen();
+    // Only the first line can come this early
+    const wait = this.ready - performance.now();
+    if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
+    if (this.stopped) return;
 
     this.set("speaking");
     const line: Line = { role: "bot", content: data.reply, en: data.replyEn };

@@ -204,6 +204,8 @@ Five people we know tried it on 26 December 2026. It is a small group, so take i
 
 They asked for more pressure, more kinds of caller and simple warning signs. We added Harder calls, the Family call and a list of signs on every scam result. [All five replies](docs/how-it-works.md#what-testers-said).
 
+On 27 December a friend finished a Bank call on his Android phone without any help and gave no OTP. He noticed that the caller's first words were cut off, so the next day we [changed how a call starts](docs/how-it-works.md#a-first-word-that-went-missing).
+
 ## Phones, tablets and computers
 
 | Checked | How |

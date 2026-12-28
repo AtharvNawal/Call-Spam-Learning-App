@@ -5,6 +5,7 @@ import type { ConversationAgent } from "@sarvam/voice-agents-sdk/browser";
 import { noMicrophone } from "./browser";
 import type { VoiceIds } from "./proxy";
 import { DirectAgent, type CallState, type DirectContext } from "./directAgent";
+import { keepAwake } from "./sound";
 import { addLine, spoken, type Line } from "./transcript";
 
 export type Phase = "idle" | "connecting" | "live";
@@ -61,7 +62,7 @@ export function useVoiceCall(ids: VoiceIds | null) {
   const [unheard, setUnheard] = useState(false);
   const [recording, setRecording] = useState<Recording | null>(null);
   const level = useRef({ value: 0, user: false });
-  const current = useRef<{ agent: Agent; request: CallRequest; lines: Line[]; clips: (Blob | null)[]; timer?: ReturnType<typeof setTimeout> } | null>(null);
+  const current = useRef<{ agent: Agent; request: CallRequest; lines: Line[]; clips: (Blob | null)[]; quiet: () => void; timer?: ReturnType<typeof setTimeout> } | null>(null);
 
   // Loaded early so that the Answer tap can start audio without waiting
   useEffect(() => void loadSdk(), []);
@@ -72,6 +73,7 @@ export function useVoiceCall(ids: VoiceIds | null) {
     current.current = null; // later callbacks from this call are ignored
     clearTimeout(call.timer);
     call.agent.stop().catch(() => {});
+    call.quiet();
     level.current = { value: 0, user: false };
     setPhase("idle");
     return call;
@@ -188,7 +190,7 @@ export function useVoiceCall(ids: VoiceIds | null) {
                 endCallback: onCallerEnd,
                 onDropped: (problem) => live() && fail(problem),
               });
-        current.current = { agent, request, lines: [], clips: [] };
+        current.current = { agent, request, lines: [], clips: [], quiet: keepAwake() };
         // The SDK gives no error for a blocked microphone: the call would only stay silent
         const mic = sdk ? await navigator.mediaDevices.getUserMedia({ audio: true }) : null;
         try {
