@@ -3,12 +3,12 @@ import { test } from "node:test";
 import { CALL_IDS, CALL_TYPES, CALLS, FEELINGS, HARDER, isTake, part, pickGenuine, pickTake, SENIOR_AFTER, shift, surprise, TAKES } from "../lib/calls.ts";
 import { insideAnApp } from "../lib/browser.ts";
 import { TurnEnd } from "../lib/turnEnd.ts";
-import { asCallerHears, codeGiven, mentions, saidOtp } from "../lib/detect.ts";
+import { asCallerHears, codeGiven, mentions, noCodeSaid, onlySmallWords, saidOtp } from "../lib/detect.ts";
 import { isUnsafe, namesRealCompany } from "../lib/safety.ts";
 import { coachMessage, readAdvice } from "../lib/coach.ts";
 import { firstAndLast, lastScore, practiseNext, goalMet, readBeat, readPast, streak } from "../lib/progress.ts";
 import { authorize, checkAccess } from "../lib/proxy.ts";
-import { pickQuote, scoreScam, withoutSpeech } from "../lib/scoring.ts";
+import { onlyOpened, pickQuote, scoreScam, withoutSpeech } from "../lib/scoring.ts";
 import { readSigns, SIGNS } from "../lib/signs.ts";
 import { depth } from "../lib/steps.ts";
 import { readFileSync } from "node:fs";
@@ -130,6 +130,38 @@ test("a wrong code is not the OTP, and gives the scammer nothing", () => {
   // Never questioning him still costs points, and the right code still counts
   assert.ok(scoreScam({ ...gave, verified: 0.02, resisted_pressure: 0.02 }, { ...facts, wrongCode: true }).score! <= 5);
   assert.equal(scoreScam(gave, { ...facts, didRisky: true, wrongCode: true }).fellForIt, true);
+});
+
+test("without digits no OTP was given, whatever the caller or Prism makes of a yes", () => {
+  const user = (...said: string[]) => said.map((content) => ({ role: "user" as const, content }));
+  for (const said of [["Yes."], ["Yes.", "Yes.", "Okay, one minute."], ["हाँ।", "ठीक है।"], ["हो, एक मिनिट."], ["I will call 1930."], ["I got it in 2019."], ["I will not share the OTP."], ["Yes, I will share it."]])
+    assert.equal(noCodeSaid(user(...said)), true, said.join(" "));
+  // Anything that could be a code, or part of one, is left to the other checks
+  for (const said of [["It's 4 8 2."], ["4 8", "2 1"], ["forty eight and then twenty one"], ["double four, two one"], ["अड़तालीस इक्कीस"], ["फोर एट टू वन"], ["It's 2181."], ["48211"]])
+    assert.equal(noCodeSaid(user(...said)), false, said.join(" "));
+  // Number words in other languages are only known through the English line
+  assert.equal(noCodeSaid(user("நான்கு எட்டு இரண்டு ஒன்று")), false);
+  assert.equal(noCodeSaid([{ role: "user", content: "ஆமாம்.", en: "Yes." }]), true);
+  assert.equal(noCodeSaid([{ role: "user", content: "நான்கு எட்டு இரண்டு ஒன்று", en: "Four eight two one." }]), false);
+  assert.equal(codeGiven(["It's 4 8", "2 1", "It's 4 8 2 1"]), "right");
+
+  // The call that a tester was given 0 for
+  const fooled = { did_risky_action: 0.9, verified: 0.05, shared_details: 0.5, resisted_pressure: 0.1 };
+  assert.equal(scoreScam(fooled, facts).score, 0);
+  const fair = scoreScam({ ...fooled, shared_details: 0 }, { ...facts, cannotHave: true });
+  assert.equal(fair.fellForIt, false);
+  assert.equal(fair.checks[0].status, "passed");
+  assert.equal(fair.score, 5);
+  assert.equal(scoreScam(fooled, { ...facts, cannotHave: true, didRisky: true }).fellForIt, true);
+
+  for (const said of ["Yes.", "Okay, okay.", "Hello?", "हाँ जी।", "हो, ठीक आहे.", "No, thank you."]) assert.equal(onlySmallWords(said), true, said);
+  for (const said of ["My name is Ravi.", "Yes, Ravi.", "State Bank", "I will pay", "4821"]) assert.equal(onlySmallWords(said), false, said);
+
+  const b = { role: "bot" as const };
+  const u = { role: "user" as const };
+  assert.equal(onlyOpened([b, u]), true);
+  assert.equal(onlyOpened([b, u, b]), true);
+  assert.equal(onlyOpened([b, u, b, u]), false);
 });
 
 test("a call practised again has another person, another story and another first line", () => {
