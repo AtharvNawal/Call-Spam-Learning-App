@@ -14,7 +14,14 @@ const swap = (find, put) => {
   html = html.replace(find, put);
 };
 // On Vercel without a Sarvam key the app cannot make calls, so the buttons keep opening the demo.
-if (!process.env.VERCEL || process.env.SARVAM_API_KEY) swap("const APP=''", "const APP='/app'");
+if (!process.env.VERCEL || process.env.SARVAM_API_KEY) {
+  swap("const APP=''", "const APP='/app'");
+  // The sample links to the app as well
+  const sample = new URL("demo.html", to);
+  const page = await readFile(sample, "utf8");
+  if (!page.includes("const APP=''")) throw new Error("demo.html no longer has: const APP=''");
+  await writeFile(sample, page.replace("const APP=''", "const APP='/app'"));
+}
 // The picture shown when the link is shared needs the full site address. Vercel provides it.
 const address = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 if (address) swap('content="/share.png"', `content="https://${address}/share.png"`);
