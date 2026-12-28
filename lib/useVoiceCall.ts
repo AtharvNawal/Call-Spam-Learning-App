@@ -28,10 +28,15 @@ function kitAudio(sdk: Sdk) {
     sourceNode?: AudioNode;
     inputWorklet?: AudioNode;
   };
+  let opened = () => {};
+  /** The kit has its microphone. It opens it only after its start() is over. */
+  const ready = new Promise<void>((resolve) => (opened = resolve));
   const start = inside.start?.bind(audio);
-  if (start)
+  if (!start) opened();
+  else
     inside.start = async (callback) => {
       await start(callback);
+      opened();
       if (!inside.playbackContext || !inside.outputGainNode) return;
       inside.outputGainNode.disconnect();
       inside.outputGainNode.connect(louder(inside.playbackContext));
@@ -46,7 +51,7 @@ function kitAudio(sdk: Sdk) {
     inside.sourceNode = source;
     inside.mediaStream = stream;
   };
-  return { audio, useMicrophone, release };
+  return { audio, ready, useMicrophone, release };
 }
 
 /** One clip per transcript line, held in memory only. */
@@ -253,7 +258,8 @@ export function useVoiceCall(ids: VoiceIds | null) {
           (stream) => (agent instanceof DirectAgent ? agent : kit)?.useMicrophone(stream),
           () => (agent instanceof DirectAgent ? agent : kit)?.release(),
         ));
-        void speaker.start().catch(() => {});
+        // The last microphone opened decides where the call is heard, so this one must come after the call's own
+        void Promise.resolve(kit?.ready).then(() => (live() ? speaker.start() : undefined)).catch(() => {});
         if (!(await agent.waitForConnect(10))) throw new Error("timeout");
         if (!live()) return void agent.stop();
         setPhase("live");
