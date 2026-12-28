@@ -6,11 +6,47 @@ import { noMicrophone } from "./browser";
 import type { VoiceIds } from "./proxy";
 import { DirectAgent, type CallState, type DirectContext } from "./directAgent";
 import { keepAwake } from "./sound";
+import { louder, Speaker } from "./speaker";
 import { addLine, spoken, type Line } from "./transcript";
 
 export type Phase = "idle" | "connecting" | "live";
 export type EndedBy = "user" | "caller" | "timeout" | "tap";
 export type Problem = "mic" | "busy" | "dropped" | "failed";
+
+/**
+ * The kit has no way to change the microphone during a call, and can only multiply its sound. So this reaches inside:
+ * louder() goes between its sound and the phone, and useMicrophone() replaces its microphone.
+ */
+function kitAudio(sdk: Sdk) {
+  const audio = new sdk.BrowserAudioInterface(16000);
+  const inside = audio as unknown as {
+    start?: (callback: never) => Promise<void>;
+    playbackContext?: AudioContext;
+    outputGainNode?: AudioNode;
+    audioContext?: AudioContext;
+    mediaStream?: MediaStream;
+    sourceNode?: AudioNode;
+    inputWorklet?: AudioNode;
+  };
+  const start = inside.start?.bind(audio);
+  if (start)
+    inside.start = async (callback) => {
+      await start(callback);
+      if (!inside.playbackContext || !inside.outputGainNode) return;
+      inside.outputGainNode.disconnect();
+      inside.outputGainNode.connect(louder(inside.playbackContext));
+    };
+  const useMicrophone = (stream: MediaStream) => {
+    if (!inside.audioContext || !inside.inputWorklet || !inside.sourceNode) return;
+    const source = inside.audioContext.createMediaStreamSource(stream);
+    source.connect(inside.inputWorklet);
+    inside.sourceNode.disconnect();
+    inside.mediaStream?.getTracks().forEach((track) => track.stop());
+    inside.sourceNode = source;
+    inside.mediaStream = stream;
+  };
+  return { audio, useMicrophone };
+}
 
 /** One clip per transcript line, held in memory only. */
 export type Recording = { lines: Line[]; clips: (Blob | null)[] };
@@ -61,8 +97,11 @@ export function useVoiceCall(ids: VoiceIds | null) {
   /** The call is on, but nothing has come from the user's microphone. */
   const [unheard, setUnheard] = useState(false);
   const [recording, setRecording] = useState<Recording | null>(null);
+  /** On the loudspeaker, or in the earpiece. Null when the browser does not let us choose. */
+  const [loud, setLoud] = useState<boolean | null>(null);
+  const wantsLoud = useRef(true); // kept for the next call
   const level = useRef({ value: 0, user: false });
-  const current = useRef<{ agent: Agent; request: CallRequest; lines: Line[]; clips: (Blob | null)[]; quiet: () => void; timer?: ReturnType<typeof setTimeout> } | null>(null);
+  const current = useRef<{ agent: Agent; request: CallRequest; lines: Line[]; clips: (Blob | null)[]; quiet: () => void; speaker?: Speaker; timer?: ReturnType<typeof setTimeout> } | null>(null);
 
   // Loaded early so that the Answer tap can start audio without waiting
   useEffect(() => void loadSdk(), []);
@@ -74,6 +113,7 @@ export function useVoiceCall(ids: VoiceIds | null) {
     clearTimeout(call.timer);
     call.agent.stop().catch(() => {});
     call.quiet();
+    call.speaker?.stop();
     level.current = { value: 0, user: false };
     setPhase("idle");
     return call;
@@ -102,6 +142,7 @@ export function useVoiceCall(ids: VoiceIds | null) {
       setMuted(false);
       setState(null);
       setUnheard(false);
+      setLoud(null);
       let spoke = false; // the caller made a sound
       let heard = false; // so did the user
       let answered = false; // in words
@@ -148,8 +189,9 @@ export function useVoiceCall(ids: VoiceIds | null) {
         const onCallerEnd = () => {
           if (live()) setTimeout(() => live() && end("caller"), 2500);
         };
+        const kit = sdk && kitAudio(sdk);
         const agent: Agent =
-          ids && sdk
+          ids && sdk && kit
             ? new sdk.ConversationAgent({
                 apiKey: "", // the proxy adds it
                 baseUrl: "/api/sarvam/",
@@ -168,7 +210,7 @@ export function useVoiceCall(ids: VoiceIds | null) {
                   agent_variables: request.variables,
                   initial_bot_message: request.openingLine,
                 },
-                audioInterface: new sdk.BrowserAudioInterface(16000),
+                audioInterface: kit.audio,
                 audioLevelCallback: onLevel,
                 transcriptCallback: async (message) =>
                   onLine({ role: message.role as Line["role"], content: spoken(message.content) }),
@@ -200,6 +242,16 @@ export function useVoiceCall(ids: VoiceIds | null) {
           mic?.getTracks().forEach((track) => track.stop()); // the agent has its own by now
         }
         if (!live()) return void agent.stop(); // hung up while connecting
+        const speaker = (current.current!.speaker = new Speaker(
+          wantsLoud.current,
+          (value) => {
+            if (!live()) return;
+            wantsLoud.current = value ?? wantsLoud.current;
+            setLoud(value);
+          },
+          (stream) => (agent instanceof DirectAgent ? agent : kit)?.useMicrophone(stream),
+        ));
+        void speaker.start().catch(() => {});
         if (!(await agent.waitForConnect(10))) throw new Error("timeout");
         if (!live()) return void agent.stop();
         setPhase("live");
@@ -232,6 +284,10 @@ export function useVoiceCall(ids: VoiceIds | null) {
     setMuted(agent.isMuted());
   }, []);
 
+  const toggleSpeaker = useCallback(() => {
+    void current.current?.speaker?.toggle().catch(() => {});
+  }, []);
+
   useEffect(() => {
     const leave = () => {
       close();
@@ -244,5 +300,5 @@ export function useVoiceCall(ids: VoiceIds | null) {
     };
   }, [close]);
 
-  return { phase, state, lines, recording, muted, unheard, level, answer, end, cancel: close, toggleMute };
+  return { phase, state, lines, recording, muted, unheard, level, loud, answer, end, cancel: close, toggleMute, toggleSpeaker };
 }

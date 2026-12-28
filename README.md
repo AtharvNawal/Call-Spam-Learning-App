@@ -207,6 +207,8 @@ They asked for more pressure, more kinds of caller and simple warning signs. We 
 
 On 27 December a friend finished a Bank call on his Android phone without any help and gave no OTP. He noticed that the caller's first words were cut off, so the next day we [changed how a call starts](docs/how-it-works.md#a-first-word-that-went-missing).
 
+On 28 December an office colleague could hear the caller only with the phone held close. Calls are now [louder on phones, with a Speaker button](docs/how-it-works.md#a-caller-too-quiet-to-hear) in Chrome on Android.
+
 ## Phones, tablets and computers
 
 | Checked | How |
@@ -214,6 +216,7 @@ On 27 December a friend finished a Bank call on his Android phone without any he
 | Screen sizes | Every screen measured at 25 sizes in English, from a 320 px phone to a 2560 px monitor, upright and on its side, with normal and larger text. The other 10 languages at 10 sizes |
 | Real phones | Calls taken on an Android phone and on an iPhone. On the iPhone the calls and screens worked without a problem |
 | Browsers | Chrome's engine, and WebKit, the engine Safari uses, at iPhone and iPad sizes. Firefox has not been tried |
+| Speaker button | Chrome on Android, where a page can choose between the loudspeaker and the earpiece. Tested with a stand-in phone in a browser, not yet on a real one |
 | Accessibility | Lighthouse gave the app 100 for accessibility, best practices and SEO, on a test copy. A screen reader starts at the heading of each new screen |
 | Opened inside another app | Where Instagram or another app gives no microphone, the screen says to open the page in Chrome or Safari and has a button that copies the link |
 
