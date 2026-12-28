@@ -119,6 +119,11 @@ const FEW_WORDS = 3;
 export const onlyNew = (said: string[], before: string[]) =>
   said.filter((s) => s.split(/\s+/).length <= FEW_WORDS || !before.some((old) => alike(s, old) >= REPEAT));
 
+/** How a caller has begun his replies: the first words of each, up to a pause. He is asked to begin in another way. */
+export const openers = (lines: string[]) => [
+  ...new Set(lines.map((l) => l.trim().split(/[,.!?।…]/)[0].split(/\s+/).slice(0, 4).join(" ").replace(/["()[\]]/g, "")).filter(Boolean)),
+];
+
 const SMALL = new Set(
   ("yes yeah yep yup ya no nope ok okay hello hi hey hmm hm mm uh um ah oh sure right correct fine good morning afternoon evening please thanks thank you sir madam " +
     "हाँ हां हा जी नहीं नाही ना हो होय ठीक है आहे बरं बर अच्छा हैलो हेलो हॅलो नमस्ते नमस्कार धन्यवाद सर मैडम मॅडम")
