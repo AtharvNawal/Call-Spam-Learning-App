@@ -33,7 +33,7 @@ const extra = {
   noMic: { en: "Try without a microphone", hi: "बिना माइक के आज़माइए", mr: "माइकशिवाय करून पहा" },
   noMicS: { en: "Tap your replies in a sample call", hi: "सैंपल कॉल में जवाब पर टैप कीजिए", mr: "नमुना कॉलमध्ये उत्तरावर टॅप करा" },
   firstT: { en: "Start your first call", hi: "अपनी पहली कॉल शुरू कीजिए", mr: "तुमचा पहिला कॉल सुरू करा" },
-  firstS: { en: "The bank call, under 2 minutes", hi: "बैंक वाली कॉल, 2 मिनट से कम", mr: "बँकेचा कॉल, 2 मिनिटांपेक्षा कमी" },
+  firstS: { en: "The bank call, about 1 minute", hi: "बैंक वाली कॉल, करीब 1 मिनट", mr: "बँकेचा कॉल, सुमारे 1 मिनिट" },
   goBack: { en: "Back", hi: "वापस", mr: "मागे" },
   about: { en: "About this app", hi: "इस ऐप के बारे में", mr: "या ॲपबद्दल" },
   declined: { en: "You didn’t take the call", hi: "आपने कॉल नहीं ली", mr: "तुम्ही कॉल घेतला नाही" },

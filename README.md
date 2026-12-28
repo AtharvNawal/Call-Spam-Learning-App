@@ -84,7 +84,7 @@ Reading it is easy. Saying it to a friendly voice in a hurry is the hard part. *
 
 Built for the Sarvam Year-End Hackathon 2026 by team Satyam. Track: Learn a New Skill. It uses [11 Sarvam products](#sarvam-products) and works in English and 10 Indian languages.
 
-## Try it in 2 minutes
+## Try it in 1 minute
 
 | Do this | You should see |
 |---|---|
@@ -92,7 +92,8 @@ Built for the Sarvam Year-End Hackathon 2026 by team Satyam. Track: Learn a New 
 | Answer and ask, **"Which bank is this?"** | He goes on, but never gives a name |
 | When he says he has sent an OTP, read out a wrong one: **"2 1 8 1"** | He says it did not work. He is told only that it was wrong, never the real number |
 | Tap **Hang up** | A score, your best line, and "You gave a wrong code, so he got nothing" |
-| Go back to the list, turn on **Live voice agent**, tap **Bank** and cut him off while he talks | He stops and listens. Sarvam records these calls |
+
+**Have one more minute?** Go back to the list, turn on **Live voice agent**, tap **Bank** and cut him off while he talks. He stops and listens. Sarvam records these calls.
 
 No microphone, or in a quiet office? [The sample calls](https://scamcall.saykart.in/demo.html) work by tapping. They follow a fixed script.
 
@@ -123,7 +124,7 @@ There is also an [intro video](https://drive.google.com/file/d/1YliK7EjaklUHCDY9
 
 **The skill.** People practise fire drills before a fire. This is a drill for scam calls: you talk, make mistakes where nothing can be lost, and try again with a harder caller.
 
-**The New Year resolution.** "This year, no scammer gets me or my parents." The goal is to score 7 or more on every kind of call. A call takes under 2 minutes, so a call or two a day can finish it in January. The app counts your days in a row and can fill in a daily reminder in Google Calendar, which you save yourself.
+**The New Year resolution.** "This year, no scammer gets me or my parents." The goal is to score 7 or more on every kind of call. A call takes about a minute and never more than two, so a call or two a day can finish it in January. The app counts your days in a row and can fill in a daily reminder in Google Calendar, which you save yourself.
 
 ## What you can do
 
@@ -204,13 +205,19 @@ Five people we know tried it on 26 December 2026. It is a small group, so take i
 
 They asked for more pressure, more kinds of caller and simple warning signs. We added Harder calls, the Family call and a list of signs on every scam result. [All five replies](docs/how-it-works.md#what-testers-said).
 
+On 27 December a friend finished a Bank call on his Android phone without any help and gave no OTP. He noticed that the caller's first words were cut off, so the next day we [changed how a call starts](docs/how-it-works.md#a-first-word-that-went-missing).
+
+On 28 December an office colleague could hear the caller only with the phone held close. Calls are now [louder on phones, with a Speaker button](docs/how-it-works.md#a-caller-too-quiet-to-hear) in Chrome on Android.
+
 ## Phones, tablets and computers
 
 | Checked | How |
 |---|---|
 | Screen sizes | Every screen measured at 25 sizes in English, from a 320 px phone to a 2560 px monitor, upright and on its side, with normal and larger text. The other 10 languages at 10 sizes |
 | Real phones | Calls taken on an Android phone and on an iPhone. On the iPhone the calls and screens worked without a problem |
-| Browsers | Chrome's engine, and WebKit, the engine Safari uses, at iPhone and iPad sizes. Firefox has not been tried |
+| Browsers | Chrome's engine, and WebKit, the engine Safari uses, at iPhone and iPad sizes. Firefox 162 on a computer: 8 main screens at 10 iPhone and iPad sizes, and calls |
+| Calls on different devices | 48 test calls, all passed: 8 kinds of phone, tablet and laptop, both kinds of call, in the engines of Chrome, Safari and Firefox. The device, the microphone and the caller were stand-ins |
+| Speaker button | Chrome on Android, where a page can choose between the loudspeaker and the earpiece. Tested with a stand-in phone in a browser, not yet on a real one |
 | Accessibility | Lighthouse gave the app 100 for accessibility, best practices and SEO, on a test copy. A screen reader starts at the heading of each new screen |
 | Opened inside another app | Where Instagram or another app gives no microphone, the screen says to open the page in Chrome or Safari and has a button that copies the link |
 
