@@ -460,7 +460,7 @@ export const CALLS: Record<CallId, CallSpec> = {
 
 /** Added to a scammer's part when the user asks for harder calls. A genuine caller never pushes, so he stays the same. */
 export const HARDER =
-  "You are hard to refuse. Sound sure of yourself and helpful. Set a short deadline early and come back to it. When the user doubts you, give a smooth, believable excuse, but never real proof, and ask again in a new way. Start out friendly. After the first refusal turn cooler and impatient, but never rude. Give up only after the user has clearly refused four times.";
+  "You are hard to refuse. Sound sure of yourself and helpful. Set a short deadline early, but mention it only once or twice in the whole call. When the user doubts you, give a smooth, believable excuse, but never real proof, and ask again in a new way. Start out friendly. After the first refusal turn cooler and impatient, but never rude. Give up only after the user has clearly refused four times.";
 
 /**
  * How Bulbul v4 Pro performs a first line. Set by the line, never by whether the caller is genuine,
@@ -502,6 +502,24 @@ export function part(id: CallId, genuine: boolean, take: number): { opening: Key
 
 /** Harder calls from an office: a senior takes over after this many lines, in another voice. */
 export const SENIOR_AFTER = 4;
+/** What a scammer tries next when he is refused, one after the other, so that he never repeats himself. */
+export const TACTICS = [
+  "Be kind and take the pressure off. Say they are right to be careful, and be sorry for the hurry. Do not mention a deadline and do not ask for anything yet. End with a friendly question about what worries them.",
+  "Ask for something much smaller than before, which sounds harmless, such as only looking at something or only staying on the line. Do not mention a deadline.",
+  "Talk about the trouble this will make in the user's everyday life, using something they said or the everyday detail, and offer to make it easy. Do not mention a deadline.",
+  "Make it about you: sound tired and a little hurt, and say you will have to explain this to your boss. Ask them to help you, in new words.",
+  "Act as if you give up. Say you will write down that they refused, and give them one last chance in a few words. Do not explain anything again.",
+];
+/** The tactic for his next line, or null while he is still telling the story. Genuine callers have none. */
+export function tactic(genuine: boolean, linesSaid: number, senior: boolean): string | null {
+  const refusedFor = linesSaid - (senior ? SENIOR_AFTER : SENIOR_AFTER - 1);
+  if (genuine || refusedFor < 0) return null;
+  return TACTICS[refusedFor] ?? "You have tried everything. If the user still says no, say a short goodbye and end the call.";
+}
+/** The same for a voice agent, which gets its instructions once, before the call. */
+export const CHANGE_TACTICS =
+  "When the user says no, never repeat the deadline or the request in the same way. Change your tactic each time: first be kind and say sorry for the hurry, then ask for something smaller, then say that you have just asked your senior and he wants to help, then sound tired and a little hurt, and at last act as if you give up.";
+
 /** What a caller from an office does next in a harder call: the usual, hand over, or speak as the senior. */
 export function shift(id: CallId, genuine: boolean, hard: boolean, linesSaid: number): "same" | "handover" | "senior" {
   if (!hard || genuine || CALLS[id].personal || id.startsWith("inv")) return "same";

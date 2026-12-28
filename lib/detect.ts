@@ -118,3 +118,10 @@ export function asCallerHears(text: string, english = ""): string {
   if (saidOtherCode(text) || saidOtherCode(english)) return "(The user read out a number. It did not work: it is not the OTP.)";
   return text;
 }
+
+/** Two sentences that share nearly all the words of the shorter one. Very short ones, like "I see.", may come back. */
+export function nearlySame(a: string, b: string): boolean {
+  const [one, two] = [a, b].map((text) => new Set(text.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? []));
+  const shorter = Math.min(one.size, two.size);
+  return shorter >= 4 && [...one].filter((word) => two.has(word)).length / shorter >= 0.75;
+}

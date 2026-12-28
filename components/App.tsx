@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
-import { CALL_TYPES, CALLS, DAY_NUMBER, DAYS, HARDER, isCallId, isTake, part, pickGenuine, pickTake, surprise, AFTER_SCAM, LESSON, type CallId, type CallType, type Profile } from "@/lib/calls";
+import { CALL_TYPES, CALLS, DAY_NUMBER, DAYS, CHANGE_TACTICS, HARDER, isCallId, isTake, part, pickGenuine, pickTake, surprise, AFTER_SCAM, LESSON, type CallId, type CallType, type Profile } from "@/lib/calls";
 import { firstAndLast, goalMet, lastScore, loadDays, loadPast, noteDay, practiseNext, streak, readBeat, savePast, type Past } from "@/lib/progress";
 import { callsLeft, countCall } from "@/lib/limit";
 import type { VoiceIds } from "@/lib/proxy";
@@ -390,7 +390,7 @@ export function App() {
         language,
         caller_name: tr("en", spec.name),
         firm: spec.firm,
-        scene: hard && !genuine ? `${scene} ${HARDER}` : scene,
+        scene: genuine ? scene : [scene, hard ? HARDER : "", CHANGE_TACTICS].join(" ").replace("  ", " "),
         goal: version.goal,
         clues: genuine ? "None. This is a genuine caller." : spec.scam!.clues.map((c) => c.meaning).join(" "),
         profile_detail: spec.detail[profile],

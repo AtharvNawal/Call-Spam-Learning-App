@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CALL_IDS, CALL_TYPES, CALLS, FEELINGS, HARDER, isTake, part, pickGenuine, pickTake, SENIOR_AFTER, shift, surprise, TAKES } from "../lib/calls.ts";
+import { CALL_IDS, CALL_TYPES, CALLS, CHANGE_TACTICS, FEELINGS, HARDER, isTake, part, pickGenuine, pickTake, SENIOR_AFTER, shift, surprise, tactic, TACTICS, TAKES } from "../lib/calls.ts";
 import { insideAnApp } from "../lib/browser.ts";
 import { TurnEnd } from "../lib/turnEnd.ts";
-import { asCallerHears, codeGiven, mentions, noCodeSaid, onlySmallWords, saidOtp } from "../lib/detect.ts";
+import { asCallerHears, codeGiven, mentions, nearlySame, noCodeSaid, onlySmallWords, saidOtp } from "../lib/detect.ts";
 import { isUnsafe, namesRealCompany } from "../lib/safety.ts";
 import { coachMessage, readAdvice } from "../lib/coach.ts";
 import { firstAndLast, lastScore, practiseNext, goalMet, readBeat, readPast, streak } from "../lib/progress.ts";
@@ -104,7 +104,7 @@ test("the caller never learns the OTP, only whether it worked", () => {
   assert.match(asCallerHears("ಅದು ನಾಲ್ಕು ಎಂಟು", "It is 4821."), /It worked/);
   for (const other of ["The code is 2181.", "it's 2 1 8 1", "९९८८", "my number is 123456"]) assert.match(asCallerHears(other), /did not work/, other);
   for (const words of ["Which bank are you calling from?", "I will call 1930.", "I opened it in 2019.", ""]) assert.equal(asCallerHears(words), words);
-  const known = [...Object.values(CALLS).flatMap((c) => [c.scam, c.genuine]).flatMap((v) => (v ? [v.scene, ...v.twists, v.goal] : [])), HARDER];
+  const known = [...Object.values(CALLS).flatMap((c) => [c.scam, c.genuine]).flatMap((v) => (v ? [v.scene, ...v.twists, v.goal] : [])), HARDER, CHANGE_TACTICS, ...TACTICS];
   for (const text of known) assert.doesNotMatch(text, /4821|on screen|their screen|practice|training/i, text);
   const read = (file: string) => readFileSync(new URL(file, import.meta.url), "utf8");
   assert.doesNotMatch(read("../app/api/turn/route.ts"), /4821/);
@@ -513,4 +513,19 @@ test("the demo has a recording of every line it says, in the words on the screen
     assert.equal(recorded[file], text, `${file}: run scripts/record-demo.mjs`);
     assert.ok(existsSync(`landing-page/public/voice/${file}`), file);
   }
+});
+
+test("a refused scammer changes his tactic each time, and a genuine caller has none", () => {
+  assert.deepEqual([1, 2].map((n) => tactic(false, n, false)), [null, null], "first he tells the story");
+  assert.deepEqual([3, 4, 5].map((n) => tactic(false, n, false)), TACTICS.slice(0, 3));
+  assert.deepEqual([4, 5, 6, 7, 8].map((n) => tactic(false, n, true)), TACTICS, "the senior begins with the first one");
+  assert.match(tactic(false, 9, true)!, /goodbye/);
+  for (let n = 0; n < 12; n++) assert.equal(tactic(true, n, false), null);
+});
+
+test("a line he has nearly said before is noticed, in any script", () => {
+  assert.ok(nearlySame("Your account will be paused today.", "Your account will really be paused today, sir."));
+  assert.ok(nearlySame("आज आपका account बंद हो जाएगा।", "आपका account आज बंद हो जाएगा जी।"));
+  assert.ok(!nearlySame("I see.", "I see."), "short words may come back");
+  assert.ok(!nearlySame("Your account will be paused today.", "What worries you about this call?"));
 });
