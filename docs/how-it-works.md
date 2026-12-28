@@ -60,6 +60,10 @@ In all but the first group, what you say is written down in your language and al
 
 These are the languages that Sarvam's voice model, Bulbul, speaks itself. An earlier version had all 22 scheduled languages, but 12 of them needed a borrowed voice or had none, so we took them out.
 
+## The demo without a microphone
+
+The script is fixed, so the caller's 50 lines and pieces of advice were recorded once with Bulbul v4 Pro in English, Hindi and Marathi. The page plays those files. If one does not play, the device's own voice reads the line, and if the device has none, the page says so and shows the text. Playing it sends nothing to Sarvam and needs no key.
+
 ## Tools outside the call
 
 - **Check a message.** Add a picture of a message or letter. The app lists the warning signs it finds and quotes the words that show them. It never says a message is safe.
