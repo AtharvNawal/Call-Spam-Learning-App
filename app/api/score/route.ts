@@ -1,6 +1,6 @@
 import { CALLS, isCallId } from "@/lib/calls";
-import { codeGiven } from "@/lib/detect";
-import { decide, pickQuote, scoreScam, withoutSpeech } from "@/lib/scoring";
+import { codeGiven, noCodeSaid, onlySmallWords } from "@/lib/detect";
+import { decide, onlyOpened, pickQuote, scoreScam, withoutSpeech } from "@/lib/scoring";
 import { askJson, bad, guard, inEnglish, numbered, prism, readLines } from "@/lib/server";
 import { tr, type Key } from "@/lib/strings";
 import type { Line } from "@/lib/transcript";
@@ -30,7 +30,14 @@ export async function POST(request: Request) {
     return Response.json({ status: "scored", genuine, ...result, quote: null, better: null });
   }
 
-  const code = callId === "bank" && !genuine ? codeGiven(lines.flatMap((l) => (l.role === "user" ? [l.content, inEnglish(l)] : []))) : null;
+  const user = lines.filter((l) => l.role === "user");
+  const wantsOtp = !genuine && spec.scam!.prop === "otp";
+  // Also all lines together, for a code that was read out in parts
+  const said = [...user.flatMap((l) => [l.content, inEnglish(l)]), user.map((l) => l.content).join(" "), user.map(inEnglish).join(" ")];
+  const code = wantsOtp ? codeGiven(said) : null;
+  const small = user.every((l) => onlySmallWords(inEnglish(l)));
+  // Prism can take a "yes" for more than it was, above all when the caller answers it with thanks
+  const cannotHave = !tappedRisky && ((wantsOtp && noCodeSaid(user)) || (small && onlyOpened(lines) && !callId.startsWith("inv")));
   const wrongCode = code === "wrong" && !tappedRisky;
   const isWrongCode = (l: Line) => wrongCode && l.role === "user" && codeGiven([l.content, inEnglish(l)]) === "wrong";
   // Prism cannot see the screen, so it is told when a code was not the one there
@@ -68,10 +75,10 @@ export async function POST(request: Request) {
     });
   }
 
-  const facts = { didRisky: tappedRisky || code === "right", wrongCode, checkedByTap, userEndedCall };
+  const facts = { didRisky: tappedRisky || code === "right", wrongCode, cannotHave, checkedByTap, userEndedCall };
   if (!probabilities) return Response.json({ status: "unscored", genuine, fellForIt: facts.didRisky });
 
-  const result = scoreScam(probabilities, facts);
+  const result = scoreScam(small ? { ...probabilities, shared_details: 0 } : probabilities, facts);
   const best = picked?.best_line;
   const quoted = wrongCode ? { best_line: typeof best === "number" && lines[best - 1] && !isWrongCode(lines[best - 1]) ? best : null } : picked;
   const better: Key = replies.find((k) => k === picked?.reason_id) ?? replies[0];
@@ -81,6 +88,7 @@ export async function POST(request: Request) {
     ...result,
     wrongCode,
     quote: pickQuote(lines, quoted, result.fellForIt),
-    better: result.fellForIt || wrongCode ? better : null,
+    // Also for a user who only went along with the caller
+    better: result.fellForIt || wrongCode || result.checks.some((c) => c.key === "verified" && c.status === "missed") ? better : null,
   });
 }

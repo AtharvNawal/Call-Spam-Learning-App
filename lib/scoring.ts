@@ -14,6 +14,8 @@ export type Facts = {
   didRisky: boolean;
   /** The user read out a code, but not the OTP. The scammer has nothing, so this overrides Prism too. */
   wrongCode?: boolean;
+  /** The transcript itself shows that the user cannot have done it. This overrides Prism as well. */
+  cannotHave?: boolean;
   checkedByTap: boolean;
   userEndedCall: boolean;
 };
@@ -26,7 +28,7 @@ export type Probabilities = {
 };
 
 export function scoreScam(p: Probabilities, facts: Facts) {
-  const risky: Answer = facts.didRisky ? "yes" : facts.wrongCode ? "no" : decide(p.did_risky_action);
+  const risky: Answer = facts.didRisky ? "yes" : facts.wrongCode || facts.cannotHave ? "no" : decide(p.did_risky_action);
   const verified: Answer = facts.checkedByTap ? "yes" : decide(p.verified);
   const details = decide(p.shared_details);
   let resisted: Answer = decide(p.resisted_pressure);
@@ -52,6 +54,12 @@ export function scoreScam(p: Probabilities, facts: Facts) {
   let score = available ? Math.round((earned / available) * 10) : null;
   if (score !== null && risky === "yes") score = Math.min(score, 4);
   return { score, checks, fellForIt: risky === "yes" };
+}
+
+/** The caller had only said his first line, which asks for nothing yet. */
+export function onlyOpened(lines: { role: "user" | "bot" }[]): boolean {
+  const last = lines.findLastIndex((l) => l.role === "user");
+  return lines.slice(0, Math.max(0, last)).filter((l) => l.role === "bot").length <= 1;
 }
 
 /** What happened when the user never spoke: hung up on the caller (safe), or was not heard (silent). */

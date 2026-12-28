@@ -28,6 +28,7 @@ The caller is told only whether a code was right. He never knows the number on t
 
 - **Voice, not a quiz.** The pressure of a scam is in the voice and the hurry. A multiple-choice question has neither.
 - **The points are worked out in code.** Prism answers simple questions about what you did, and fixed rules turn the answers into a score. When Prism is unsure, that check is left out, not guessed.
+- **A "yes" is not an OTP.** On 28 December 2026 a tester said only "Yes" and got 0 out of 10. When we tried such calls and the caller answered "Thank you, that worked", Prism was no longer sure that the OTP had stayed secret. Now code decides first: without digits, no OTP was given. In every call except the investment story, small words such as "yes" to the caller's first line are not counted as agreeing.
 - **A prompt is not a safety control.** Code checks the caller's sentences before they are spoken. It blocks links, long numbers and requests for a PIN or password. The only OTP a caller may ask for is the pretend one on the screen.
 - **Advice comes from us.** The better replies and spoken advice are fixed lines. The coach writes its own sentences, and code checks them before you see them.
 - **Nothing to sign up for.** There is no account and no database. Scores stay in the browser.
