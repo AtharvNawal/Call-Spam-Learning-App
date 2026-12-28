@@ -30,7 +30,7 @@ const extra = {
   sayWait: { en: "Checking…", hi: "जाँच रहे हैं…", mr: "तपासत आहोत…" },
   failed: { en: "That did not work. Try again.", hi: "यह नहीं हो पाया। फिर कोशिश करें।", mr: "हे झाले नाही. पुन्हा प्रयत्न करा." },
   cyber: { en: "or visit cybercrime.gov.in", hi: "या cybercrime.gov.in पर जाएँ", mr: "किंवा cybercrime.gov.in ला भेट द्या" },
-  noMic: { en: "Try without a microphone", hi: "बिना माइक के आज़माइए", mr: "माइकशिवाय करून पहा" },
+  noMic: { en: "No mic? See a sample call", hi: "माइक नहीं है? सैंपल कॉल देखिए", mr: "माइक नाही? नमुना कॉल पहा" },
   noMicS: { en: "Tap your replies in a sample call", hi: "सैंपल कॉल में जवाब पर टैप कीजिए", mr: "नमुना कॉलमध्ये उत्तरावर टॅप करा" },
   firstT: { en: "Start your first call", hi: "अपनी पहली कॉल शुरू कीजिए", mr: "तुमचा पहिला कॉल सुरू करा" },
   firstS: { en: "The bank call, about 1 minute", hi: "बैंक वाली कॉल, करीब 1 मिनट", mr: "बँकेचा कॉल, सुमारे 1 मिनिट" },
