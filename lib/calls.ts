@@ -460,7 +460,7 @@ export const CALLS: Record<CallId, CallSpec> = {
 
 /** Added to a scammer's part when the user asks for harder calls. A genuine caller never pushes, so he stays the same. */
 export const HARDER =
-  "You are hard to refuse. Sound sure of yourself and helpful. Set a short deadline early and come back to it. When the user doubts you, give a smooth, believable excuse, but never real proof, and ask again in a new way. Start out friendly. After the first refusal turn cooler and impatient, but never rude. Give up only after the user has clearly refused four times.";
+  "You are hard to refuse. Sound sure of yourself and helpful. Set a short deadline early and come back to it. When the user doubts you, give a smooth, believable excuse, but never real proof, and ask again in a new way. Start out friendly. After the first refusal turn cooler and impatient, but never rude. Give up only after the user has clearly refused five times.";
 
 /**
  * How Bulbul v4 Pro performs a first line. Set by the line, never by whether the caller is genuine,
@@ -499,6 +499,30 @@ export function part(id: CallId, genuine: boolean, take: number): { opening: Key
     scene: `${version.scene} ${version.twists[take % 3]} ${genuine ? "" : `${HIDES} `}Your manner: ${manner}`,
   };
 }
+
+const GIVE_UP = "You have tried enough. Give up now: say one short, polite goodbye, ask for nothing more, and finish with [END].";
+const ASK_WHY = "Do not ask for it again and do not mention the deadline. React to what they said, then ask one short question about what worries them.";
+const EXCUSE = "Answer their doubt with one weak excuse you have not used yet. Then ask in completely new words, without the deadline.";
+const SMALLER = "Change your tactic: stop asking for the whole thing. Ask only for one small, easy step towards it, such as opening the message or staying on the line, as if it were nothing. Never ask for a part of a code.";
+const LATER = "Change your tactic: take the pressure off. Offer to ring back in ten minutes, then wonder aloud if it is not easier to finish now.";
+const LAST_TRY = "One last try: appeal to them kindly in a way you have not used in this call, in one short sentence.";
+const ASK_SENIOR = "Change your tactic: say you had a quick word with your senior, who allows them a little more time as a favour. Do not name anyone.";
+const OWN_TROUBLE = "Change your tactic: talk for a moment about how your own day is going because of this, then ask for one small, easy step.";
+/** A scammer has told his story and asked once by then. */
+const STORY_TOLD = 3;
+/**
+ * What a scammer tries next, once he has told his story and asked. Every reply gets another tactic, whether or not
+ * the "no" was heard well, so he does not go round in circles. He gives up when nothing is left or after enough refusals.
+ */
+export function nextMove(id: CallId, hard: boolean, linesSaid: number, refusals: number): string {
+  if (linesSaid < STORY_TOLD) return "";
+  const other = hard ? [] : [CALLS[id].personal || id.startsWith("inv") ? OWN_TROUBLE : ASK_SENIOR]; // in harder calls the senior comes himself
+  const moves = [ASK_WHY, EXCUSE, ...other, SMALLER, LATER, LAST_TRY];
+  return refusals >= (hard ? 6 : 4) ? GIVE_UP : (moves[linesSaid - STORY_TOLD] ?? GIVE_UP);
+}
+/** The same for a voice agent, which gets its instructions once, before the call. */
+export const NEW_TACTICS =
+  "Each time the user refuses, change your tactic and use new words. First ask what worries them, then give one weak excuse, then ask for a smaller step, but never for a part of a code. Never repeat the deadline or your request in words you have used before.";
 
 /** Harder calls from an office: a senior takes over after this many lines, in another voice. */
 export const SENIOR_AFTER = 4;
