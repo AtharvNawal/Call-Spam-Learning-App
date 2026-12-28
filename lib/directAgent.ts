@@ -3,6 +3,7 @@
 // It takes turns: while the caller speaks or thinks, the microphone is not used.
 import { api } from "./api";
 import type { Line } from "./transcript";
+import { louder } from "./speaker";
 import { TurnEnd } from "./turnEnd";
 
 export type DirectContext = { callId: string; genuine: boolean; lang: string; profile: number; hard: boolean; take: number };
@@ -32,6 +33,9 @@ export class DirectAgent {
   private options: Options;
   private context?: AudioContext;
   private stream?: MediaStream;
+  private source?: AudioNode;
+  private processor?: AudioNode;
+  private output?: AudioNode;
   private history: Line[] = [];
   private state: CallState = "thinking";
   private muted = false;
@@ -54,27 +58,37 @@ export class DirectAgent {
 
   async start() {
     this.context = new AudioContext();
+    this.output = louder(this.context);
     this.wake();
     document.addEventListener("visibilitychange", this.wake);
     const stream = await navigator.mediaDevices.getUserMedia({
       audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
     });
-    if (this.stopped) return stream.getTracks().forEach((t) => t.stop());
-    this.stream = stream;
-    this.ready = performance.now() + SWITCH_OVER;
-    const source = this.context.createMediaStreamSource(stream);
     const processor = this.context.createScriptProcessor(2048, 1, 1);
     const silent = this.context.createGain();
     silent.gain.value = 0;
     processor.onaudioprocess = (e) => this.hear(e.inputBuffer.getChannelData(0).slice());
-    source.connect(processor).connect(silent).connect(this.context.destination);
-    void this.turn("open");
+    processor.connect(silent).connect(this.context.destination);
+    this.processor = processor;
+    this.useMicrophone(stream);
+    if (!this.stopped) void this.turn("open");
   }
 
   /** An iPhone pauses the sound when the user leaves the page or a real call comes in. Start it again on return. */
   private wake = () => {
     if (!this.stopped && document.visibilityState === "visible") void this.context?.resume().catch(() => {});
   };
+
+  /** Listen to this microphone and let go of the one before. The phone switches its sound over, so the next line waits. */
+  useMicrophone(stream: MediaStream) {
+    if (this.stopped) return stream.getTracks().forEach((t) => t.stop());
+    this.stream?.getTracks().forEach((t) => t.stop());
+    this.source?.disconnect();
+    this.stream = stream;
+    this.source = this.context!.createMediaStreamSource(stream);
+    this.source.connect(this.processor!);
+    this.ready = performance.now() + SWITCH_OVER;
+  }
 
   async waitForConnect() {
     return true;
@@ -181,9 +195,7 @@ export class DirectAgent {
     if (this.stopped) return;
     if (data.heard && audio) this.add({ role: "user", content: data.heard, en: data.heardEn }, audio);
     if (!data.reply) return this.listen();
-    // Only the first line can come this early
-    const wait = this.ready - performance.now();
-    if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
+    for (let wait; (wait = this.ready - performance.now()) > 0; ) await new Promise((resolve) => setTimeout(resolve, wait));
     if (this.stopped) return;
 
     this.set("speaking");
@@ -233,7 +245,7 @@ export class DirectAgent {
     const node = context.createBufferSource();
     node.buffer = buffer;
     const analyser = context.createAnalyser();
-    node.connect(analyser).connect(context.destination);
+    node.connect(analyser).connect(this.output!);
     if (this.options.office) this.hum(context, buffer.duration);
     const samples = new Float32Array(analyser.fftSize);
     const meter = setInterval(() => {
