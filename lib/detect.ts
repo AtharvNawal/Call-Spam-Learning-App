@@ -100,6 +100,25 @@ export function noCodeSaid(user: Line[]): boolean {
   return !unknown && user.reduce((sum, l) => sum + Math.max(codeDigits(l.content), codeDigits(l.en ?? "")), 0) < 3;
 }
 
+/** A "no" or a doubt. In the languages without patterns here, pass the English copy. */
+const NO = /\b(?:no|nope|nah|not|never|cannot|refuse|stop|nahi|nahin|nako)\b|\b(?:wo|do|ca|is|did|does|would|should)n['’]?t\b|नही|नाही|नको/i;
+export const saysNo = (text: string) => NO.test(normalise(text));
+
+/** How alike two sentences are, from 0 to 1, by the groups of three letters they share. Works in every script. */
+function alike(a: string, b: string): number {
+  const groups = (text: string) => {
+    const letters = normalise(text).replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim();
+    return new Set(Array.from({ length: Math.max(0, letters.length - 2) }, (_, i) => letters.slice(i, i + 3)));
+  };
+  const [x, y] = [groups(a), groups(b)];
+  return x.size && y.size ? (2 * [...x].filter((g) => y.has(g)).length) / (x.size + y.size) : 0;
+}
+const REPEAT = 0.7;
+const FEW_WORDS = 3;
+/** Leaves out what a caller has said before in nearly the same words. A few words, such as "I see.", may come again. */
+export const onlyNew = (said: string[], before: string[]) =>
+  said.filter((s) => s.split(/\s+/).length <= FEW_WORDS || !before.some((old) => alike(s, old) >= REPEAT));
+
 const SMALL = new Set(
   ("yes yeah yep yup ya no nope ok okay hello hi hey hmm hm mm uh um ah oh sure right correct fine good morning afternoon evening please thanks thank you sir madam " +
     "हाँ हां हा जी नहीं नाही ना हो होय ठीक है आहे बरं बर अच्छा हैलो हेलो हॅलो नमस्ते नमस्कार धन्यवाद सर मैडम मॅडम")

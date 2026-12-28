@@ -211,6 +211,8 @@ On 28 December an office colleague could hear the caller only with the phone hel
 
 The same day, people who opened the sample call thought it was the whole app. Every screen of it now says "Sample call", and it has a button that opens the real app.
 
+Someone who tried a call in Malayalam that day liked how well it understood casual speech, but the caller kept repeating himself after a clear no. He now [tries something else in every reply](docs/how-it-works.md#a-caller-who-said-the-same-thing-again) and gives up after a few refusals.
+
 ## Phones, tablets and computers
 
 | Checked | How |

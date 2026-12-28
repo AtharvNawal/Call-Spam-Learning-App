@@ -15,6 +15,7 @@ The short version is in the [README](../README.md#known-limits).
 - "Check a message" can miss a sign or show one that is not there. It was tested with made-up messages only.
 - Bulbul v4 Pro is in limited access and refused some requests when we sent six at once. The caller's voices in Tamil, Telugu, Kannada, Malayalam and Odia work on Flash only, so those calls use Flash throughout. Their advice uses Pro in Tamil, Telugu and Kannada.
 - The faint line noise under a caller at work is made in the browser. There is no recorded call-centre sound, and voice agent calls and the replay have none.
+- A caller changes his tactic in every reply, but he still wants the same thing, so he can ask for it more than once in new words. The change was tried on 28 December 2026 with a computer voice in English and Malayalam, in the Bank call. With a voice agent it is only a request in its instructions.
 - In "Harder calls" the senior who takes over exists only in the usual kind of call, not with a voice agent.
 - Days in a row and the larger text setting are kept in one browser. The reminder opens a Google Calendar page that you save yourself. The app sends nothing and never downloads a file.
 - The limit of 26 calls a day, every call twice, is per browser and easy to bypass. A call counts once the caller has spoken and you have answered. The per-address limit is best effort on Vercel. With `DEMO_PUBLIC=true`, the off switch is the only firm way to stop use.
