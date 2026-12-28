@@ -84,7 +84,7 @@ Reading it is easy. Saying it to a friendly voice in a hurry is the hard part. *
 
 Built for the Sarvam Year-End Hackathon 2026 by team Satyam. Track: Learn a New Skill. It uses [11 Sarvam products](#sarvam-products) and works in English and 10 Indian languages.
 
-## Try it in 2 minutes
+## Try it in 1 minute
 
 | Do this | You should see |
 |---|---|
@@ -92,7 +92,8 @@ Built for the Sarvam Year-End Hackathon 2026 by team Satyam. Track: Learn a New 
 | Answer and ask, **"Which bank is this?"** | He goes on, but never gives a name |
 | When he says he has sent an OTP, read out a wrong one: **"2 1 8 1"** | He says it did not work. He is told only that it was wrong, never the real number |
 | Tap **Hang up** | A score, your best line, and "You gave a wrong code, so he got nothing" |
-| Go back to the list, turn on **Live voice agent**, tap **Bank** and cut him off while he talks | He stops and listens. Sarvam records these calls |
+
+**Have one more minute?** Go back to the list, turn on **Live voice agent**, tap **Bank** and cut him off while he talks. He stops and listens. Sarvam records these calls.
 
 No microphone, or in a quiet office? [The sample calls](https://scamcall.saykart.in/demo.html) work by tapping. They follow a fixed script.
 
@@ -123,7 +124,7 @@ There is also an [intro video](https://drive.google.com/file/d/1YliK7EjaklUHCDY9
 
 **The skill.** People practise fire drills before a fire. This is a drill for scam calls: you talk, make mistakes where nothing can be lost, and try again with a harder caller.
 
-**The New Year resolution.** "This year, no scammer gets me or my parents." The goal is to score 7 or more on every kind of call. A call takes under 2 minutes, so a call or two a day can finish it in January. The app counts your days in a row and can fill in a daily reminder in Google Calendar, which you save yourself.
+**The New Year resolution.** "This year, no scammer gets me or my parents." The goal is to score 7 or more on every kind of call. A call takes about a minute and never more than two, so a call or two a day can finish it in January. The app counts your days in a row and can fill in a daily reminder in Google Calendar, which you save yourself.
 
 ## What you can do
 
