@@ -1,7 +1,7 @@
 // One turn of a direct call: Saaras hears, Sarvam 105B replies, Bulbul speaks:
 // v4 Pro performs the fixed first line, and v4 Flash the live replies, which must be quick.
 // Used when no Voice Agent is configured. No audio is stored and nothing is logged.
-import { CALLS, FEELINGS, HARDER, isCallId, isTake, nextMove, part, shift, type CallSpec } from "@/lib/calls";
+import { CALLS, FEELINGS, HARDER, isCallId, isTake, nextMove, part, SENIOR_AFTER, shift, type CallSpec } from "@/lib/calls";
 import { isUnsafe, namesRealCompany, sentences } from "@/lib/safety";
 import { asCallerHears, onlyNew, saidOtp, saysNo } from "@/lib/detect";
 import { isCore, LANGUAGES } from "@/lib/languages";
@@ -55,7 +55,7 @@ When your reply is a goodbye that ends the call, finish it with [END].${senior ?
 }
 
 const SENIOR =
-  "\n\nMost important: you are the senior. Your junior began this call and gave you the phone, so the earlier lines were his. If this is your first line, say in a few words that you are the senior. You want the same thing. You are calm and firm, never rude.";
+  "\n\nMost important: you are the senior. Your junior began this call and gave you the phone, whose lines are marked Junior. You want the same thing. You are calm and firm, never rude.";
 
 const MOST_WORDS = 40;
 /** People on the phone do not make speeches. Whole sentences up to a length; what is left out can still be said later. */
@@ -122,7 +122,17 @@ export async function POST(request: Request) {
       [heard, heardEn] = await Promise.all([hear(clip, language), isCore(language) ? undefined : hear(clip, language, true)]);
       if (!heard) return Response.json({ heard: "" });
     }
-    const now = shift(callId, !!genuine, meta.hard === true, history.filter((l) => l.role === "bot").length);
+    const wantsOtp = !genuine && spec.scam?.prop === "otp";
+    // Brackets are for the director, so the user cannot bring any
+    const words = (text: string, english = "") => {
+      const said = [text, english].map((s) => s.replace(/[()[\]]/g, "")) as [string, string];
+      return wantsOtp ? asCallerHears(...said) : said[0];
+    };
+    const said = history.filter((l) => l.role === "bot");
+    const gaveCode = wantsOtp && asCallerHears(heard, heardEn) !== heard;
+    // Nobody hands over the phone when he has just been read a code
+    const turn = shift(callId, !!genuine, meta.hard === true, said.length);
+    const now = turn === "handover" && gaveCode ? "same" : turn;
     if (now === "handover") {
       const reply = tr(language, "snr");
       const audio = await perform(reply, language, spec.voice);
@@ -135,18 +145,17 @@ export async function POST(request: Request) {
     const messages: { role: string; content: string }[] = [
       { role: "system", content: prompt(spec, !!genuine, language, profile, meta.hard === true && !genuine, scene, voice, now === "senior") },
     ];
-    const wantsOtp = !genuine && spec.scam?.prop === "otp";
-    // Brackets are for the director, so the user cannot bring any
-    const words = (text: string, english = "") => {
-      const said = [text, english].map((s) => s.replace(/[()[\]]/g, "")) as [string, string];
-      return wantsOtp ? asCallerHears(...said) : said[0];
-    };
+    // The senior reads what his junior said, instead of having said it himself: he would copy his words and grammar
+    const own = now === "senior" ? history.indexOf(said[SENIOR_AFTER - 1]) + 1 : 0;
+    const junior = history.slice(0, own).map((l) => `${l.role === "user" ? "User" : "Junior"}: ${words(l.content, l.en)}`);
+    const meet = own && said.length === SENIOR_AFTER && !gaveCode ? " (Begin by saying in a few words that you are the senior.)" : "";
     const turns = [
-      ...history.slice(-30).map((l) => (l.role === "user" ? { role: "user", content: words(l.content, l.en) } : { role: "assistant", content: l.content })),
+      ...(own ? [{ role: "user", content: `(The call so far. ${junior.join(" ").replace(/[()]/g, "")} You now have the phone.)` }] : []),
+      ...history.slice(own).slice(-30).map((l) => (l.role === "user" ? { role: "user", content: words(l.content, l.en) } : { role: "assistant", content: l.content })),
       {
         role: "user",
         // The direction stands next to the user's words. Further away, in the instructions above, it was often passed over
-        content: (words(heard, heardEn) || "(The user is silent. Briefly ask if they can hear you.)") + (move && ` (Direction for your next reply. ${move})`),
+        content: (words(heard, heardEn) || "(The user is silent. Briefly ask if they can hear you.)") + meet + (move && ` (Direction for your next reply. ${move})`),
       },
     ];
     for (const turn of turns) {
