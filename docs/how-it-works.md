@@ -90,6 +90,14 @@ Five people we know tried the app on 26 December 2026. It is a small group, so t
 | Friend, 20s | English | 8 | "It feels more useful than just reading about scams because you actually get to respond to a caller." Asked for more kinds of scam and caller. | Added a call from a "cousin" on a new number. |
 | Friend, 20s | Marathi | 8 | "At first the call felt real and I almost fell for it. The caller spoke very confidently." Asked for more urgency and pressure. | Added "Harder calls". |
 
+### A first word that went missing
+
+On 27 December 2026 a friend took a full Bank call on his Android phone, with nobody helping. He gave no OTP, hung up and passed all four checks. He found the app easy to use, and he noticed that the caller's voice was cut at the start.
+
+The voice clips were not cut. In seven first lines we measured, the caller begins to speak within 0.06 seconds, which is too soon for some phones. A phone switches its sound over when the microphone opens, and a speaker or earphones that sleep in silence need a moment to wake up.
+
+So since 28 December the app plays a hiss too faint to notice from the moment you answer until the call ends, and in the usual kind of call the caller waits until one second after the microphone opens. In a browser on a computer, a first line that used to start 0.7 seconds after the microphone opened now starts after 1.05. It still has to be heard on his phone.
+
 ## Safety and privacy
 
 - A "Practice" label stays on every screen and card.
