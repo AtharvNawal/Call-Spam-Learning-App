@@ -36,16 +36,17 @@ function kitAudio(sdk: Sdk) {
       inside.outputGainNode.disconnect();
       inside.outputGainNode.connect(louder(inside.playbackContext));
     };
+  const release = () => inside.mediaStream?.getTracks().forEach((track) => track.stop());
   const useMicrophone = (stream: MediaStream) => {
     if (!inside.audioContext || !inside.inputWorklet || !inside.sourceNode) return;
     const source = inside.audioContext.createMediaStreamSource(stream);
     source.connect(inside.inputWorklet);
     inside.sourceNode.disconnect();
-    inside.mediaStream?.getTracks().forEach((track) => track.stop());
+    release();
     inside.sourceNode = source;
     inside.mediaStream = stream;
   };
-  return { audio, useMicrophone };
+  return { audio, useMicrophone, release };
 }
 
 /** One clip per transcript line, held in memory only. */
@@ -250,6 +251,7 @@ export function useVoiceCall(ids: VoiceIds | null) {
             setLoud(value);
           },
           (stream) => (agent instanceof DirectAgent ? agent : kit)?.useMicrophone(stream),
+          () => (agent instanceof DirectAgent ? agent : kit)?.release(),
         ));
         void speaker.start().catch(() => {});
         if (!(await agent.waitForConnect(10))) throw new Error("timeout");

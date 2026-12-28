@@ -103,7 +103,7 @@ So since 28 December the app plays a hiss too faint to notice from the moment yo
 On 28 December 2026 a colleague from the office tried a call and had to hold the phone close to hear it. While a page uses the microphone, many phones play its sound quietly or in the earpiece, as in a normal phone call. We changed two things, in both kinds of call:
 
 - **Louder on phones.** The voices already reach the highest level, so turning them up would crackle. The app doubles the sound and rounds off its loudest parts, which made ten recorded lines about 5 dB louder.
-- **A Speaker button.** Chrome on Android lists the loudspeaker and the earpiece as two microphones and plays a call through the one in use. The app starts on the loudspeaker, and the button moves the call to the earpiece and back. If you plug in earphones, the sound goes there and the button goes away.
+- **A Speaker button.** Chrome on Android lists the loudspeaker and the earpiece as two microphones and plays a call through the one in use. The app starts on the loudspeaker, and the button moves the call to the earpiece and back. If you plug in earphones, the sound goes there and the button goes away. On a phone that allows one microphone at a time, the app lets go of the first before it opens the second.
 
 Safari on an iPhone gives a page no dependable way to choose, so there is no button there, only the louder sound. The code is in [speaker.ts](../lib/speaker.ts).
 

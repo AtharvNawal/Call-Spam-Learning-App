@@ -215,7 +215,8 @@ On 28 December an office colleague could hear the caller only with the phone hel
 |---|---|
 | Screen sizes | Every screen measured at 25 sizes in English, from a 320 px phone to a 2560 px monitor, upright and on its side, with normal and larger text. The other 10 languages at 10 sizes |
 | Real phones | Calls taken on an Android phone and on an iPhone. On the iPhone the calls and screens worked without a problem |
-| Browsers | Chrome's engine, and WebKit, the engine Safari uses, at iPhone and iPad sizes. Firefox has not been tried |
+| Browsers | Chrome's engine, and WebKit, the engine Safari uses, at iPhone and iPad sizes. Firefox 162 on a computer: 8 main screens at 10 iPhone and iPad sizes, and calls |
+| Calls on different devices | 48 test calls, all passed: 8 kinds of phone, tablet and laptop, both kinds of call, in the engines of Chrome, Safari and Firefox. The device, the microphone and the caller were stand-ins |
 | Speaker button | Chrome on Android, where a page can choose between the loudspeaker and the earpiece. Tested with a stand-in phone in a browser, not yet on a real one |
 | Accessibility | Lighthouse gave the app 100 for accessibility, best practices and SEO, on a test copy. A screen reader starts at the heading of each new screen |
 | Opened inside another app | Where Instagram or another app gives no microphone, the screen says to open the page in Chrome or Safari and has a button that copies the link |
