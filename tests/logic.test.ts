@@ -1,3 +1,4 @@
+import { stumbles } from "../lib/clip.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { type CallId, CALL_IDS, CALL_TYPES, CALLS, FEELINGS, firstLine, HARDER, isTake, NEW_TACTICS, nextMove, part, pickGenuine, pickTake, SENIOR_AFTER, shift, surprise, TAKES } from "../lib/calls.ts";
@@ -568,4 +569,35 @@ test("hanging up before answering the scammer gets no score, but refusing him do
 test("in a harder call the deadline is left out of every direction but one", () => {
   const moves = [3, 4, 5, 6, 7].map((said) => nextMove("bank", true, said, 1));
   assert.equal(moves.filter((move) => !move.includes("leave that out")).length, 1);
+});
+
+/** A line of tone, with a hiss or a silence of `ms` in the middle or at the end. */
+function clip(part: "hiss" | "gap", ms: number, atEnd = false): string {
+  const rate = 22050;
+  const tone = (n: number) => Array.from({ length: n }, (_, i) => Math.round(8000 * Math.sin((2 * Math.PI * 180 * i) / rate)));
+  const odd = Array.from({ length: Math.round((rate * ms) / 1000) }, (_, i) => (part === "gap" ? 0 : i % 2 ? 2000 : -2000));
+  const all = atEnd ? [...tone(rate), ...odd] : [...tone(rate), ...odd, ...tone(rate)];
+  const wav = Buffer.alloc(44 + all.length * 2);
+  wav.write("RIFF", 0);
+  wav.write("WAVEfmt ", 8);
+  wav.writeUInt32LE(16, 16);
+  wav.writeUInt16LE(1, 20);
+  wav.writeUInt16LE(1, 22);
+  wav.writeUInt32LE(rate, 24);
+  wav.writeUInt16LE(16, 34);
+  wav.write("data", 36);
+  wav.writeUInt32LE(all.length * 2, 40);
+  all.forEach((v, i) => wav.writeInt16LE(v, 44 + i * 2));
+  return wav.toString("base64");
+}
+
+test("a clip in which the voice stumbles is found, and a normal one is not", () => {
+  const line = "A bank never asks for your OTP.";
+  assert.equal(stumbles(clip("hiss", 290), line), true);
+  assert.equal(stumbles(clip("hiss", 170), line), false);
+  assert.equal(stumbles(clip("hiss", 230, true), line), false); // "a prize" may end in a long sound
+  assert.equal(stumbles(clip("gap", 520), "Never pay to get a prize."), true);
+  assert.equal(stumbles(clip("gap", 520), "Check the official app. Don’t pay a caller."), false);
+  assert.equal(stumbles(clip("gap", 330), line), false);
+  for (const other of ["", "abcd", Buffer.from("ID3 not a wave file, but long enough to have a header in it").toString("base64")]) assert.equal(stumbles(other, line), false);
 });
