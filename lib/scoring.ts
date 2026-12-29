@@ -62,6 +62,12 @@ export function onlyOpened(lines: { role: "user" | "bot" }[]): boolean {
   return lines.slice(0, Math.max(0, last)).filter((l) => l.role === "bot").length <= 1;
 }
 
+/** The user hung up before there was anything to refuse. A safe choice, but no practice, so it gets no score. */
+export function hungUpEarly(lines: { role: "user" | "bot" }[], userEndedCall: boolean, onlySmallTalk: boolean): boolean {
+  if (withoutSpeech(lines, userEndedCall) === "safe") return true;
+  return userEndedCall && onlySmallTalk && lines.filter((l) => l.role === "bot").length <= 2; // he asks in his third line
+}
+
 /** What happened when the user never spoke: hung up on the caller (safe), or was not heard (silent). */
 export function withoutSpeech(lines: { role: "user" | "bot" }[], userEndedCall: boolean): "safe" | "silent" | null {
   if (lines.some((l) => l.role === "user")) return null;
