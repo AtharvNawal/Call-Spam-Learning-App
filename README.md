@@ -118,6 +118,14 @@ There is also an [intro video](https://drive.google.com/file/d/1YliK7EjaklUHCDY9
 
 *From left: a wrong code, the replay with its clues, a message checked for warning signs, and a result in Hindi.*
 
+## Why we made this
+
+In October 2026 an 80-year-old retired banker in Panchkula got a call. A man who said he was from Mumbai Police told him his name was in a money laundering case. He knew the banker's Aadhaar number, threatened him with arrest and told him to stay at home. The banker and his wife lost ₹1.18 crore, the savings of a lifetime, which they had kept for their son, who has a disability ([Free Press Journal](https://www.freepressjournal.in/india/digital-arrest-scam-80-year-old-retired-banker-loses-118-crore-saved-for-son-with-disability)).
+
+It does not take a big story. In 2023 a caller told an elderly man in Bhayandar that ₹11 was due on his electricity bill. He lost ₹2.45 lakh ([Free Press Journal](https://www.freepressjournal.in/amp/mumbai/mira-bhayandar-electricity-bill-fraud-cases-return-as-elderly-man-duped-of-245-lakh)).
+
+They could be our own parents or grandparents. We made this app so that the first time someone hears a call like that, it is only practice. Try one call, then hand the phone to someone at home.
+
 ## The idea
 
 **The problem.** Indians reported losing about ₹22,495 crore to cyber fraud in 2025 ([ThePrint](https://theprint.in/india/cybercrime-saw-24-spike-in-2025-indians-lost-rs-22495-crore-mainly-in-investment-scams/2859930)). Many people know the warnings, but still give in to a friendly caller who is in a hurry.
@@ -130,7 +138,7 @@ There is also an [intro video](https://drive.google.com/file/d/1YliK7EjaklUHCDY9
 
 - Take a Bank, Payment, Refund, Delivery, Job offer, Officer, Electricity, Prize, Family or Investment call, or a surprise one, in English or any of 10 Indian languages.
 - Learn four habits in one minute, or tap **What should I say?** during a call.
-- Get a score, a quote of your own reply, a better reply to say aloud, and a replay with the clues marked.
+- Get a score, a quote of your own reply, a better reply to say aloud, and a replay with the clues marked. Hanging up before you answer a scammer is safe, but gets no score.
 - Follow your New Year goal, see what to practise next and ask the coach.
 - Challenge your family to beat your score.
 - See what to do first if you were really scammed, and hear it read aloud.
@@ -233,7 +241,7 @@ Someone who tried a call in Malayalam that day liked how well it understood casu
 - The coach sees your scores, never what you said.
 - The app never downloads a file to your device.
 
-[Everything the app keeps and sends](docs/how-it-works.md#safety-and-privacy).
+In plain words: our [privacy page](https://scamcall.saykart.in/privacy.html), in English, Hindi and Marathi. In detail: [everything the app keeps and sends](docs/how-it-works.md#safety-and-privacy).
 
 ## Known limits
 
