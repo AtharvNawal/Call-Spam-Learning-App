@@ -15,12 +15,7 @@ export function Replay({ lang, code, call, clips, onBack }: { lang: Lang; code: 
   const [translating, setTranslating] = useState(false);
   const [failed, setFailed] = useState(false);
 
-  useEffect(() => {
-    if (call.genuine) return;
-    api<{ marks: Record<number, Key[]> }>("replay", code, { callId: call.callId, lines })
-      .then((data) => setMarks(data.marks))
-      .catch(() => {}); // without marks the transcript still shows
-  }, [call, code, lines]);
+  useEffect(() => void call.marks.then(setMarks), [call]);
 
   const firstClue = Object.keys(marks).map(Number)[0];
   const i = picked ?? firstClue ?? 0;

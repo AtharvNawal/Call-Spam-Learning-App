@@ -37,7 +37,7 @@ The caller is told only whether a code was right. He never knows the number on t
 
 > **Status, 27 December 2026:** all calls work using Saaras, Sarvam 105B and Bulbul directly. Two voice agents are set up, and short spoken calls from the live app worked in English, Hindi, Marathi and Tamil, with a computer voice as the user. A real person's voice has not been tried with them yet.
 
-- **With "Live voice agent" switched on:** a Sarvam Voice Agent runs the call, and you can interrupt it. The switch is on the call list, starts off, and shows only when the agent IDs are set. If no agent can be reached, or it makes no sound for 8 seconds, the same call goes ahead the usual way and the screen says so.
+- **With "Live voice agent" switched on:** a Sarvam Voice Agent runs the call, and you can interrupt it. The switch is on the call list, starts off, and shows only when the agent IDs are set. If no agent can be reached, it makes no sound for 8 seconds, or the line drops before you have answered, the same call goes ahead the usual way and the screen says so.
 - **Otherwise:** the app takes turns itself. Saaras writes down what you said, Sarvam 105B replies, and Bulbul speaks it. To save time the reply is asked for in the first short pause, and dropped if you go on speaking ([turnEnd.ts](../lib/turnEnd.ts)). The caller cannot be interrupted while speaking, and [safety.ts](../lib/safety.ts) checks every caller sentence first. Code: [directAgent.ts](../lib/directAgent.ts), [turn route](../app/api/turn/route.ts).
 - **No two calls in a row are alike:** the caller gets one of 5 manners, one of 3 versions of the story and, in most calls, one of 2 first lines ([calls.ts](../lib/calls.ts)). Genuine callers and scammers share the manners, so they give nothing away.
 - **He does not go round in circles:** the reply code directs a scammer line by line. He greets you, tells his story, and asks for what he wants by his third line. After that every reply gets another tactic: ask what worries you, give a weak excuse, talk of his senior, ask for a smaller step, offer to ring back. He is told to leave the deadline out by then. The direction stands right after your words, because the model often passed it over when it was in the instructions above. The code also counts your refusals. After four, or six in "Harder calls", he says goodbye. Every caller is also told how he began his earlier replies, so that he does not keep saying "I understand". A scammer's sentence that was said before in nearly the same words is left out, and if hardly anything remains he answers again ([calls.ts](../lib/calls.ts), [detect.ts](../lib/detect.ts)). A voice agent gets the same advice once, before the call, so there it is only a request.
@@ -84,6 +84,10 @@ The sample's script is fixed, so the caller's 50 lines and pieces of advice were
 
 Doing the risky thing caps the score at 4 out of 10. In the Bank call that means reading out the code on the screen, checked in code ([detect.ts](../lib/detect.ts)). A made-up code gives the scammer nothing, so it is not counted as sharing the OTP. A check Prism is unsure about is left out. Hanging up on a scammer safely is worth 10 out of 10, even without a word. Genuine calls get feedback and no score. The points are worked out in [scoring.ts](../lib/scoring.ts).
 
+**Hanging up early.** If you hang up before you have answered the scammer, the app says that this is safe, gives no score and offers the call again. It does not count towards the goal, and the coach is not told of it.
+
+**Warning signs.** The result lists the signs that came up in this call first, and then the ones to watch out for. The replay marks the same ones. If the model that finds them fails, all are listed as ones to watch out for.
+
 **Official advice.** After a scam call the warning signs end with a link to a public body's own page, such as RBI or SEBI. The links are in [sources.ts](../lib/sources.ts), and a test checks that the README lists the same ones.
 
 ## What testers said
@@ -124,6 +128,8 @@ We made the same call with a computer voice that keeps saying no. In Malayalam 6
 Now the reply code gives him another tactic for every reply, whether or not the "no" was heard. We tried these directions with the real model in 22 calls: the Bank call in all 11 languages, the other nine kinds of call in English, and users who ask questions or make small talk. In nearly every reply he did something new, he answered the questions and the small talk, and he said goodbye at the end. The trials also showed two faults, which we fixed: in some calls he changed his tactic before he had asked for the money, and he began too many replies with "I understand".
 
 ## Safety and privacy
+
+The same facts in plain words, in English, Hindi and Marathi: [privacy.html](../landing-page/public/privacy.html).
 
 - A "Practice" label stays on every screen and card.
 - No real bank, app or company names. The QR card is a drawing that does not scan.
