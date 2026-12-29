@@ -120,7 +120,9 @@ There is also an [intro video](https://drive.google.com/file/d/1YliK7EjaklUHCDY9
 
 ## Why we made this
 
-In October 2026 an 80-year-old retired banker in Panchkula got a call. A man who said he was from Mumbai Police told him his name was in a money laundering case. He knew the banker's Aadhaar number, threatened him with arrest and told him to stay at home. The banker and his wife lost ₹1.18 crore, the savings of a lifetime, which they had kept for their son, who has a disability ([Free Press Journal](https://www.freepressjournal.in/india/digital-arrest-scam-80-year-old-retired-banker-loses-118-crore-saved-for-son-with-disability)).
+> "For the last 7 days I have been getting scam calls myself. They say they are from a bank and want me to verify with an OTP. I work in tech, so I know what they are doing. Our parents, grandparents and many students do not. I want them to learn it here, before a real call comes." *Aditya, from our team, December 2026*
+
+He is not the only one getting these calls, and for some people they end badly. In October 2026 an 80-year-old retired banker in Panchkula got a call. A man who said he was from Mumbai Police told him his name was in a money laundering case. He knew the banker's Aadhaar number, threatened him with arrest and told him to stay at home. The banker and his wife lost ₹1.18 crore, the savings of a lifetime, which they had kept for their son, who has a disability ([Free Press Journal](https://www.freepressjournal.in/india/digital-arrest-scam-80-year-old-retired-banker-loses-118-crore-saved-for-son-with-disability)).
 
 It does not take a big story. In 2023 a caller told an elderly man in Bhayandar that ₹11 was due on his electricity bill. He lost ₹2.45 lakh ([Free Press Journal](https://www.freepressjournal.in/amp/mumbai/mira-bhayandar-electricity-bill-fraud-cases-return-as-elderly-man-duped-of-245-lakh)).
 
