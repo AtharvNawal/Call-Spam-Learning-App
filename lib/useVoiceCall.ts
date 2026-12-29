@@ -225,7 +225,7 @@ export function useVoiceCall(ids: VoiceIds | null) {
                   const properties = event.properties ?? {};
                   const by = "initiatedBy" in properties ? properties.initiatedBy : undefined;
                   if (live() && event.name === "session_ended" && (by === "network" || by === "error"))
-                    fail("dropped");
+                    fail(answered ? "dropped" : "failed"); // before the user has answered, the usual call takes over
                 },
               })
             : new DirectAgent({

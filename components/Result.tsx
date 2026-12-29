@@ -13,6 +13,7 @@ import { Icon, Screen, WideLine } from "./ui";
 
 export type Analysis =
   | { status: "silent" }
+  | { status: "early" } // hung up on a scammer before answering him
   | { status: "unscored"; fellForIt: boolean }
   | { status: "genuine"; asked: boolean; quote: Quote }
   | { status: "scored"; score: number | null; checks: Check[]; fellForIt: boolean; wrongCode?: boolean; quote: Quote; better: Key | null };
@@ -26,6 +27,8 @@ export type Finished = {
   lines: Line[];
   userEndedCall: boolean;
   analysis: Analysis;
+  /** Which clue showed in which line. Asked for along with the score. */
+  marks: Promise<Record<number, Key[]>>;
 };
 
 export const CHECK_TEXT: Record<Check["key"], [Key, Key]> = {
@@ -55,6 +58,9 @@ export function Result(props: {
   const [shown, setShown] = useState(0);
   const audio = useRef<HTMLAudioElement | null>(null);
   const [adviceFailed, setAdviceFailed] = useState(false);
+  const [heard, setHeard] = useState<Key[] | null>(null); // clues that came up in this call
+
+  useEffect(() => void call.marks.then((marks) => setHeard(Object.values(marks).flat())), [call]);
 
   useEffect(() => {
     if (score === null) return;
@@ -90,8 +96,11 @@ export function Result(props: {
           }))
         : [];
   const quote = a.status === "scored" || a.status === "genuine" ? a.quote : null;
-  // What gives this scam away, whether or not the user noticed. The replay shows where each one came up.
+  // What gives this scam away, whether or not the user noticed: first what came up in this call, then what did not
   const signs = call.genuine || a.status === "silent" ? [] : CALLS[call.callId].scam!.clues;
+  const groups = heard
+    ? ([["sgIn", signs.filter((s) => heard.includes(s.key))], ["sgOut", signs.filter((s) => !heard.includes(s.key))]] as const).filter(([, list]) => list.length)
+    : [];
   const source = SOURCES[call.callId.startsWith("inv") ? "inv" : (call.callId as CallType)];
   const R = 48;
   const C = 2 * Math.PI * R;
@@ -104,6 +113,7 @@ export function Result(props: {
             {score !== null && props.firstScore !== null && <p>{t("first")} {props.firstScore}/10</p>}
             {score !== null && props.beat !== null && <p>{t("beat")} <bdi dir="ltr">{props.beat}/10</bdi></p>}
             {a.status === "unscored" && <p>{t("noScore")}</p>}
+            {a.status === "early" && <p>{t("early")}</p>}
           </div>
           {score !== null && (
             <div className="dial" role="img" aria-label={`${score}/10`}>
@@ -158,16 +168,20 @@ export function Result(props: {
       {a.status === "scored" && a.better && (
         <SayIt key={lang} lang={lang} code={code} reply={a.better} />
       )}
-      {props.onSame && score !== null && score < 7 && (
+      {props.onSame && (a.status === "early" || (score !== null && score < 7)) && (
         <button className="say1 same" onClick={props.onSame}><Icon name="tel" fill />{t("callAgain")}</button>
       )}
       {!quote && call.userEndedCall && (a.status === "scored" ? !a.fellForIt : a.status === "genuine") && (
         <div className="mo"><b>{t("kh")}</b></div>
       )}
-      {signs.length > 0 && (
+      {groups.length > 0 && (
         <div className="mo">
-          <b>{t("ckFound")}</b>
-          <ul className="signs">{signs.map(({ key }) => <li key={key}><Icon name="bad" /><span>{t(key)}</span></li>)}</ul>
+          {groups.map(([title, list]) => (
+            <div key={title} className="sgs">
+              <b>{t(title)}</b>
+              <ul className="signs">{list.map(({ key }) => <li key={key}><Icon name="bad" /><span>{t(key)}</span></li>)}</ul>
+            </div>
+          ))}
           {source && <a className="src" href={source.url} target="_blank" rel="noreferrer">{t("offic")}: <bdi>{source.who}</bdi></a>}
         </div>
       )}
