@@ -1,4 +1,5 @@
 // Server only: every call that needs the Sarvam key. Nothing about a call is logged.
+import { stumbles } from "./clip";
 import { checkAccess } from "./proxy";
 import { spoken, type Line } from "./transcript";
 import { LANGUAGES, type Lang } from "./languages";
@@ -164,19 +165,24 @@ export async function perform(text: string, lang: Lang, who: "male" | "female" |
   const ready = performed.get(id);
   if (ready) return ready;
   try {
-    const response = await sarvam(
-      "/text-to-speech",
-      jsonPost({ text: feeling + text, model: "bulbul:v4-pro", speaker, language_code: voices.code }),
-      6000,
-      1,
-    );
-    const audio: string = (await response.json()).audios[0];
-    if (!audio) throw new Error("no audio");
-    performed.set(id, audio);
-    return audio;
+    // Now and then Pro stretches a sound. Then it says the line once more, and after that Flash does
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const response = await sarvam(
+        "/text-to-speech",
+        jsonPost({ text: feeling + text, model: "bulbul:v4-pro", speaker, language_code: voices.code }),
+        6000,
+        1,
+      );
+      const audio: string = (await response.json()).audios[0];
+      if (!audio) throw new Error("no audio");
+      if (stumbles(audio, text)) continue;
+      performed.set(id, audio);
+      return audio;
+    }
   } catch {
-    return speak(text, lang, who);
+    // Flash says it below
   }
+  return speak(text, lang, who);
 }
 
 /** Base64 WAV. */
