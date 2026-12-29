@@ -99,7 +99,7 @@ No microphone, or in a quiet office? Tap through [a sample call](https://scamcal
 
 ## The demo
 
-https://github.com/user-attachments/assets/e67ca2eb-bfde-4282-aa33-4770b8153d86
+https://github.com/user-attachments/assets/28f79d49-bc0e-4835-987e-5c7bff142797
 
 There is also an [intro video](https://drive.google.com/file/d/1YliK7EjaklUHCDY9J_VIaEqJa117ypKK/view?usp=sharing).
 
