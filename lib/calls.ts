@@ -460,7 +460,7 @@ export const CALLS: Record<CallId, CallSpec> = {
 
 /** Added to a scammer's part when the user asks for harder calls. A genuine caller never pushes, so he stays the same. */
 export const HARDER =
-  "You are hard to refuse. Sound sure of yourself and helpful. Set a short deadline early and come back to it. When the user doubts you, give a smooth, believable excuse, but never real proof, and ask again in a new way. Start out friendly. After the first refusal turn cooler and impatient, but never rude. Give up only after the user has clearly refused five times.";
+  "You are hard to refuse. Sound sure of yourself and helpful. Set a short deadline early, and after that mention it at most once more. When the user doubts you, give a smooth, believable excuse, but never real proof, and ask again in a new way. Start out friendly. After the first refusal turn cooler and impatient, but never rude. Give up only after the user has clearly refused five times.";
 
 /**
  * How Bulbul v4 Pro performs a first line. Set by the line, never by whether the caller is genuine,
@@ -523,7 +523,7 @@ export function nextMove(id: CallId, hard: boolean, linesSaid: number, refusals:
   const moves = [ASK_WHY, EXCUSE, ...other, SMALLER, LATER, LAST_TRY];
   const move = refusals >= (hard ? 6 : 4) ? undefined : moves[linesSaid - STORY_TOLD - 1];
   if (!move) return GIVE_UP;
-  return `${goal} If the user is doing it, simply go on. If not: ${move}${hard ? "" : NO_DEADLINE}`; // a harder scammer comes back to it
+  return `${goal} If the user is doing it, simply go on. If not: ${move}${hard && move === EXCUSE ? "" : NO_DEADLINE}`; // a harder scammer may come back to it once
 }
 /** The same for a voice agent, which gets its instructions once, before the call. */
 export const NEW_TACTICS =

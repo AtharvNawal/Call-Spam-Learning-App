@@ -1,6 +1,6 @@
 import { CALLS, isCallId } from "@/lib/calls";
 import { codeGiven, noCodeSaid, onlySmallWords } from "@/lib/detect";
-import { decide, onlyOpened, pickQuote, scoreScam, withoutSpeech } from "@/lib/scoring";
+import { decide, hungUpEarly, onlyOpened, pickQuote, scoreScam, withoutSpeech } from "@/lib/scoring";
 import { askJson, bad, guard, inEnglish, numbered, prism, readLines } from "@/lib/server";
 import { tr, type Key } from "@/lib/strings";
 import type { Line } from "@/lib/transcript";
@@ -24,10 +24,7 @@ export async function POST(request: Request) {
   if (unspoken === "silent") return Response.json({ status: "silent", genuine });
   if (unspoken === "safe") {
     if (genuine) return Response.json({ status: "genuine", genuine, asked: false, quote: null });
-    // Someone who said and tapped nothing did nothing risky and shared nothing
-    const nothing = { did_risky_action: 0, shared_details: 0, verified: 0 };
-    const result = scoreScam(nothing, { didRisky: false, checkedByTap, userEndedCall });
-    return Response.json({ status: "scored", genuine, ...result, quote: null, better: null });
+    return Response.json({ status: "early", genuine });
   }
 
   const user = lines.filter((l) => l.role === "user");
@@ -36,6 +33,7 @@ export async function POST(request: Request) {
   const said = [...user.flatMap((l) => [l.content, inEnglish(l)]), user.map((l) => l.content).join(" "), user.map(inEnglish).join(" ")];
   const code = wantsOtp ? codeGiven(said) : null;
   const small = user.every((l) => onlySmallWords(inEnglish(l)));
+  if (!genuine && !tappedRisky && !checkedByTap && hungUpEarly(lines, userEndedCall, small)) return Response.json({ status: "early", genuine });
   // Prism can take a "yes" for more than it was, above all when the caller answers it with thanks
   const cannotHave = !tappedRisky && ((wantsOtp && noCodeSaid(user)) || (small && onlyOpened(lines) && !callId.startsWith("inv")));
   const wrongCode = code === "wrong" && !tappedRisky;
