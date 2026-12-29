@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
-import { CALL_TYPES, CALLS, DAY_NUMBER, DAYS, HARDER, isCallId, isTake, NEW_TACTICS, part, pickGenuine, pickTake, surprise, AFTER_SCAM, LESSON, type CallId, type CallType, type Profile } from "@/lib/calls";
+import { CALL_TYPES, CALLS, DAY_NUMBER, DAYS, firstLine, HARDER, isCallId, isTake, NEW_TACTICS, part, pickGenuine, pickTake, surprise, AFTER_SCAM, LESSON, type CallId, type CallType, type Profile } from "@/lib/calls";
 import { firstAndLast, goalMet, lastScore, loadDays, loadPast, noteDay, practiseNext, streak, readBeat, savePast, type Past } from "@/lib/progress";
 import { callsLeft, countCall } from "@/lib/limit";
 import type { VoiceIds } from "@/lib/proxy";
@@ -373,7 +373,7 @@ export function App() {
     if (!callsLeft()) return setView({ name: "problem", problem: "limit" });
     setUsual(agent && !withAgent);
     const { callId, genuine, take } = current;
-    const { opening, scene } = part(callId, genuine, take);
+    const { scene, ...first } = part(callId, genuine, take);
     const spec = CALLS[callId];
     const version = genuine ? spec.genuine! : spec.scam!;
     const language = LANGUAGES[lang].english;
@@ -389,7 +389,7 @@ export function App() {
       office: !spec.personal,
       direct: { callId, genuine, lang, profile, hard, take },
       seconds: MAX_SECONDS,
-      openingLine: t(opening),
+      openingLine: firstLine(t, first),
       variables: {
         language,
         caller_name: tr("en", spec.name),

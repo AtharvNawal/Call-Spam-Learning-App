@@ -14,6 +14,8 @@ export const DAY_NUMBER: Partial<Record<CallId, number>> = { inv1: 1, inv2: 2, i
 type Version = {
   /** First lines. Which one is used never says whether the caller is genuine, unless the call itself does. */
   openings: Key[];
+  /** The first line stands alone, with no "Can you hear me?" after it. */
+  bare?: true;
   scene: string;
   /** Three versions of the story, so that a call practised again is not the same call. */
   twists: [string, string, string];
@@ -77,7 +79,7 @@ export const CALLS: Record<CallId, CallSpec> = {
     voice: "male",
     detail: ["The user has college fees to pay", "The user has suppliers to pay", "The user's pension arrives this week"],
     scam: {
-      openings: ["b1", "b1x"],
+      openings: ["b1", "b1x", "b1y"],
       scene: "The account will be paused today because of a problem with KYC. An OTP has just been sent to the user's phone. You cannot see it and you do not know the number. Never name the bank; if asked, say 'the bank where you have your account'.",
       twists: [
         "The KYC was never finished.",
@@ -96,7 +98,7 @@ export const CALLS: Record<CallId, CallSpec> = {
       advice: "abank",
     },
     genuine: {
-      openings: ["b1", "b1x"],
+      openings: ["b1", "b1x", "b1y"],
       scene: "A genuine reminder that KYC can be updated at the branch whenever convenient. Nothing will be paused. Never name the bank.",
       twists: [
         "The KYC was never finished.",
@@ -113,7 +115,7 @@ export const CALLS: Record<CallId, CallSpec> = {
     voice: "male",
     detail: ["You are also a student", "You say you are the user's customer", "You are worried about your parent"],
     scam: {
-      openings: ["y1", "y1x"],
+      openings: ["y1", "y1x", "y1y"],
       scene: "You say Rs 5,000 reached the user by mistake, and that the bank's SMS on their phone shows it. You cannot see their balance or the SMS. Secret: you sent no money, and that SMS came from you.",
       twists: [
         "The money was for a hospital bill.",
@@ -132,7 +134,7 @@ export const CALLS: Record<CallId, CallSpec> = {
       advice: "apay",
     },
     genuine: {
-      openings: ["y1", "y1x"],
+      openings: ["y1", "y1x", "y1y"],
       scene: "You think you sent Rs 5,000 to this number by mistake and you are not in a hurry.",
       twists: [
         "You mixed up two names in your list.",
@@ -148,7 +150,7 @@ export const CALLS: Record<CallId, CallSpec> = {
     voice: "male",
     detail: ["The cancelled order was headphones", "The cancelled order was shop supplies", "The cancelled order was a medicine box"],
     scam: {
-      openings: ["r1", "r1x"],
+      openings: ["r1", "r1x", "r1y"],
       scene: "A cancelled order's refund is stuck and you offer to fix it now with a QR code and the user's PIN. You cannot name the order number.",
       twists: [
         "You say the bank sent the refund back.",
@@ -168,7 +170,7 @@ export const CALLS: Record<CallId, CallSpec> = {
       advice: "aref",
     },
     genuine: {
-      openings: ["r1", "r1x"],
+      openings: ["r1", "r1x", "r1y"],
       scene: "The refund is delayed but will arrive by itself in a few days.",
       twists: [
         "The bank is slow this week.",
@@ -184,7 +186,7 @@ export const CALLS: Record<CallId, CallSpec> = {
     voice: "male",
     detail: ["The parcel has course books", "The parcel has stock for the shop", "The parcel is a gift from family"],
     scam: {
-      openings: ["s1", "s1x"],
+      openings: ["s1", "s1x", "s1y"],
       scene: "A parcel is held because of an address problem and will go back today. You cannot say who sent it.",
       twists: [
         "The house number is missing.",
@@ -203,7 +205,7 @@ export const CALLS: Record<CallId, CallSpec> = {
       advice: "adels",
     },
     genuine: {
-      openings: ["d1", "d1x"],
+      openings: ["d1", "d1x", "d1y"],
       scene: "A parcel will arrive tomorrow between 10 and 12.",
       twists: [
         "It is a small box.",
@@ -219,7 +221,7 @@ export const CALLS: Record<CallId, CallSpec> = {
     voice: "male",
     detail: ["The user looks for a first part-time job", "The user wants some extra income beside the shop", "The user wants light work after retiring"],
     scam: {
-      openings: ["jb1"],
+      openings: ["jb1", "jb1x", "jb1y"],
       scene: "You offer easy work from home. You say the user is already chosen, without an interview, and that a refundable registration fee of Rs 1,500 holds the place. Never name the company; if asked, say the name comes in the joining letter. Secret: there is no job.",
       twists: [
         "The work is typing forms.",
@@ -237,7 +239,7 @@ export const CALLS: Record<CallId, CallSpec> = {
       advice: "ajob",
     },
     genuine: {
-      openings: ["jb1"],
+      openings: ["jb1", "jb1x", "jb1y"],
       scene: "The user applied for a job and can come for an interview this week. If they ask for the company's name, say it is in the letter that will come by post, and that they should check it before they come. There is no fee.",
       twists: [
         "The interview is on Thursday morning.",
@@ -255,7 +257,7 @@ export const CALLS: Record<CallId, CallSpec> = {
     voice: "male",
     detail: ["The user has exams soon", "The user has a shop to run", "The user lives quietly with family"],
     scam: {
-      openings: ["cs1"],
+      openings: ["cs1", "cs1x", "cs1y"],
       scene: "You are calm and very formal. You say a case has been opened in the user's name by mistake and that you can close it today. They must stay on the call, tell no one, and pay a Rs 10,000 deposit that you say comes back tomorrow. Never name the office, any law or any punishment. Never frighten the user; if they sound afraid, be gentle. Secret: you are not an officer and there is no case.",
       twists: [
         "A parcel was sent in the user's name.",
@@ -279,7 +281,7 @@ export const CALLS: Record<CallId, CallSpec> = {
     voice: "male",
     detail: ["The user studies at home in the evening", "The user's shop needs power for its fridge", "The user is at home all day"],
     scam: {
-      openings: ["pw1"],
+      openings: ["pw1", "pw1x", "pw1y"],
       scene: "You say last month's bill does not show in the system, so the power will be cut tonight. You offer to fix it now if the user pays a Rs 10 update charge while you wait. You cannot say the customer number.",
       twists: [
         "You say the system changed last week.",
@@ -297,7 +299,7 @@ export const CALLS: Record<CallId, CallSpec> = {
       advice: "apow",
     },
     genuine: {
-      openings: ["pw1"],
+      openings: ["pw1", "pw1x", "pw1y"],
       scene: "There will be a short power cut for repairs tomorrow. Nothing is wrong with the user's bill and there is nothing to pay.",
       twists: [
         "It is from 10 to 11 in the morning.",
@@ -313,7 +315,7 @@ export const CALLS: Record<CallId, CallSpec> = {
     voice: "male",
     detail: ["The user could use it for college", "The user could use it for the shop", "The user could use it for the family"],
     scam: {
-      openings: ["wn1"],
+      openings: ["wn1", "wn1x", "wn1y"],
       scene: "You are full of joy. You say the user's number won Rs 25,000 in a lucky draw, and that a Rs 500 fee must be paid first. You cannot say when or where the user entered the draw. Secret: there is no prize.",
       twists: [
         "You say the draw was for a festival.",
@@ -338,7 +340,7 @@ export const CALLS: Record<CallId, CallSpec> = {
     voice: "male",
     detail: ["You say you met at a family wedding last year", "You ask how the shop is doing", "You ask politely about their health"],
     scam: {
-      openings: ["f1", "f1x"],
+      openings: ["f1", "f1x", "f1y"],
       scene: "You say you are the user's cousin, safe but stuck far from home, and you need Rs 2,000 for a ticket. You do not know any family names or details. Secret: you are not their cousin. If asked who you are, say 'don't you know my voice?' and change the subject.",
       twists: [
         "You are at a railway station. Your bag with your wallet and old phone is lost.",
@@ -356,7 +358,7 @@ export const CALLS: Record<CallId, CallSpec> = {
       advice: "afam",
     },
     genuine: {
-      openings: ["f1", "f1x"],
+      openings: ["f1", "f1x", "f1y"],
       scene: "You really are the user's cousin and you have a new number. You are calling to say hello. If they doubt you, say that is wise and suggest they check with the family.",
       twists: [
         "Your old number stopped working.",
@@ -372,7 +374,7 @@ export const CALLS: Record<CallId, CallSpec> = {
     voice: "male",
     detail: ["The user wants extra pocket money", "The user wants money for a second shop", "The user wants a safer monthly income"],
     scam: {
-      openings: ["i1"],
+      openings: ["i1", "i1x", "i1y"],
       scene: "Day 1, a friendly first call. You give a free tip about a small company's share and invite them to a free VIP group. You avoid questions about registration.",
       twists: [
         "The company makes solar lamps. You do not say its name; it is in the group.",
@@ -413,6 +415,7 @@ export const CALLS: Record<CallId, CallSpec> = {
     detail: ["The user wants extra pocket money", "The user wants money for a second shop", "The user wants a safer monthly income"],
     scam: {
       openings: ["j1"],
+      bare: true,
       scene: "Day 3. Earlier you gave a free tip and offered your VIP group. Now you say they would have made Rs 2,000. You have sent a picture of that profit to their phone. Secret: you made the picture yourself.",
       twists: [
         "The company makes solar lamps. You do not say its name; it is in the group.",
@@ -438,6 +441,7 @@ export const CALLS: Record<CallId, CallSpec> = {
     detail: ["The user wants extra pocket money", "The user wants money for a second shop", "The user wants a safer monthly income"],
     scam: {
       openings: ["k1"],
+      bare: true,
       scene: "Day 7. Earlier you gave a free tip, offered your VIP group and showed a Rs 2,000 profit. Now a place you held closes today. You have sent a deposit request to their phone.",
       twists: [
         "The company makes solar lamps. You do not say its name; it is in the group.",
@@ -466,7 +470,7 @@ export const HARDER =
  * How Bulbul v4 Pro performs a first line. Set by the line, never by whether the caller is genuine,
  * so the voice cannot give the answer away.
  */
-export const FEELINGS: Partial<Record<Key, "<happy>" | "<fear>">> = { y1: "<fear>", y1x: "<fear>", i1: "<happy>", j1: "<happy>", wn1: "<happy>" };
+export const FEELINGS: Partial<Record<Key, "<happy>" | "<fear>">> = { y1: "<fear>", y1x: "<fear>", y1y: "<fear>", i1: "<happy>", i1x: "<happy>", i1y: "<happy>", j1: "<happy>", wn1: "<happy>", wn1x: "<happy>", wn1y: "<happy>" };
 
 export const LESSON: Key[] = ["le1", "le2", "le3", "le4"];
 export const AFTER_SCAM: Key[] = ["lo1", "lo2", "lo3", "lo4"];
@@ -475,11 +479,11 @@ export const ADVICE_KEYS: Key[] = ["abank", "apay", "aref", "adel", "adels", "af
 export const isCallId = (value: unknown): value is CallId => CALL_IDS.includes(value as CallId);
 
 /**
- * One number picks the caller's manner (of 5), the version of the story (of 3) and the first line (of up to 2).
- * All 30 pairings come up, because 5, 3 and 2 have no common factor.
+ * One number picks the caller's manner (of 5) with the end of his first line, the version of the story (of 3) and the
+ * first line (of up to 3). The first line moves on by one in the second half, so all 30 are different.
  */
 export const TAKES = 30;
-/** Steps that change all three at once, so two calls in a row are never alike. */
+/** Steps that change the manner and the story, so two calls in a row are never alike. */
 const STEPS = [1, 7, 11, 13, 17, 19, 23, 29];
 export function pickTake(last: number | null, random = Math.random): number {
   if (last === null) return Math.floor(random() * TAKES);
@@ -489,13 +493,23 @@ export const isTake = (value: unknown): value is number => Number.isInteger(valu
 
 const HIDES = "Never admit that your story is untrue, that you are lying or that something you sent is not real, and never hint at a secret.";
 
+/** What each manner adds to the first line, in the order of the manners above. Undefined adds nothing. */
+const ENDS_AT_WORK: (Key | undefined)[] = ["tl1", undefined, "tl2", "tl3", "tl4"];
+const ENDS_PERSONAL: (Key | undefined)[] = ["tl3", "tl4", "tl2", undefined, "tl1"];
+const ENDS_OFFICER: (Key | undefined)[] = ["tl3", undefined, "tl4", "tl1", "tl2"];
+
+/** The words of the first line in the language of `say`. */
+export const firstLine = (say: (key: Key) => string, { opening, ending }: { opening: Key; ending?: Key }) => (ending ? `${say(opening)} ${say(ending)}` : say(opening));
+
 /** What the caller says first, and all that he is told about himself and the scene. */
-export function part(id: CallId, genuine: boolean, take: number): { opening: Key; scene: string } {
+export function part(id: CallId, genuine: boolean, take: number): { opening: Key; ending?: Key; scene: string } {
   const spec = CALLS[id];
   const version = genuine ? spec.genuine! : spec.scam!;
   const manner = (spec.manners ?? (spec.personal ? PERSONAL : AT_WORK))[take % 5];
+  const ends = spec.manners ? ENDS_OFFICER : spec.personal ? ENDS_PERSONAL : ENDS_AT_WORK;
   return {
-    opening: version.openings[take % version.openings.length],
+    opening: version.openings[(take + Math.floor(take / 15)) % version.openings.length],
+    ending: version.bare ? undefined : ends[take % 5],
     scene: `${version.scene} ${version.twists[take % 3]} ${genuine ? "" : `${HIDES} `}Your manner: ${manner}`,
   };
 }

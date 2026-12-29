@@ -1,7 +1,7 @@
 // One turn of a direct call: Saaras hears, Sarvam 105B replies, Bulbul speaks:
 // v4 Pro performs the fixed first line, and v4 Flash the live replies, which must be quick.
 // Used when no Voice Agent is configured. No audio is stored and nothing is logged.
-import { CALLS, FEELINGS, HARDER, isCallId, isTake, nextMove, part, SENIOR_AFTER, shift, type CallSpec } from "@/lib/calls";
+import { CALLS, FEELINGS, firstLine, HARDER, isCallId, isTake, nextMove, part, SENIOR_AFTER, shift, type CallSpec } from "@/lib/calls";
 import { isUnsafe, namesRealCompany, sentences } from "@/lib/safety";
 import { asCallerHears, onlyNew, openers, saidOtp, saysNo } from "@/lib/detect";
 import { isCore, LANGUAGES } from "@/lib/languages";
@@ -98,18 +98,18 @@ export async function POST(request: Request) {
   const spec = CALLS[callId];
   if (genuine ? !spec.genuine : !spec.scam) return bad();
   const language = lang as Lang;
-  const { opening, scene } = part(callId, !!genuine, isTake(meta.take) ? meta.take : 0);
+  const { scene, ...first } = part(callId, !!genuine, isTake(meta.take) ? meta.take : 0);
 
   try {
     await loadLang(language);
     if (kind === "open") {
-      const reply = tr(language, opening);
+      const reply = firstLine((key) => tr(language, key), first);
       return Response.json({
         heard: "",
         reply,
-        replyEn: isCore(language) ? undefined : tr("en", opening),
+        replyEn: isCore(language) ? undefined : firstLine((key) => tr("en", key), first),
         end: false,
-        audio: await perform(reply, language, spec.voice, FEELINGS[opening]),
+        audio: await perform(reply, language, spec.voice, FEELINGS[first.opening]),
       });
     }
 
