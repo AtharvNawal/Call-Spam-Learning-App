@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CALL_IDS, CALL_TYPES, CALLS, FEELINGS, HARDER, isTake, NEW_TACTICS, nextMove, part, pickGenuine, pickTake, SENIOR_AFTER, shift, surprise, TAKES } from "../lib/calls.ts";
+import { type CallId, CALL_IDS, CALL_TYPES, CALLS, FEELINGS, firstLine, HARDER, isTake, NEW_TACTICS, nextMove, part, pickGenuine, pickTake, SENIOR_AFTER, shift, surprise, TAKES } from "../lib/calls.ts";
 import { insideAnApp } from "../lib/browser.ts";
 import { TurnEnd } from "../lib/turnEnd.ts";
 import { asCallerHears, codeGiven, mentions, noCodeSaid, onlyNew, onlySmallWords, openers, saidOtp, saysNo } from "../lib/detect.ts";
@@ -176,7 +176,7 @@ test("a call practised again has another person, another story and another first
           const manner = (scene: string) => scene.split("Your manner: ")[1];
           assert.notEqual(manner(a.scene), manner(b.scene));
           assert.notEqual(a.scene.split(" Your manner")[0], b.scene.split(" Your manner")[0]);
-          if (CALLS[id].scam?.openings.length === 2) assert.notEqual(a.opening, b.opening);
+          if (!id.startsWith("inv")) for (const lang of ["en", "hi", "mr"] as const) assert.notEqual(firstLine((key) => STRINGS[key][lang], a), firstLine((key) => STRINGS[key][lang], b));
         }
     }
   assert.equal(new Set(Array.from({ length: TAKES }, (_, i) => part("bank", false, i).scene + part("bank", false, i).opening)).size, TAKES);
@@ -184,6 +184,12 @@ test("a call practised again has another person, another story and another first
   // The manner gives nothing away: a genuine caller and a scammer have the same ones
   for (const id of ["bank", "pay", "ref", "del", "fam"] as const)
     for (let i = 0; i < TAKES; i++) assert.equal(part(id, true, i).scene.split("Your manner")[1], part(id, false, i).scene.split("Your manner")[1]);
+});
+
+test("every kind of call can begin in 15 ways, and the beginning does not say whether it is genuine", () => {
+  const starts = (id: CallId, genuine: boolean) => Array.from({ length: TAKES }, (_, take) => firstLine((key) => STRINGS[key].en, part(id, genuine, take)));
+  for (const type of CALL_TYPES) assert.equal(new Set(starts(type === "inv" ? "inv1" : type, false)).size, 15, type);
+  for (const id of CALL_IDS) if (CALLS[id].genuine && CALLS[id].scam && id !== "del") assert.deepEqual(starts(id, true), starts(id, false), id);
 });
 
 test("a scammer is told to keep his secret, and a genuine caller has none", () => {
@@ -199,7 +205,7 @@ test("nothing a caller is told could make him break the safety rules", () => {
   for (const id of CALL_IDS)
     for (const version of [CALLS[id].scam, CALLS[id].genuine])
       for (const text of version ? [version.scene, ...version.twists] : []) assert.equal(namesRealCompany(text), false, text);
-  for (const key of ["b1x", "y1x", "r1x", "s1x", "d1x", "f1x"] as Key[])
+  for (const key of ["tl1", "tl2", "tl3", "tl4", ...new Set(Object.values(CALLS).flatMap((c) => [...(c.scam?.openings ?? []), ...(c.genuine?.openings ?? [])]))] as Key[])
     for (const line of [...Object.values(STRINGS[key]), ...others.map((lang) => pack(lang)[key])]) assert.equal(isUnsafe(line, false) || namesRealCompany(line), false, line);
 });
 
