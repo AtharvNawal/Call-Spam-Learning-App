@@ -231,6 +231,7 @@ export function App() {
 
   // The landing page is on the same site, in the same language
   const home = `/#${lang}`;
+  const privacy = `/privacy.html${isCore(lang) ? `#${lang}` : ""}`;
   // The sample calls are written in these three languages. In the others they open on their own language screen.
   const sample = `/demo.html${isCore(lang) ? `#${lang}` : ""}`;
 
@@ -330,10 +331,13 @@ export function App() {
     return data ? lines.map((l, i) => ({ ...l, en: l.en || data.translated[i] || undefined })) : lines;
   }
 
-  async function analyse({ callId, genuine, lang, lines: heard, userEndedCall }: Omit<Finished, "analysis">) {
+  async function analyse({ callId, genuine, lang, lines: heard, userEndedCall }: Omit<Finished, "analysis" | "marks">) {
     setView({ name: "checking" });
     const job = ++checking.current;
     const lines = await withEnglish(heard, lang);
+    const marks = genuine
+      ? Promise.resolve({})
+      : api<{ marks: Record<number, Key[]> }>("replay", code, { callId, lines }).then((data) => data.marks, () => ({})); // the result shows without them
     const analysis = await api<Analysis>("score", code, {
       callId,
       genuine,
@@ -343,14 +347,14 @@ export function App() {
       checkedByTap: taps.current.checked,
     }).catch((): Analysis => ({ status: "unscored", fellForIt: taps.current.risky }));
     if (job !== checking.current) return;
-    const call = { callId, genuine, lang, lines, userEndedCall, analysis };
+    const call = { callId, genuine, lang, lines, userEndedCall, analysis, marks };
     setFinished(call);
     if (callId.startsWith("inv")) {
       // Taking a day again replaces it
       const later = (a: Finished, b: Finished) => DAYS.indexOf(a.callId) - DAYS.indexOf(b.callId);
       setStory((old) => [...old.filter((c) => c.callId !== callId), call].sort(later));
     }
-    else singles.current += 1;
+    else if (analysis.status !== "early") singles.current += 1;
     const { status } = analysis;
     if (status === "scored" || status === "genuine") setDays(noteDay());
     if (status === "scored" && analysis.score !== null) {
@@ -475,7 +479,7 @@ export function App() {
             tail={
               <>
                 {!isCore(lang) && <p className="warn">{t("mtNote")}</p>}
-                <p className="warn"><b>{t("warn")}</b> {t("nosave")}</p>
+                <p className="warn"><b>{t("warn")}</b> {t("nosave")} <a href={privacy}>{t("priv")}</a></p>
               </>
             }
           >
@@ -521,6 +525,7 @@ export function App() {
                 {/* The profile screen says this too, but a language picked here skips it */}
                 {switched === lang && !isCore(lang) && <p className="warn">{t("mtNote")}</p>}
                 <a className="link" href={home}>{t("about")}</a>
+                <a className="link" href={privacy}>{t("priv")}</a>
               </>
             }
           >
@@ -762,7 +767,7 @@ export function App() {
             nextLabel={!inStory ? "again" : day < DAYS.length - 1 ? "nday" : "story"}
             onReplay={() => setView({ name: "replay" })}
             onNext={next}
-            onSame={inStory ? null : () => choose(current.callId as CallType)}
+            onSame={!inStory ? () => choose(current.callId as CallType) : finished!.analysis.status === "early" ? () => ring(current.callId) : null}
             onBack={back}
           />
         );

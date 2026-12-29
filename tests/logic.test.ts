@@ -8,7 +8,7 @@ import { isUnsafe, namesRealCompany } from "../lib/safety.ts";
 import { coachMessage, readAdvice } from "../lib/coach.ts";
 import { firstAndLast, lastScore, practiseNext, goalMet, readBeat, readPast, streak } from "../lib/progress.ts";
 import { authorize, checkAccess } from "../lib/proxy.ts";
-import { onlyOpened, pickQuote, scoreScam, withoutSpeech } from "../lib/scoring.ts";
+import { hungUpEarly, onlyOpened, pickQuote, scoreScam, withoutSpeech } from "../lib/scoring.ts";
 import { readSigns, SIGNS } from "../lib/signs.ts";
 import { depth } from "../lib/steps.ts";
 import { existsSync, readFileSync } from "node:fs";
@@ -546,4 +546,20 @@ test("the demo has a recording of every line it says, in the words on the screen
     assert.equal(recorded[file], text, `${file}: run scripts/record-demo.mjs`);
     assert.ok(existsSync(`landing-page/public/voice/${file}`), file);
   }
+});
+
+test("hanging up before answering the scammer gets no score, but refusing him does", () => {
+  const bot = { role: "bot" as const };
+  const user = { role: "user" as const };
+  assert.equal(hungUpEarly([bot], true, true), true);
+  assert.equal(hungUpEarly([bot, bot, bot], true, true), true); // never spoke
+  assert.equal(hungUpEarly([bot, user, bot], true, true), true); // only a hello
+  assert.equal(hungUpEarly([bot, user, bot], true, false), false); // asked or refused something
+  assert.equal(hungUpEarly([bot, user, bot, user, bot], true, true), false); // hung up once he had asked
+  assert.equal(hungUpEarly([bot, user], false, true), false); // the call ended by itself
+});
+
+test("in a harder call the deadline is left out of every direction but one", () => {
+  const moves = [3, 4, 5, 6, 7].map((said) => nextMove("bank", true, said, 1));
+  assert.equal(moves.filter((move) => !move.includes("leave that out")).length, 1);
 });
